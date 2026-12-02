@@ -3577,6 +3577,10 @@ Class Leadorder_model extends My_Model {
             'brand' =>  $order_data['brand'],
             'order_id' => $order_id,
             'order_num' => $order['order_num'],
+            'po_number' => $order_data['order_confirmation'],
+            'item_number' => $order_data['order_itemnumber'],
+            'item_name' => $order_data['order_items'],
+            'item_qty' => $order_data['order_qty'],
         );
         $transres=$this->order_payment($pay_options);
         if ($transres['result']==$this->error_result) {
@@ -7271,6 +7275,10 @@ Class Leadorder_model extends My_Model {
             'brand' => $order_data['brand'],
             'order_id' => $order_id,
             'order_num' => $order_data['order_num'],
+            'po_number' => $order_data['order_confirmation'],
+            'item_number' => $order_data['order_itemnumber'],
+            'item_name' => $order_data['order_items'],
+            'item_qty' => $order_data['order_qty'],
         );
 
         foreach ($res as $row) {
@@ -7558,14 +7566,6 @@ Class Leadorder_model extends My_Model {
             $out = array('result'=> $this->error_result, 'error_msg' => 'Payment Attempt Finished unsuccessfully');
             $this->load->library('Nmigw');
             $gw = new Nmigw();
-//            $gw->setBilling($options['firstname'],$options['lastname'],($options['company']=='' ? 'na' : $options['company']),$options['address1'],($options['address2']=='' ? 'na' : $options['address2']), $options['city'],
-//                $options['state'],$options['zip'],$cntcode,$options['phone'],"",$options['email'],
-//                "");
-//            $gw->setShipping($options['firstname'], $options['lastname'], ($options['company']=='' ? 'na' : $options['company']),$options['address1'],($options['address2']=='' ? 'na' : $options['address2']), $options['city'],
-//                $options['state'],$options['zip'],$cntcode, $options['email']);
-//            $order_descr = 'Custom printed stress balls';
-//            $gw->setOrder($options['order_id'],$order_descr,0, 0, $options['brand'].$options['order_num'],$this->input->server('REMOTE_ADDR'));
-//            $r = $gw->doSale($options['amount'],$options['cardnum'],$options['exp_month'].$options['exp_year'], $options['cardcode']);
             $billing_address = [
                 'first_name' => $options['firstname'],
                 'last_name' => $options['lastname'],
@@ -7586,14 +7586,25 @@ Class Leadorder_model extends My_Model {
                 'card_exp' => $options['exp_month'].$options['exp_year'],
                 'card_cvv' => $options['cardcode'],
             ];
-//            if (intval($this->config->item('test_server'))==0) {
-//                $payment_details['card_cvv'] = $options['cardcode'];
-//            }
+            // Items
+            $items = [];
+            $items[] = [
+                'product_code' => $options['item_number'],
+                'description' => substr($options['item_name'],1,255),
+                'quantity' => $options['item_qty'],
+                'total_amount' => $options['amount'],
+            ];
+            $orderdata = [
+                'id' => $options['order_num'],
+                'po_number' => $options['po_number'],
+                'line_items' => $items,
+            ];
             $params = [
                 'amount' => $options['amount'],
                 'currency' => 'USD',
                 'billing_address' => $billing_address,
                 'payment_details' => $payment_details,
+                'order_details' => $orderdata,
             ];
 
             $payres = $gw->payment($params, $options['brand']);

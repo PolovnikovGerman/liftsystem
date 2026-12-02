@@ -339,10 +339,7 @@ class Nmigw
         } else {
             $authkey = $this->login['security_key_sb'];
         }
-        log_message('error', 'Secure Key '.$authkey);
-        log_message('error', 'Params '.json_encode($params));
-        log_message('error', 'Brand '.$brand);
-        log_message('error', 'URL '.$this->_posturl);
+
         $curl = curl_init();
 
         curl_setopt_array($curl, [
@@ -361,7 +358,7 @@ class Nmigw
             ],
         ]);
         $body = curl_exec($curl);
-        log_message('error', 'Body '.$body);
+        log_message('error', 'NMI PayBody '.$body);
         $err = curl_error($curl);
         curl_close($curl);
         if ($err) {
