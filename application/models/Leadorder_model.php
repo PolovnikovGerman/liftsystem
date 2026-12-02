@@ -7590,7 +7590,7 @@ Class Leadorder_model extends My_Model {
             $items = [];
             $items[] = [
                 'product_code' => $options['item_number'],
-                'description' => substr($options['item_name'],1,255),
+                'description' => substr($options['item_name'],0,255),
                 'quantity' => $options['item_qty'],
                 'total_amount' => $options['amount'],
             ];
