@@ -25,6 +25,7 @@ class Orders extends MY_Controller
                 redirect('/');
             }
         }
+        $this->load->model('useractivity_model');
     }
 
     public function index()
@@ -110,6 +111,17 @@ class Orders extends MY_Controller
         $content_view = $this->load->view('orders/page_new_view', $content_options, TRUE);
         $dat['content_view'] = $content_view;
         $dat['modal_view'] = $this->load->view('orders/modal_view', [], TRUE);
+        $logmsg = 'Open Orders page';
+        if (!empty($start)) {
+            if ($start = 'ordersview') {
+                $logmsg.='(Orders view)';
+            } elseif ($start = 'orderlistsview') {
+                $logmsg.='(Orders List view)';
+            } elseif ($start = 'onlineordersview') {
+                $logmsg.='(Online Orders view)';
+            }
+        }
+        $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
         $this->load->view('page_modern/page_template_view', $dat);
     }
 

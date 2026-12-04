@@ -6,6 +6,7 @@ class Welcome extends MY_Controller {
     public function __construct()
     {
         parent::__construct();
+        $this->load->model('useractivity_model');
     }
 
     public function index()
@@ -37,6 +38,7 @@ class Welcome extends MY_Controller {
                 'activelnk' => '',
                 'brand' => $brand,
             ];
+            $this->useractivity_model->addactivity($this->USR_ID, 'Open Main Page');
             $dat = $this->template->prepare_pagecontent($options);
             $options=[
                 // 'left_menu' => $dat['left_menu'],
@@ -71,6 +73,7 @@ class Welcome extends MY_Controller {
             if ($search_type=='Orders') {
                 $mdata['url'] = '/orders';
                 usersession('liftsearch', $search_template);
+                $this->useractivity_model->addactivity($this->USR_ID, 'Search Orders '.$search_template);
             // } elseif ($search_type=='Items') {
             //    $mdata['url'] = '/database';
             //    usersession('liftsearch', $search_template);

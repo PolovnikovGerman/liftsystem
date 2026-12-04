@@ -37,6 +37,7 @@ class Leadorder extends MY_Controller
             if (ifset($postdata,'locrecid',0)>0) {
                 $this->engaded_model->clean_engade($postdata['locrecid']);
             }
+            $logmsg = '';
             if ($order==0) {
                 $res=$this->leadorder_model->add_newlead_order($this->USR_ID, $brand);
                 $edit=1;
@@ -47,6 +48,7 @@ class Leadorder extends MY_Controller
                     'brand' => ($brand=='SR') ? 'SR' : 'BT',
                 );
                 $res['itemslist']=$this->orders_model->get_item_list($dboptions);
+                $logmsg = 'Start Add New Order (brand '.$brand.')';
             } else {
                 $res=$this->leadorder_model->get_leadorder($order, $this->USR_ID, $brand);
                 $edit=(isset($postdata['edit']) ? $postdata['edit'] : 0);
@@ -117,6 +119,7 @@ class Leadorder extends MY_Controller
                         $options['order_system']=$res['order_system_type'];
                         $content=$this->load->view('leadorderdetails/top_menu_view',$options, TRUE);
                         $locking='';
+                        $logmsg = 'View order '.$orddata['order_num'].' (brand '.$brand.')';
                     } else {
                         // Lock record
                         $lockoptions=array(
@@ -155,6 +158,7 @@ class Leadorder extends MY_Controller
                         $content=$this->load->view('leadorderdetails/top_menu_edit',$options, TRUE);
                         // $head_options['order_dublcnum']=$orddata['order_num'];
                         $header = $this->load->view('leadorderdetails/head_edit', $head_options, TRUE);
+                        $logmsg = 'Edit order '.$orddata['order_num'].' (brand '.$brand.')';
                     }
                 }
                 /* Save to session */
