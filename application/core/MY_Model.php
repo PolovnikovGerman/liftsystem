@@ -73,7 +73,13 @@ class MY_Model extends CI_Model
 
     public function userlog($user_id, $action='', $activity = 0) {
         $this->load->model('useractivity_model');
-        $this->useractivity_model->addactivity($user_id, $action, $activity);
+        return $this->useractivity_model->addactivity($user_id, $action, $activity);
+    }
+
+    public function userlog_changes($changes, $logid)
+    {
+        $this->load->model('useractivity_model');
+        $this->useractivity_model->addactivity_details($changes, $logid);
     }
 
 }
