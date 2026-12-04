@@ -145,6 +145,8 @@ Class Coupons_model extends MY_Model
         $this->db->set('coupon_deleted',1);
         $this->db->where('coupon_id',$coupon_id);
         $this->db->update('sb_coupons');
+        $coupon = $this->db->select('*')->from('sb_coupons')->where('coupon_id',$coupon_id)->get()->row_array();
+        $this->userlog($this->USR_ID, 'Delete coupon '.$coupon['coupon_code'].' ('.$coupon['coupon_description'].')');
         $options = [
             'coupon_deleted' => 0,
         ];
@@ -214,6 +216,12 @@ Class Coupons_model extends MY_Model
         } else {
             $coupon_id = 0;
             $new_code=strtoupper($details['coupon_code1']).'-'.strtoupper($details['coupon_code2']);
+            if ($details['coupon_id']==0) {
+                $logid = $this->userlog($this->USR_ID, 'Save new coupon '.$new_code);
+            } else {
+                $logid = $this->userlog($this->USR_ID, 'Update coupon '.$new_code);
+                $this->_coupon_changes($details, $logid);
+            }
             $this->db->set('coupon_ispublic',$details['coupon_ispublic']);
             $this->db->set('coupon_discount_perc',$details['coupon_discount_perc']);
             $this->db->set('coupon_discount_sum',$details['coupon_discount_sum']);
@@ -258,8 +266,84 @@ Class Coupons_model extends MY_Model
             $this->db->update('sb_coupons');
             $out['result']=$this->success_result;
             $out['active']=$new_status;
+            if ($new_status==1) {
+                $logmsg = 'Activate coupon '.$res['coupon_code'].' ('.$res['coupon_description'].')';
+            } else {
+                $logmsg = 'Pause coupon '.$res['coupon_code'].' ('.$res['coupon_description'].')';
+            }
+            $this->userlog($this->USR_ID, $logmsg);
         }
         return $out;
+    }
+
+    private function _coupon_changes($details, $log_id) {
+        $olddata = $this->db->select('*')->from('sb_coupons')->where('coupon_id', $details['coupon_id'])->get()->row_array();
+        $new_code=strtoupper($details['coupon_code1']).'-'.strtoupper($details['coupon_code2']);
+        $oldcode = strtoupper($olddata['coupon_code']);
+        $changes = [];
+        if ($new_code!=$oldcode) {
+            $changes[] = [
+                'entity' => 'Coupon',
+                'field' => 'Coupon Code',
+                'old_value' => $oldcode,
+                'new_value' => $new_code,
+            ];
+        }
+        if ($olddata['coupon_ispublic']!=$details['coupon_ispublic']) {
+            $changes[] = [
+                'entity' => 'Coupon',
+                'field' => 'Coupon Active',
+                'old_value' => $olddata['coupon_ispublic'],
+                'new_value' => $details['coupon_ispublic'],
+            ];
+        }
+        if ($olddata['coupon_discount_perc']!=$details['coupon_discount_perc']) {
+            $changes[] = [
+                'entity' => 'Coupon',
+                'field' => 'Discount %',
+                'old_value' => $olddata['coupon_discount_perc'],
+                'new_value' => $details['coupon_discount_perc'],
+            ];
+        }
+        if ($olddata['coupon_discount_sum']!=$details['coupon_discount_sum']) {
+            $changes[] = [
+                'entity' => 'Coupon',
+                'field' => 'Discount $$',
+                'old_value' => $olddata['coupon_discount_sum'],
+                'new_value' => $details['coupon_discount_sum'],
+            ];
+        }
+        if ($olddata['coupon_minlimit']!=$details['coupon_minlimit']) {
+            $changes[] = [
+                'entity' => 'Coupon',
+                'field' => 'Min Limit',
+                'old_value' => $olddata['coupon_minlimit'],
+                'new_value' => $details['coupon_minlimit'],
+            ];
+        }
+        if ($olddata['coupon_maxlimit']!=$details['coupon_maxlimit']) {
+            $changes[] = [
+                'entity' => 'Coupon',
+                'field' => 'Max Limit',
+                'old_value' => $olddata['coupon_maxlimit'],
+                'new_value' => $details['coupon_maxlimit'],
+            ];
+        }
+        if ($olddata['coupon_description']!=$details['coupon_description']) {
+            $changes[] = [
+                'entity' => 'Coupon',
+                'field' => 'Description',
+                'old_value' => $olddata['coupon_description'],
+                'new_value' => $details['coupon_description'],
+            ];
+        }
+        // Save changes
+        if (count($changes)>0) {
+            $this->userlog_changes($changes, $log_id);
+            $this->db->where('user_activity_id', $log_id);
+            $this->db->set('details',1);
+            $this->db->update('ts_user_activities');
+        }
     }
 
 }

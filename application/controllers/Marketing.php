@@ -26,6 +26,7 @@ class Marketing extends MY_Controller
                 redirect('/');
             }
         }
+        $this->load->model('useractivity_model');
     }
 
     public function index()
@@ -169,6 +170,35 @@ class Marketing extends MY_Controller
         $dat['content_view'] = $content_view;
         $dat['modal_view'] = $this->load->view('marketing/modal_view', [], TRUE);
         $this->load->view('page_modern/page_template_view', $dat);
+    }
+
+    public function initsubpage()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $error = '';
+            $postdata = $this->input->post();
+            $start = $postdata['start'];
+            $logmsg = 'Open Marketing page ';
+            if (!empty($start)) {
+                if ($start=='searchestimeview') {
+                    $logmsg.='(Searches (Time)';
+                } elseif ($start=='searcheswordview') {
+                    $logmsg.='(Searches (Word)';
+                } elseif ($start=='searchesipadrview') {
+                    $logmsg.='(Searches (IP Addr)';
+                } elseif ($start=='signupview') {
+                    $logmsg.='(Email Signup)';
+                } elseif ($start=='couponsview') {
+                    $logmsg.='(Coupons)';
+                } elseif ($start=='searchesview') {
+                    $logmsg.='(Searches)';
+                }
+            }
+            $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
     }
 
     public function searchtimedata() {
@@ -498,6 +528,11 @@ class Marketing extends MY_Controller
             }
             $error = $res['msg'];
             if ($res['result']==$this->success_result) {
+                $logmsg = 'Add New coupon';
+                if ($coupon_id!=0) {
+                    $logmsg = 'Edit coupon '.$res['data']['coupon_code1'].'-'.$res['data']['coupon_code2'];
+                }
+                $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
                 $error = '';
                 $mdata['content']=$this->load->view('marketing/coupon_detail_view',['data'=>$res['data'],'brands'=>$res['brands']], TRUE);
                 if ($coupon_id==0) {

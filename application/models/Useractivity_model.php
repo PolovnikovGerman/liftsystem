@@ -15,11 +15,12 @@ Class Useractivity_model extends MY_Model
         $this->db->set('user_ip', $user_ip);
         $this->db->set('user_url', $url);
         if (!empty($action)) {
-            $this->db->set('action', $action);
+            $this->db->set('action', substr($action,0,255));
         }
         $this->db->set('action_time', time());
         $this->db->set('activity', $activity);
         $this->db->insert('ts_user_activities');
+        return $this->db->insert_id();
     }
 
     public function get_user_filter() {
@@ -75,5 +76,18 @@ Class Useractivity_model extends MY_Model
 
         return $res;
 
+    }
+
+    public function addactivity_details($changes, $logid)
+    {
+        foreach ($changes as $change) {
+            $this->db->set('activity_id', $logid);
+            $this->db->set('entity', $change['entity']);
+            $this->db->set('field', $change['field']);
+            $this->db->set('old_value', substr($change['old_value'],0,255));
+            $this->db->set('new_value', substr($change['new_value'],0,255));
+            $this->db->insert('ts_useractivity_details');
+        }
+        return true;
     }
 }

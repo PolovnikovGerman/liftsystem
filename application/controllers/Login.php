@@ -79,7 +79,6 @@ class Login extends Base_Controller
                     }
                     $this->load->model('useractivity_model');
                     $this->useractivity_model->userlog($res['user_id'],'Verify Account', 1);
-
                 }
             }
             $this->ajaxResponse($mdata, $error);
