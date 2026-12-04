@@ -7588,12 +7588,20 @@ Class Leadorder_model extends My_Model {
             ];
             // Items
             $items = [];
-            $items[] = [
-                'product_code' => $options['item_number'],
-                'description' => substr($options['item_name'],0,255),
-                'quantity' => $options['item_qty'],
-                'total_amount' => $options['amount'],
-            ];
+            if (isset($options['item_qty']) && !empty($options['item_qty'])) {
+                $items[] = [
+                    'product_code' => $options['item_number'],
+                    'description' => substr($options['item_name'],0,255),
+                    'quantity' => $options['item_qty'],
+                    'unit_cost' => round($options['amount']/$options['item_qty'],3),
+                    'total_amount' => $options['amount'],
+                ];
+            } else {
+                $items[] = [
+                    'product_code' => $options['item_number'],
+                    'description' => substr($options['item_name'],0,255),
+                ];
+            }
             $orderdata = [
                 'id' => $options['order_num'],
                 'po_number' => $options['po_number'],
