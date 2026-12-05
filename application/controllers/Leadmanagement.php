@@ -17,6 +17,7 @@ class Leadmanagement extends MY_Controller
     {
         parent::__construct();
         $this->load->model('leads_model');
+        $this->load->model('useractivity_model');
     }
 
     public function edit_lead()
@@ -65,6 +66,7 @@ class Leadmanagement extends MY_Controller
                 ];
                 $leadfound = 1;
                 $error = '';
+                $this->useractivity_model->addactivity($this->USR_ID, 'Add New Lead');
             } else {
                 $res = $this->leads_model->get_lead($lead_id);
                 $error = $res['msg'];
@@ -72,6 +74,7 @@ class Leadmanagement extends MY_Controller
                     $leadfound = 1;
                     $error = '';
                     $lead_data = $res['lead'];
+                    $this->useractivity_model->addactivity($this->USR_ID, 'Edit Lead L'.$lead_data['lead_number']);
                     if (!empty($lead_data['lead_needby'])) {
                         $lead_data['lead_needby'] = strtotime($lead_data['lead_needby']);
                     }
@@ -160,6 +163,7 @@ class Leadmanagement extends MY_Controller
                     'lead_proofs' => $proofarts,
                     'deleted' => [],
                     'edit_flag' => $lead_id > 0 ? 0 : 1,
+                    'changes' => [],
                 ];
                 $sessionid = 'lead'.uniq_link('15');
                 usersession($sessionid, $leaddata);

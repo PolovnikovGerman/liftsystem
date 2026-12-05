@@ -17,44 +17,50 @@ function init_page(objid) {
     $(".leadscontentarea").hide();
     $(".contentsubmenu_item").removeClass('active');
     $(".contentsubmenu_item[data-link='"+objid+"']").addClass('active');
-    switch (objid) {
-        case 'leadsview':
-            $("#leadsview").show();
-            init_leadsview();
-            break;
-        case 'itemslistview':
-            $("#itemslistview").show();
-            init_leaditems();
-            break;
-        case 'onlinequotesview':
-            $("#onlinequotesview").show();
-            init_quotes();
-            break;
-        case 'proofrequestsview' :
-            $("#proofrequestsview").show();
-            init_proofdata();
-            break;
-        case 'questionsview':
-            $("#questionsview").show();
-            init_questions();
-            break;
-        case 'checkoutattemptsview':
-            $("#checkoutattemptsview").show();
-            init_attempts();
-            break;
-        case 'customsbform':
-            $("#customsbformview").show();
-            init_customforms();
-            break;
-        case 'leadquotes':
-            $("#leadquotesview").show();
-            init_leadquotes();
-            break;
-        case 'customorders':
-            $("#customorders").show();
-            init_leadcustomorders();
-            break;
-    }
+    $.post('/leads/initpage', {'start': objid}, function (response){
+        if (response.errors=='') {
+            switch (objid) {
+                case 'leadsview':
+                    $("#leadsview").show();
+                    init_leadsview();
+                    break;
+                case 'itemslistview':
+                    $("#itemslistview").show();
+                    init_leaditems();
+                    break;
+                case 'onlinequotesview':
+                    $("#onlinequotesview").show();
+                    init_quotes();
+                    break;
+                case 'proofrequestsview' :
+                    $("#proofrequestsview").show();
+                    init_proofdata();
+                    break;
+                case 'questionsview':
+                    $("#questionsview").show();
+                    init_questions();
+                    break;
+                case 'checkoutattemptsview':
+                    $("#checkoutattemptsview").show();
+                    init_attempts();
+                    break;
+                case 'customsbform':
+                    $("#customsbformview").show();
+                    init_customforms();
+                    break;
+                case 'leadquotes':
+                    $("#leadquotesview").show();
+                    init_leadquotes();
+                    break;
+                case 'customorders':
+                    $("#customorders").show();
+                    init_leadcustomorders();
+                    break;
+            }
+        } else {
+            show_error(response);
+        }
+    },'json');
 }
 
 function replyquestmail(mail) {

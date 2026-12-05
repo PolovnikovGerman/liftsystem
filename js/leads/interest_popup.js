@@ -203,7 +203,7 @@ function init_webquestion_modal(question) {
         if ($(this).hasClass('active')) {
             var brand = $("#interestsb_brand").val();
             var params = new Array();
-            params.push({name: 'type', value: 'Quote'});
+            params.push({name: 'type', value: 'Question'}); // Quote
             params.push({name: 'mail_id', value: question});
             params.push({name: 'leademail_id', value: $("#leademail_id").val()});
             params.push({name: 'brand', value: brand});

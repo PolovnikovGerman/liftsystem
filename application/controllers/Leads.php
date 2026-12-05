@@ -54,6 +54,7 @@ class Leads extends My_Controller {
                 redirect('/');
             }
         }
+        $this->load->model('useractivity_model');
     }
 
     function index() {
@@ -216,6 +217,38 @@ class Leads extends My_Controller {
         $dat['content_view'] = $content_view;
         $dat['modal_view'] = $this->load->view('leads/modal_view', [], TRUE);
         $this->load->view('page_modern/page_template_view', $dat);
+    }
+
+    public function initpage()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $error = '';
+            $postdata = $this->input->post();
+            $start = ifset($postdata, 'start', 'leadsview');
+            if ($start=='leadsview') {
+                $logmsg = 'Open Leads page';
+            } elseif ($start=='leadquotes') {
+                $logmsg = 'Open Quotes page';
+            } elseif ($start=='proofrequestsview') {
+                $logmsg = 'Open Proof Requests page';
+            } elseif ($start=='customsbform') {
+                $logmsg = 'Open Custom SB Form page';
+            } elseif ($start=='questionsview') {
+                $logmsg = 'Open Questions page';
+            } elseif ($start=='onlinequotesview') {
+                $logmsg = 'Open Online Quotes page';
+            } elseif ($start=='checkoutattemptsview') {
+                $logmsg = 'Open Checkout Attempts page';
+            } elseif ($start=='itemslistview') {
+                $logmsg = 'Open Items List page';
+            } elseif ($start=='customorders') {
+                $logmsg = 'Open Custom Orders page';
+            }
+            $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
     }
 
     public function leadview_data()
@@ -1016,6 +1049,10 @@ class Leads extends My_Controller {
                                 if ($dat['result']==$this->success_result) {
                                     $error = '';
                                     $mdata['leadid'] = $dat['lead_id'];
+                                    $ldat = $this->leads_model->get_lead($dat['lead_id']);
+                                    $lead = $ldat['lead'];
+                                    $logmsg = 'Assign Custom SB Form # '.$formdata['quote_number'].' to new lead L'.$lead['lead_number'];
+                                    $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
                                     $search=array('assign'=>1, 'hideincl' => 1, 'brand'=>$postdata['brand']);
                                     $mdata['totalnew'] = $this->customform_model->get_count_forms($search);
                                 }
@@ -1035,7 +1072,14 @@ class Leads extends My_Controller {
                             case 'Question':
                                 $this->load->model('questions_model');
                                 $maildat = $this->questions_model->get_quest_data($email_id);
-                                $res = $this->leads_model->create_leadquest($maildat['data'], $leademail_id, $this->USR_ID);
+                                $question = $maildat['data'];
+                                $res = $this->leads_model->create_leadquest($question, $leademail_id, $this->USR_ID);
+                                if ($res['result']!=$this->error_result) {
+                                    $ldat = $this->leads_model->get_lead($res['result']);
+                                    $lead = $ldat['lead'];
+                                    $logmsg = 'Assign Web question from '.$question['email_sendermail'].' ('.$question['email_date'].') to new lead L'.$lead['lead_number'];
+                                    $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
+                                }
                                 $quuestoptions = [
                                     'brand' => $brand,
                                     'assign' => 1,
@@ -1049,7 +1093,14 @@ class Leads extends My_Controller {
                                 $maildat = $this->quotes_model->get_quote_dat($email_id);
                                 $res['msg'] = $maildat['msg'];
                                 if ($maildat['result']==$this->success_result) {
-                                    $res = $this->leads_model->create_leadquote($maildat['data'], $leademail_id, $this->USR_ID);
+                                    $quote = $maildat['data'];
+                                    $res = $this->leads_model->create_leadquote($quote, $leademail_id, $this->USR_ID);
+                                    if ($res['result']!=$this->error_result) {
+                                        $ldat = $this->leads_model->get_lead($res['result']);
+                                        $lead = $ldat['lead'];
+                                        $logmsg = 'Assign Web Quote from '.$quote['email_sendermail'].' ('.$quote['email_date'].') to new lead L'.$lead['lead_number'];
+                                        $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
+                                    }
                                 }
                                 $quoteoptions = [
                                     'brand' => $brand,
@@ -1063,6 +1114,12 @@ class Leads extends My_Controller {
                                 $this->load->model('artproof_model');
                                 $maildat = $this->artproof_model->get_proof_data($email_id);
                                 $res = $this->leads_model->create_leadproof($maildat, $leademail_id, $this->USR_ID);
+                                if ($res['result']!=$this->error_result) {
+                                    $ldat = $this->leads_model->get_lead($res['result']);
+                                    $lead = $ldat['lead'];
+                                    $logmsg = 'Assign Proof Request # '.$maildat['proof_num'].' to new lead L'.$lead['lead_number'];
+                                    $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
+                                }
                                 break;
                             default:
                                 break;
@@ -1219,6 +1276,8 @@ class Leads extends My_Controller {
             $error = $res['msg'];
             if ($res['result']==$this->success_result) {
                 $quest=$res['data'];
+                $logmsg = 'Open Web Question from '.$quest['email_sendermail'].' ('.$quest['email_date'].')';
+                $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
 //                $mdata['content']=$this->load->view('leads/questions_details_view',$quest,TRUE);
                 $mdata['content'] = $this->load->view('leadsview/questions_details_view', ['data' => $quest], TRUE);
                 if (empty($quest['leademail_id'])) {
@@ -1332,6 +1391,9 @@ class Leads extends My_Controller {
             $maildat = $this->email_model->get_emaildata($email_id);
             if (ifset($maildat,'email_id')>0) {
                 $mail_type = $maildat['email_subtype'];
+                if (empty($mail_type)) {
+                    $mail_type = $maildat['email_type'];
+                }
                 /* Get data about question */
                 $this->load->model('leads_model');
                 $res=$this->leads_model->save_leadrelation($quest);
@@ -1345,6 +1407,10 @@ class Leads extends My_Controller {
                             $error = '';
                             $data = $resquest['data'];
                             $mdata['type'] = $mail_type;
+                            $ldat = $this->leads_model->get_lead($quest['lead_id']);
+                            $lead = $ldat['lead'];
+                            $logmsg = 'Assign Web Question from '.$data['email_senderemail'].' ('.$data['email_date'].') to lead L'.$lead['lead_number'];
+                            $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
                             $quuestoptions = [
                                 'brand' => $data['brand'],
                                 'assign' => 1,
@@ -1361,6 +1427,10 @@ class Leads extends My_Controller {
                             $error = '';
                             $data = $resquest['data'];
                             $mdata['type'] = $mail_type;
+                            $ldat = $this->leads_model->get_lead($quest['lead_id']);
+                            $lead = $ldat['lead'];
+                            $logmsg = 'Assign Web Quote from '.$data['email_senderemail'].' ('.$data['email_date'].') to lead L'.$lead['lead_number'];
+                            $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
                             $quoteoptiions = [
                                 'brand' => $data['brand'],
                                 'assign' => 1,
@@ -1370,7 +1440,25 @@ class Leads extends My_Controller {
                             $mdata['totalnew'] = $this->quotes_model->get_count_quotes($quoteoptiions);
                         }
                     } elseif ($mail_type=='Art_Submit') {
-
+                        $this->load->model('artproof_model');
+                        $artproof=$this->artproof_model->get_proof_data($quest['mail_id']);
+                        $error = 'Proof Request Not Found';
+                        if (isset($artproof['email_id'])) {
+                            $error = '';
+                            $data = $artproof;
+                            $mdata['type'] = $mail_type;
+                            $ldat = $this->leads_model->get_lead($quest['lead_id']);
+                            $lead = $ldat['lead'];
+                            $logmsg = 'Assign Proof Request # '.$data['proof_num'].' to lead L'.$lead['lead_number'];
+                            $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
+                            $quoteoptiions = [
+                                'brand' => $data['brand'],
+                                'assign' => 1,
+//                                'hideincl' => 1,
+//                                'newquotes' => 1,
+                            ];
+                            $mdata['totalnew'] = $this->artproof_model->get_count_proofs($quoteoptiions);
+                        }
                     }
                 }
 
@@ -1389,6 +1477,7 @@ class Leads extends My_Controller {
                 $dat = $this->customform_model->get_customform_details($postdata['customform']);
                 $error = $dat['msg'];
                 if ($dat['result']==$this->success_result) {
+                    $customform = $dat['data'];
                     $this->load->model('leads_model');
                     if (isset($dat['attach']) && count($dat['attach']) > 0) {
                         $postdata['leadattach'] = $dat['attach'];
@@ -1397,6 +1486,10 @@ class Leads extends My_Controller {
                     $error = $res['msg'];
                     if ($res['result']==$this->success_result) {
                         $error = '';
+                        $ldat = $this->leads_model->get_lead($postdata['lead_id']);
+                        $lead = $ldat['lead'];
+                        $logmsg = 'Assign Custom SB Form # '.$customform['quote_number'].' to lead L'.$lead['lead_number'];
+                        $this->useractivity_model->addactivity($this->USR_ID, $logmsg);
                         $search=array('assign'=>1, 'hideincl' => 1, 'brand'=>$postdata['brand']);
                         $mdata['totalnew'] = $this->customform_model->get_count_forms($search);
                     }
@@ -1475,6 +1568,7 @@ class Leads extends My_Controller {
                 if ($res['result']==$this->success_result) {
                     $error = '';
                     $customform = $res['data'];
+                    $this->useractivity_model->addactivity($this->USR_ID, 'Open Custom SB Form # '.$customform['quote_number']);
                     $attachm_view = '';
                     if ($res['attach'] > 0) {
                         $attachm_view = $this->load->view('customsbforms/details_attached_view',['attachs' => $res['attach']], TRUE);
