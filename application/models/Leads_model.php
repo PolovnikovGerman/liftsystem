@@ -2410,6 +2410,7 @@ Class Leads_model extends MY_Model
     public function attachment_add($leaddata, $data, $session_id) {
         $out=['result' => $this->error_result, 'msg' => 'Attachment not found'];
         $leads_attachments = $leaddata['leads_attachments'];
+        $changes = ifset($leaddata,'changes', []);
         $newid = (count($leads_attachments)+1)*(-1);
         $leads_attachments[] = [
             'leadattch_id' => $newid,
@@ -2417,8 +2418,15 @@ Class Leads_model extends MY_Model
             'attachment' => $data['attachdoc'],
             'quoteattach' => 0,
         ];
+        $changes[] = [
+            'entity' => 'Lead Attachment',
+            'field' => 'Add Attachment',
+            'old_value' => '',
+            'new_value' => $data['sourcename'],
+        ];
         $leaddata['leads_attachments'] = $leads_attachments;
         $leaddata['edit_flag'] = 1;
+        $leaddata['changes'] = $changes;
         usersession($session_id, $leaddata);
         $out['result'] = $this->success_result;
         $out['attachs'] = $leads_attachments;
@@ -2761,6 +2769,7 @@ Class Leads_model extends MY_Model
     {
         $out = ['result' => $this->error_result, 'msg' => 'Info doesn\'t found'];
         $lead = $leaddata['lead'];
+        $changes = $leaddata['changes'];
         if (array_key_exists($field, $lead)) {
             $oldval = $lead[$field];
             if ($newval!=$oldval) {
@@ -2782,7 +2791,23 @@ Class Leads_model extends MY_Model
                     $this->load->model('shipping_model');
                     $zipdat = $this->shipping_model->get_zip_address($lead['country_id'], $newval);
                     if ($zipdat['result']==$this->success_result) {
+                        if ($lead['city']!=$zipdat['city']) {
+                            $changes[] = [
+                                'entity' => 'Lead',
+                                'field' => $this->_leadfield_transform('Lead', 'city'),
+                                'old_value' => $lead['city'],
+                                'new_value' => $zipdat['city'],
+                            ];
+                        }
                         $lead['city'] = $zipdat['city'];
+                        if ($lead['state']!=$zipdat['state']) {
+                            $changes[] = [
+                                'entity' => 'Lead',
+                                'field' => $this->_leadfield_transform('Lead', 'state'),
+                                'old_value' => $lead['state'],
+                                'new_value' => $zipdat['state'],
+                            ];
+                        }
                         $lead['state'] = $zipdat['state'];
                     }
                 }
@@ -2798,8 +2823,23 @@ Class Leads_model extends MY_Model
             if ($field=='other_item_name') {
                 $lead['lead_item'] = $newval;
             }
+            if ($field=='lead_needby') {
+                if (!empty($oldval)) {
+                    $oldval = @date('m/d/Y', $oldval);
+                }
+                if (!empty($newval)) {
+                    $newval = @date('m/d/Y', $newval);
+                }
+            }
+            $changes[] = [
+                'entity' => 'Lead',
+                'field' => $this->_leadfield_transform('Lead', $field),
+                'old_value' => $oldval,
+                'new_value' => $newval,
+            ];
             $out['result'] = $this->success_result;
             $leaddata['lead'] = $lead;
+            $leaddata['changes'] = $changes;
             $out['brand'] = $lead['brand'];
             $out['zip'] = $lead['zip'];
             $out['country_id'] = $lead['country_id'];
@@ -2813,8 +2853,10 @@ Class Leads_model extends MY_Model
     {
         $out = ['result' => $this->error_result, 'msg' => 'Contact doesn\'t found'];
         $contacts = $leaddata['lead_contacts'];
+        $changes = $leaddata['changes'];
         $idx = 0;
         $found = 0;
+        $numpp = 1;
         foreach ($contacts as $contact) {
             if ($contact['lead_contact_id']==$contact_id) {
                 $found=1;
@@ -2840,13 +2882,21 @@ Class Leads_model extends MY_Model
                     $newval = $phonenum;
                 }
                 $contacts[$idx][$field] = $newval;
+                $changes[] = [
+                    'entity' => 'Lead Contacts',
+                    'field' => $this->_leadfield_transform('LeadContacts', $field),
+                    'old_value' => $oldval,
+                    'new_value' => $newval,
+                ];
                 break;
             }
             $idx++;
+            $numpp++;
         }
         if ($found==1) {
             $out['result'] = $this->success_result;
             $leaddata['lead_contacts'] = $contacts;
+            $leaddata['changes'] = $changes;
             usersession($session_id, $leaddata);
         }
         return $out;
@@ -2979,6 +3029,7 @@ Class Leads_model extends MY_Model
         $leadusers = $leaddata['lead_users'];
         $attachments = $leaddata['leads_attachments'];
         $edit_flag = $leaddata['edit_flag'];
+        $changes = $leaddata['changes'];
         if ($edit_flag==0) {
             $out['result'] = $this->success_result;
             $out['lead_id'] = $lead['lead_id'];
@@ -3136,6 +3187,8 @@ Class Leads_model extends MY_Model
             }
             $out['customquote_flag'] = $customquote_flag;
             $out['onlinequote_flag'] = $onlinequote_flag;
+            $logid = $this->userlog($this->USR_ID, 'Save Lead L'.$leadnum);
+            $this->userlog_changes($changes, $logid);
             // Remove session
             if ($closesession==1) {
                 usersession($session_id, null);
@@ -3342,6 +3395,46 @@ Class Leads_model extends MY_Model
         $this->db->order_by('l.lead_id', 'desc');
         $dats = $this->db->get()->result_array();
         return $dats;
+    }
+
+    private function _leadfield_transform($entity, $field)
+    {
+        $retfld = $field;
+        if ($entity=='Lead') {
+            if ($field=='lead_company') {
+                $retfld = 'Customer';
+            } elseif ($field=='country_id') {
+                $retfld = 'Country ID';
+            } elseif ($field=='address_line1') {
+                $retfld = 'Address 1';
+            } elseif ($field=='address_line2') {
+                $retfld = 'Address 2';
+            } elseif ($field=='city') {
+                $retfld = 'City';
+            } elseif ($field=='state') {
+                $retfld = 'State';
+            } elseif ($field=='zip') {
+                $retfld = 'Zip';
+            } elseif ($field=='other_item_name') {
+                $retfld = 'Custom Item Description';
+            } elseif ($field=='lead_needby') {
+                $retfld = 'Need by Date';
+            } elseif ($field=='lead_itemqty') {
+                $retfld = 'Item Quantity';
+            } elseif ($field=='lead_customtype') {
+                $retfld = 'Custom Type';
+            } elseif ($field=='newhistorymsg') {
+                $retfld = 'New History Message';
+            } elseif ($field=='lead_type') {
+                $retfld = 'Lead Status';
+            } elseif ($field=='lead_note') {
+                $retfld = 'Notes:';
+            }
+        } elseif ($entity=='LeadQuote') {
+
+        }
+        // contact_name, contact_email, contact_phone,
+        return $retfld;
     }
 }
 /* End of file leads_model.php */
