@@ -33,5 +33,9 @@ function init_page(objid) {
             $("#customprices").show();
             init_customprice_page();
             break;
+        case 'useractivityview':
+            $("#useractivityview").show();
+            init_useractivity_page();
+            break;
     }
 }

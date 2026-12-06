@@ -20,4 +20,7 @@
     <?php if (isset($customprices)) : ?>
         <div class="admincontentarea" id="customprices" style="display: none;"><?=$customprices?></div>
     <?php endif;?>
+    <?php if (isset($useractivityview)) { ?>
+        <div class="admincontentarea" id="useractivityview" style="display: none;"><?=$useractivityview?></div>
+    <?php } ?>
 </div>
