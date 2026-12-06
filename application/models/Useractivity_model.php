@@ -50,7 +50,7 @@ Class Useractivity_model extends MY_Model
     public function get_actions_log($options=[]) {
         $start = $options['start']; // * ($options['display']);
         $offset = $options['display'];
-        $this->db->select('u.user_name, l.user_ip, l.action, date_format(from_unixtime(l.action_time),\'%m/%d/%y %H:%i:%s\') as action_time, l.user_url', FALSE);
+        $this->db->select('u.user_name, l.user_activity_id, l.user_ip, l.action, l.details, date_format(from_unixtime(l.action_time),\'%m/%d/%y %H:%i:%s\') as action_time, date_format(from_unixtime(l.action_time),\'%m/%d/%y\') as action_date, l.user_url');
         $this->db->from('ts_user_activities l');
         $this->db->join('users u','u.user_id=l.user_id');
         if (isset($options['user_id'])) {
@@ -87,6 +87,11 @@ Class Useractivity_model extends MY_Model
             $this->db->set('old_value', substr($change['old_value'],0,255));
             $this->db->set('new_value', substr($change['new_value'],0,255));
             $this->db->insert('ts_useractivity_details');
+        }
+        if (count($changes) > 0) {
+            $this->db->where('user_activity_id', $logid);
+            $this->db->set('details',1);
+            $this->db->update('ts_user_activities');
         }
         return true;
     }

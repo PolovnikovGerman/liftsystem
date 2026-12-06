@@ -124,7 +124,7 @@ class Welcome extends MY_Controller {
                 'activelnk' => '',
                 'brand' => $brand,
             ];
-            $this->useractivity_model->addactivity($this->USR_ID, 'Open Main Page');
+//            $this->useractivity_model->addactivity($this->USR_ID, 'Open Main Page');
             $dat = $this->template->prepare_pagecontent($options);
             $options=[
                 // 'left_menu' => $dat['left_menu'],

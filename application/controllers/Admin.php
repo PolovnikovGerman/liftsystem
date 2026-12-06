@@ -57,6 +57,10 @@ class Admin extends MY_Controller
                 $head['styles'][] = array('style' => '/css/settings/customprice.css');
                 $head['scripts'][] = array('src' => '/js/settings/customprice.js');
                 $content_options['customprices'] = $this->_prepare_customprice_view();
+            } elseif ($row['item_link']=='#useractivityview') {
+                $head['styles'][] = array('style' => '/css/admin/useractivity.css');
+                $head['scripts'][] = array('src' => '/js/admin/useractivity.js');
+                $content_options['useractivityview'] = $this->_prepare_useractivity_view();
             }
         }
 
@@ -834,6 +838,45 @@ class Admin extends MY_Controller
     private function _prepare_customprice_view()
     {
         return $this->load->view('settings/customprices_view',[],TRUE);
+    }
+
+    public function useractionsdata()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $options = [];
+            if (isset($postdata['datebgn']) && !empty($postdata['datebgn'])) {
+                $options['start_date'] = strtotime($postdata['datebgn']);
+            }
+            if (isset($postdata['dateend']) && !empty($postdata['dateend'])) {
+                $options['end_date'] = strtotime($postdata['dateend'].' 23:59:59');
+            }
+            if (isset($postdata['user']) && !empty($postdata['user'])) {
+                $options['user_id'] = $postdata['user'];
+            }
+            $options['order_by'] = 'l.action_time';
+            $options['direct'] = 'desc';
+            $options['display'] = ifset($postdata,'limit',100);
+            $offset = ifset($postdata,'offset',0);
+            $options['start'] = $offset*$options['display'];
+            $this->load->model('useractivity_model');
+            $data = $this->useractivity_model->get_actions_log($options);
+            $mdata['content'] = $this->load->view('admin/useractivity_data_view',['data'=>$data],TRUE);
+            $this->ajaxResponse($mdata, '');
+        }
+        show_404();
+    }
+    private function _prepare_useractivity_view()
+    {
+        $users = $this->user_model->get_users(['status'=> [1,2]]);
+        $this->load->model('useractivity_model');
+        $total = $this->useractivity_model->get_count_logrecords();
+        $options = [
+            'users' => $users,
+            'total' => $total,
+        ];
+        return $this->load->view('admin/useractivity_view', $options,TRUE);
     }
 
 }
