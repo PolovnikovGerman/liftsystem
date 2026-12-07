@@ -47,17 +47,23 @@
             <?=$total_view?>
         <?php endif; ?>
         <?php if ($debtpermiss) : ?>
-        <div class="infodeptreport" id="debttotalview" data-event="click" data-css="weekbrandtotals" data-bgcolor="#000000"
-             data-bordercolor="#adadad" data-textcolor="#FFFFFF" data-position="down" data-balloon="{ajax} /welcome/viewbalance">
-            <div class="debtinfo_label">AR:</div>
-            <div class="debtinfo_value"><?=MoneyOutput($debttotal,0)?></div>
-        </div>
+            <div class="infodeptreport" id="debttotalview" data-event="click" data-css="weekbrandtotals" data-bgcolor="#000000"
+                 data-bordercolor="#adadad" data-textcolor="#FFFFFF" data-position="down" data-balloon="{ajax} /welcome/viewbalance">
+                <div class="debtinfo_label">AR:</div>
+                <div class="debtinfo_value"><?=MoneyOutput($debttotal,0)?></div>
+            </div>
+            <!-- Collect value -->
+            <div class="infodeptreport" id="credtotalview" data-event="click" data-css="weekbrandtotals" data-bgcolor="#000000"
+                 data-bordercolor="#adadad" data-textcolor="#FFFFFF" data-position="down" data-balloon="{ajax} /welcome/viewcreditbalance">
+                <div class="debtinfo_label">Paid:</div>
+                <div class="debtinfo_value"><?=MoneyOutput($credtotal,0)?></div>
+            </div>
         <?php endif; ?>
         <?php if ($inventorychk) : ?>
         <div class="inforeports" id="inventory">
-            <div class="icon">
-                <img src="/img/icons/inventory-white2.svg" class="img-responsive" alt="Inventory"/>
-            </div>
+<!--            <div class="icon">-->
+<!--                <img src="/img/icons/inventory-white2.svg" class="img-responsive" alt="Inventory"/>-->
+<!--            </div>-->
             <div class="infotext">Inventory</div>
         </div>
         <?php endif; ?>
