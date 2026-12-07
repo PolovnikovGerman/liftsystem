@@ -706,6 +706,37 @@ body div {
     font-size: 12px;
     font-weight: 600;
 }
+/* Paid popup */
+.brantotalarea .brandtotal {
+    width: 130px;
+    padding-right: 7px;
+    text-align: right;
+    color: #4ca4ee;
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+.brantotalarea .brandtotalvalue {
+    padding-left: 10px;
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+.brantotalarea .brandreceiveresult {
+    width: 130px;
+    padding-right: 7px;
+    text-align: right;
+    /*color: #4ca4ee;*/
+    font-size: 15px;
+    /*font-weight: 600;*/
+}
+.brantotalarea .brandreceiveresultvalue {
+    padding-left: 10px;
+    color: #FFFFFF;
+    font-size: 17px;
+    /*font-weight: 600;*/
+}
 /* Search */
 .publicsearch {
     position: relative;

@@ -954,4 +954,31 @@ if (!function_exists('shapetype_view')) {
         return $retval;
     }
 }
+
+if (!function_exists('receivetype')) {
+    function receivetype($idxtype)
+    {
+        $retval = '';
+        if ($idxtype =='cc') {
+            $retval = 'Credit Card';
+        } elseif ($idxtype =='ach') {
+            $retval = 'ACH';
+        } elseif ($idxtype =='cash') {
+            $retval = 'Cash';
+        } elseif ($idxtype =='check') {
+            $retval = 'Check';
+        } elseif ($idxtype =='internal') {
+            $retval = 'Internal';
+        } elseif ($idxtype =='paypal') {
+            $retval = 'PayPal';
+        } elseif ($idxtype =='wire') {
+            $retval = 'Wire';
+        } elseif ($idxtype =='writeoff') {
+            $retval = 'WriOff';
+        } elseif ($idxtype =='refund') {
+            $retval = 'Refund';
+        }
+        return $retval;
+    }
+}
 ?>

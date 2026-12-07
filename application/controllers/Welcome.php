@@ -211,6 +211,15 @@ class Welcome extends MY_Controller {
         echo $msg;
     }
 
+    public function viewcreditbalance()
+    {
+        $this->load->model('dashboard_model');
+        $totals = $this->dashboard_model->get_receive_total();
+        $msg = $this->load->view('page/dashboard_totalreceive_view',['srtotals'=> $totals['srtotals'], 'sbtotals' => $totals['sbtotals']], TRUE);
+        echo $msg;
+
+    }
+
     public function salestotals()
     {
         if ($this->isAjax()) {
