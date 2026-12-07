@@ -126,10 +126,50 @@
     overflow-y: auto;
     scrollbar-width: none;
 }
+.histpagetbl_emptydata {
+    width: 801px;
+    text-align: center;
+    color: #ff0000;
+}
 .btn_actiondetails {
     color: #0000ff;
     cursor: pointer;
 }
 .histpagetbl .histpagetbl_tr.topseparate {
     border-top: 2px solid #000000;
+}
+/* Details popup */
+.useractivitydetailsarea div {
+    font-size: 12px;
+    float: left;
+}
+.useractivitydetailsarea .detailstablehead > div {
+    height: 24px;
+    line-height: 24px;
+    background-color: #aeaeae;
+    color: #000;
+    font-weight: bold;
+    text-align: center;
+}
+.useractivitydetailsarea .detailstablebody {
+    border: 1px solid #000000;
+    max-height: 339px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* width: 681px; */
+}
+.useractivitydetailsarea .detailstablebody > .detailstablerow > div {
+    height: 24px;
+    line-height: 24px;
+    padding-left: 5px;
+}
+.useractivitydetailsarea .detailstablebody > .detailstablerow .border_r {
+    border-right: 1px solid #000000;
+}
+.useractivitydetailsarea .parameterlabel {
+    width: 186px; /* 319px; */
+}
+.useractivitydetailsarea .parametervalue {
+    width: 264px;
+    text-align: center;
 }
