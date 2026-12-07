@@ -11,10 +11,10 @@
         <div class="param_value"><?=QTYOutput($data['leads'])?></div>
     </div>
 </div>
-<div class="period_review_info">
-    <div class="period_name">Reviews:</div>
-    <div class="param_value"><?=QTYOutput($data['reviews'])?></div>
-</div>
+<!--<div class="period_review_info">-->
+<!--    <div class="period_name">Reviews:</div>-->
+<!--    <div class="param_value">--><?php //=QTYOutput($data['reviews'])?><!--</div>-->
+<!--</div>-->
 <div class="period_analitic_info">
     <div class="period_name"><?=$data['label']?></div>
     <div class="totalsalesprev <?= $data['prev_navig'] == 1 ? 'active' : '' ?>" data-week="<?= $data['prev_week'] ?>">
