@@ -62,11 +62,12 @@ Class Dashboard_model extends MY_Model
             $this->db->where('order_date < ', $dates['end_week']);
             $this->db->where('is_canceled',0);
             $res = $this->db->get()->row_array();
+            $weekbatch = $this->db->select('count(batch_id) as cnt, sum(batch_amount) as total')->from('ts_order_batches')->where('batch_date >=', $dates['start_week'])->where('batch_date < ', $dates['end_week'])->get()->row_array();
             $visitors = 0;
             $reviews = 0;
             if ($this->config->item('test_server')==1) {
-                $dates['end_week'] = strtotime('05/18/2024');
-                $dates['start_week'] = strtotime('05/11/2024');
+//                $dates['end_week'] = strtotime('05/18/2024');
+//                $dates['start_week'] = strtotime('05/11/2024');
                 $visitors = ceil(rand(15000, 35000));
                 $reviews = ceil(rand(120, 350));
             }
@@ -86,6 +87,7 @@ Class Dashboard_model extends MY_Model
                     'leads' => $leads['leadcnt'],
                     'visitors' => $visitors,
                     'reviews' => $reviews,
+                    'paid' => $weekbatch['cnt']==0 ? 0 : $weekbatch['total'],
                 ];
 //            }
         }
@@ -228,6 +230,133 @@ Class Dashboard_model extends MY_Model
         }
     }
 
+    public function get_cred_totals($weeknum=0, $year=0)
+    {
+        $curweek=date('W');
+        $curyear=date('Y');
+        if ($curweek==$weeknum && $curyear==$year) {
+            $weeknum = 0;
+            $year = 0;
+        }
+        if ($weeknum==0) {
+            // $label = 'ALL BRANDS THIS WEEK';
+            $weeknum = date('W');
+            $year = date('Y');
+            if (intval(date('m'))==12 && intval($weeknum)==1) {
+                $year = $year + 1;
+            }
+            $dates = getDatesByWeek($weeknum, $year);
+            $nxtweek = 0;
+            $nxtnavig = 0;
+            $prvweek = strtotime(date("Y-m-d", $dates['start_week']) . " -1 week");
+            $prvnavig = 1;
+        } else {
+            $dates = getDatesByWeek($weeknum, $year);
+            $dstart = $dates['start_week'];
+            $dend = $dates['end_week'];
+            $year = date('Y', $dstart);
+            $nxtweek = strtotime(date("Y-m-d", $dates['start_week']) . " +1 week");;
+            $nxtnavig = 1;
+            $prvweek = strtotime(date("Y-m-d", $dates['start_week']) . " -1 week");
+            $prvnavig = 1;
+        }
+        $out = [
+            'prvweek' => $prvweek,
+            'prvnavig' => $prvnavig,
+            'nxtweek' => $nxtweek,
+            'nxtnavig' => $nxtnavig,
+            'weektotal' => 0,
+        ];
+        // Get total received
+        $weekres = $this->db->select('count(batch_id) as cnt, sum(batch_amount) as total')->from('ts_order_batches')->where('batch_date >=', $dates['start_week'])->where('batch_date < ', $dates['end_week'])->get()->row_array();
+        if ($weekres['cnt'] > 0) {
+            $out['weektotal'] = $weekres['total'];
+            return $out;
+        }
+    }
+
+    public function get_receive_total($curweek)
+    {
+        if ($curweek==0) {
+            $weeknum = date('W');
+            $year = date('Y');
+            if (intval(date('m'))==12 && intval($weeknum)==1) {
+                $year = $year + 1;
+            }
+        } else {
+            $weeknum = date('W', $curweek);
+            $year = date('Y', $curweek);
+            if (intval(date('m',$curweek))==12 && intval($weeknum)==1) {
+                $year = $year + 1;
+            }
+        }
+        $dates = getDatesByWeek($weeknum, $year);
+        $this->db->select('o.brand, b.batch_type, count(b.batch_id) as cnt, sum(b.batch_amount) as total');
+        $this->db->from('ts_order_batches b');
+        $this->db->join('ts_orders o', 'o.order_id=b.order_id');
+        $this->db->where('b.batch_date >= ', $dates['start_week']);
+        $this->db->where('b.batch_date < ', $dates['end_week']);
+        $this->db->where('b.batch_amount > ', 0);
+        $this->db->group_by('o.brand, b.batch_type');
+        $batches = $this->db->get()->result_array();
+        $sbtotals = $srtotals = [
+            'total' => 0,
+            'cc' => 0,
+            'ach' => 0,
+            'cash' => 0,
+            'check' => 0,
+            'internal' => 0,
+            'paypal' => 0,
+            'wire' => 0,
+            'writeoff' => 0,
+            'refund' => 0,
+        ];
+        foreach ($batches as $batch) {
+            $idx = 'cc';
+            if ($batch['batch_type']=='ACH') {
+                $idx = 'ach';
+            } elseif ($batch['batch_type']=='Cash') {
+                $idx = 'cash';
+            } elseif ($batch['batch_type']=='Check') {
+                $idx = 'check';
+            } elseif ($batch['batch_type']=='Internal') {
+                $idx = 'internal';
+            } elseif ($batch['batch_type']=='Paypal') {
+                $idx = 'paypal';
+            } elseif ($batch['batch_type']=='Wire') {
+                $idx = 'wire';
+            } elseif ($batch['batch_type']=='WireOff') {
+                $idx = 'wireoff';
+            }
+            if ($batch['brand']=='SR') {
+                $srtotals['total']+=$batch['total'];
+                $srtotals[$idx]+=$batch['total'];
+            } else {
+                $sbtotals['total']+=$batch['total'];
+                $sbtotals[$idx]+=$batch['total'];
+            }
+        }
+        // Refunds
+        $this->db->select('o.brand, count(b.batch_id) as cnt, sum(b.batch_amount) as total');
+        $this->db->from('ts_order_batches b');
+        $this->db->join('ts_orders o', 'o.order_id=b.order_id');
+        $this->db->where('b.batch_date >= ', $dates['start_week']);
+        $this->db->where('b.batch_date < ', $dates['end_week']);
+        $this->db->where('b.batch_amount < ', 0);
+        $this->db->group_by('o.brand');
+        $refunds = $this->db->get()->result_array();
+        foreach ($refunds as $refund) {
+            if ($refund['brand']=='SR') {
+                $srtotals['total']+=$refund['total'];
+                $srtotals['refund']+=$refund['total'];
+            } else {
+                $sbtotals['total']+=$refund['total'];
+                $sbtotals['refund']+=$refund['total'];
+            }
+        }
+        return ['srtotals' => $srtotals, 'sbtotals' => $sbtotals];
+    }
+
     public function get_leadvisits_week($curweek)
     {
         $weeknum = date('W', $curweek);
@@ -317,6 +446,46 @@ Class Dashboard_model extends MY_Model
                 $visitors[$i]+=$srvisits[$i]+$btvisits[$i];
             }
         }
+        /* Reviews */
+        $srreviewtotal = 0;
+        $srreviews = [
+            '0' => 0,
+            '1' => 0,
+            '2' => 0,
+            '3' => 0,
+            '4' => 0,
+            '5' => 0,
+            '6' => 0,
+        ];
+        $btreviewtotal= 0;
+        $btreviews = [
+            '0' => 0,
+            '1' => 0,
+            '2' => 0,
+            '3' => 0,
+            '4' => 0,
+            '5' => 0,
+            '6' => 0,
+        ];
+        $reviews = [
+            '0' => 0,
+            '1' => 0,
+            '2' => 0,
+            '3' => 0,
+            '4' => 0,
+            '5' => 0,
+            '6' => 0,
+        ];
+        if ($this->config->item('test_server')==1) {
+            for ($i=0; $i<7; $i++) {
+                $btreviews[$i] = ceil(rand(500,2000));
+                $btreviewtotal+=$btvisits[$i];
+                $srreviews[$i] = ceil(rand(500,2000));
+                $srreviewtotal+=$srvisits[$i];
+                $reviews[$i]+=$srvisits[$i]+$btvisits[$i];
+            }
+        }
+
         $out = [
             'btleads' => $btleads,
             'btleadtotal' => $btleadtotal,
@@ -330,7 +499,12 @@ Class Dashboard_model extends MY_Model
             'srvisittotal' => $srvisittotal,
             'visittotal' => $btvisittotal+$srvisittotal,
             'visitors' => $visitors,
-
+            'btreviews' => $btreviews,
+            'btreviewtotal' => $btreviewtotal,
+            'srreviews' => $srreviews,
+            'srreviewtotal' => $srreviewtotal,
+            'reviews' => $reviews,
+            'reviewstotal' => $btreviewtotal+$srreviewtotal,
         ];
         return $out;
     }

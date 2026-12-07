@@ -11,10 +11,10 @@
         <div class="param_value"><?=QTYOutput($data['leads'])?></div>
     </div>
 </div>
-<div class="period_review_info">
-    <div class="period_name">Reviews:</div>
-    <div class="param_value"><?=QTYOutput($data['reviews'])?></div>
-</div>
+<!--<div class="period_review_info">-->
+<!--    <div class="period_name">Reviews:</div>-->
+<!--    <div class="param_value">--><?php //=QTYOutput($data['reviews'])?><!--</div>-->
+<!--</div>-->
 <div class="period_analitic_info">
     <div class="period_name"><?=$data['label']?></div>
     <div class="totalsalesprev <?= $data['prev_navig'] == 1 ? 'active' : '' ?>" data-week="<?= $data['prev_week'] ?>">
@@ -30,6 +30,11 @@
              data-bgcolor="#000000" data-bordercolor="#adadad" data-textcolor="#FFFFFF"
              data-position="down"
              data-balloon="{ajax} /welcome/weektotals/<?= $data['currweek'] ?>"><?= MoneyOutput($data['revenue'], 0) ?></div>
+        <div class="param_value_label">Paid:</div>
+        <div class="param_value money" id="totalrevenue" data-event="click" data-css="weekbrandtotals"
+             data-bgcolor="#000000" data-bordercolor="#adadad" data-textcolor="#FFFFFF"
+             data-position="down"
+             data-balloon="{ajax} /welcome/viewcreditbalance/<?= $data['currweek'] ?>"><?= MoneyOutput($data['paid'], 0) ?></div>
     </div>
     <div class="totalsalesnext <?= $data['next_navig'] == 1 ? 'active' : '' ?>" data-week="<?= $data['next_week'] ?>">
         <i class="fa fa-caret-right"></i>
