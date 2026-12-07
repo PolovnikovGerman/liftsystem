@@ -186,6 +186,7 @@ class Template
             'debtpermiss' => $debt_permissions,
             'debttotal' => $debt_total,
 //             'cred_options' => $cred_options,
+            'mailboxchk' => $mailbox_permission,
             'showhidemenu' => $showhidemenu,
         ];
 //        if (ifset($options,'adaptive',0)==1) {
