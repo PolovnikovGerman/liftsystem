@@ -62,11 +62,12 @@ Class Dashboard_model extends MY_Model
             $this->db->where('order_date < ', $dates['end_week']);
             $this->db->where('is_canceled',0);
             $res = $this->db->get()->row_array();
+            $weekbatch = $this->db->select('count(batch_id) as cnt, sum(batch_amount) as total')->from('ts_order_batches')->where('batch_date >=', $dates['start_week'])->where('batch_date < ', $dates['end_week'])->get()->row_array();
             $visitors = 0;
             $reviews = 0;
             if ($this->config->item('test_server')==1) {
-                $dates['end_week'] = strtotime('05/18/2024');
-                $dates['start_week'] = strtotime('05/11/2024');
+//                $dates['end_week'] = strtotime('05/18/2024');
+//                $dates['start_week'] = strtotime('05/11/2024');
                 $visitors = ceil(rand(15000, 35000));
                 $reviews = ceil(rand(120, 350));
             }
@@ -86,6 +87,7 @@ Class Dashboard_model extends MY_Model
                     'leads' => $leads['leadcnt'],
                     'visitors' => $visitors,
                     'reviews' => $reviews,
+                    'paid' => $weekbatch['cnt']==0 ? 0 : $weekbatch['total'],
                 ];
 //            }
         }
@@ -228,50 +230,67 @@ Class Dashboard_model extends MY_Model
         }
     }
 
-    public function get_cred_totals()
+    public function get_cred_totals($weeknum=0, $year=0)
     {
-        if ($this->config->item('test_server')==1) {
-            $weeknum = date('W');
-            $year = date('Y')-1;
-            $dates = getDatesByWeek($weeknum, $year);
-
-//            $dates=[];
-//            $dates['start_week'] = strtotime('2026-11-02');
-//            $dates['end_week'] = strtotime('2026-11-09');
-        } else {
+        $curweek=date('W');
+        $curyear=date('Y');
+        if ($curweek==$weeknum && $curyear==$year) {
+            $weeknum = 0;
+            $year = 0;
+        }
+        if ($weeknum==0) {
+            // $label = 'ALL BRANDS THIS WEEK';
             $weeknum = date('W');
             $year = date('Y');
             if (intval(date('m'))==12 && intval($weeknum)==1) {
                 $year = $year + 1;
             }
             $dates = getDatesByWeek($weeknum, $year);
+            $nxtweek = 0;
+            $nxtnavig = 0;
+            $prvweek = strtotime(date("Y-m-d", $dates['start_week']) . " -1 week");
+            $prvnavig = 1;
+        } else {
+            $dates = getDatesByWeek($weeknum, $year);
+            $dstart = $dates['start_week'];
+            $dend = $dates['end_week'];
+            $year = date('Y', $dstart);
+            $nxtweek = strtotime(date("Y-m-d", $dates['start_week']) . " +1 week");;
+            $nxtnavig = 1;
+            $prvweek = strtotime(date("Y-m-d", $dates['start_week']) . " -1 week");
+            $prvnavig = 1;
         }
+        $out = [
+            'prvweek' => $prvweek,
+            'prvnavig' => $prvnavig,
+            'nxtweek' => $nxtweek,
+            'nxtnavig' => $nxtnavig,
+            'weektotal' => 0,
+        ];
         // Get total received
         $weekres = $this->db->select('count(batch_id) as cnt, sum(batch_amount) as total')->from('ts_order_batches')->where('batch_date >=', $dates['start_week'])->where('batch_date < ', $dates['end_week'])->get()->row_array();
-        if ($weekres['cnt']==0) {
-            return 0;
-        } else {
-            return $weekres['total'];
+        if ($weekres['cnt'] > 0) {
+            $out['weektotal'] = $weekres['total'];
+            return $out;
         }
     }
 
-    public function get_receive_total()
+    public function get_receive_total($curweek)
     {
-        if ($this->config->item('test_server')==1) {
-            $weeknum = date('W');
-            $year = date('Y')-1;
-            $dates = getDatesByWeek($weeknum, $year);
-//            $dates=[];
-//            $dates['start_week'] = strtotime('2026-11-02');
-//            $dates['end_week'] = strtotime('2026-11-09');
-        } else {
+        if ($curweek==0) {
             $weeknum = date('W');
             $year = date('Y');
             if (intval(date('m'))==12 && intval($weeknum)==1) {
                 $year = $year + 1;
             }
-            $dates = getDatesByWeek($weeknum, $year);
+        } else {
+            $weeknum = date('W', $curweek);
+            $year = date('Y', $curweek);
+            if (intval(date('m',$curweek))==12 && intval($weeknum)==1) {
+                $year = $year + 1;
+            }
         }
+        $dates = getDatesByWeek($weeknum, $year);
         $this->db->select('o.brand, b.batch_type, count(b.batch_id) as cnt, sum(b.batch_amount) as total');
         $this->db->from('ts_order_batches b');
         $this->db->join('ts_orders o', 'o.order_id=b.order_id');
@@ -328,8 +347,10 @@ Class Dashboard_model extends MY_Model
         $refunds = $this->db->get()->result_array();
         foreach ($refunds as $refund) {
             if ($refund['brand']=='SR') {
+                $srtotals['total']+=$refund['total'];
                 $srtotals['refund']+=$refund['total'];
             } else {
+                $sbtotals['total']+=$refund['total'];
                 $sbtotals['refund']+=$refund['total'];
             }
         }
