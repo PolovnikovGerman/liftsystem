@@ -39,7 +39,7 @@ function show_action_details(action) {
             $("#pageModalLabel").empty().html(response.data.title);
             $("#pageModal").find('div.modal-body').empty().html(response.data.content);
             $("#pageModal").find('div.modal-footer').empty(); // .html(response.data.footer);
-            $("#pageModal").find('div.modal-dialog').css('width','713px');
+            $("#pageModal").find('div.modal-dialog').css('width','750px');
             $("#pageModal").modal({backdrop: 'static', keyboard: false, show: true});
         } else {
             show_error(response);
