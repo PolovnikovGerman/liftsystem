@@ -714,20 +714,16 @@ body div {
     color: #4ca4ee;
     font-size: 15px;
     font-weight: 600;
-    height: 22px;
-    line-height: 22px;
+    margin-top: 5px;
 }
 .brantotalarea .brandtotalvalue {
-    height: 22px;
-    line-height: 22px;
     padding-left: 10px;
     color: #FFFFFF;
     font-size: 17px;
     font-weight: 600;
+    margin-top: 5px;
 }
 .brantotalarea .brandreceiveresult {
-    height: 22px;
-    line-height: 22px;
     width: 130px;
     padding-right: 7px;
     text-align: right;
@@ -736,8 +732,6 @@ body div {
     /*font-weight: 600;*/
 }
 .brantotalarea .brandreceiveresultvalue {
-    height: 22px;
-    line-height: 22px;
     padding-left: 10px;
     color: #FFFFFF;
     font-size: 17px;
