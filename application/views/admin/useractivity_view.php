@@ -21,8 +21,8 @@
             <input type="text" name="histpagetop_events" placeholder="Enter order #, lead #, quote #, etc"/>
         </div>
         <div class="histpagetop_buttons">
-            <div class="histpagetop_btn">Search It</div>
-            <div class="histpagetop_btn">Clear</div>
+            <div class="histpagetop_btn" id="historysearchbtn">Search It</div>
+            <div class="histpagetop_btn" id="historyclearbtn">Clear</div>
         </div>
     </div>
     <div class="datarow"><div class="useractivityPagination">&nbsp;</div>

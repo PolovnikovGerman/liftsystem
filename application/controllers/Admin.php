@@ -850,10 +850,13 @@ class Admin extends MY_Controller
                 $options['start_date'] = strtotime($postdata['datebgn']);
             }
             if (isset($postdata['dateend']) && !empty($postdata['dateend'])) {
-                $options['end_date'] = strtotime($postdata['dateend'].' 23:59:59');
+                $options['finish_date'] = strtotime($postdata['dateend'].' 23:59:59');
             }
             if (isset($postdata['user']) && !empty($postdata['user'])) {
                 $options['user_id'] = $postdata['user'];
+            }
+            if (isset($postdata['action']) && !empty($postdata['action'])) {
+                $options['action'] = $postdata['action'];
             }
             $options['order_by'] = 'l.action_time';
             $options['direct'] = 'desc';
@@ -867,6 +870,55 @@ class Admin extends MY_Controller
         }
         show_404();
     }
+
+    public function useractionsearch()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $options = [];
+            if (isset($postdata['datebgn']) && !empty($postdata['datebgn'])) {
+                $options['start_date'] = strtotime($postdata['datebgn']);
+            }
+            if (isset($postdata['dateend']) && !empty($postdata['dateend'])) {
+                $options['finish_date'] = strtotime($postdata['dateend'].' 23:59:59');
+            }
+            if (isset($postdata['user']) && !empty($postdata['user'])) {
+                $options['user_id'] = $postdata['user'];
+            }
+            if (isset($postdata['action']) && !empty($postdata['action'])) {
+                $options['action'] = $postdata['action'];
+            }
+            $this->load->model('useractivity_model');
+            $mdata['total'] = $this->useractivity_model->get_count_logrecords($options);
+            $this->ajaxResponse($mdata, '');
+        }
+        show_404();
+    }
+
+    public function useractiondetails()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $activity = ifset($postdata,'activity',0);
+            $error = 'Empty Activity';
+            if (!empty($activity)) {
+                $this->load->model('useractivity_model');
+                $res = $this->useractivity_model->get_activity_details($activity);
+                $error = $res['msg'];
+                if ($res['result']==$this->success_result) {
+                    $error = '';
+                    $mdata['title'] = $res['title'];
+                    $details=$res['details'];
+                    $mdata['content'] = $this->load->view('admin/useractivity_details_view',['details'=>$details],TRUE);
+                }
+            }
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
     private function _prepare_useractivity_view()
     {
         $users = $this->user_model->get_users(['status'=> [1,2]]);

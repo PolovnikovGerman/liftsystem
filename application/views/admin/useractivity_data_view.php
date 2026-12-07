@@ -1,6 +1,6 @@
 <?php if (count($data)==0) : ?>
     <div class="histpagetbl_tr whitedatarow">
-        <div class="histpagebl_td histpagetbl_date">No data found</div>
+        <div class="histpagebl_td histpagetbl_emptydata">No data found</div>
     </div>
 <?php else : ?>
 <?php $numpp=0;?>

@@ -1,5 +1,69 @@
 function init_useractivity_page() {
-    initUserActivityPagination()
+    initUserActivityPagination();
+    $("input#histpage_datebgn").datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
+    $("input#histpage_dateend").datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
+    init_useractivity_management();
+}
+
+function init_useractivity_management() {
+    $("#historysearchbtn").unbind('click').click(function (){
+        search_useractivity();
+    });
+    $("#historyclearbtn").unbind('click').click(function (){
+        $("#histpage_datebgn").val('');
+        $("#histpage_dateend").val('');
+        $("#histpage_user").val('');
+        $(".histpagetop_events").val('');
+        search_useractivity();
+    });
+    $(".btn_actiondetails").unbind('click').click(function (){
+        var action = $(this).data('action');
+        show_action_details(action);
+    });
+}
+
+function show_action_details(action) {
+    var params = new Array();
+    params.push({name: 'activity', value: action});
+    var url = '/admin/useractiondetails';
+    $("#loader").show();
+    $.post(url, params, function (response){
+        if (response.errors=='') {
+            $("#loader").hide();
+            $("#pageModalLabel").empty().html(response.data.title);
+            $("#pageModal").find('div.modal-body').empty().html(response.data.content);
+            $("#pageModal").find('div.modal-footer').empty(); // .html(response.data.footer);
+            $("#pageModal").find('div.modal-dialog').css('width','713px');
+            $("#pageModal").modal({backdrop: 'static', keyboard: false, show: true});
+        } else {
+            show_error(response);
+        }
+    },'json');
+}
+
+function search_useractivity() {
+    var params=new Array();
+    params.push({name: 'datebgn', value: $("#histpage_datebgn").val()});
+    params.push({name: 'dateend', value: $("#histpage_dateend").val()});
+    params.push({name: 'user', value: $("#histpage_user").val()});
+    params.push({name: 'action', value: $(".histpagetop_events").val()});
+    var url='/admin/useractionsearch';
+    $("#loader").show();
+    $.post(url, params, function (response){
+        if (response.errors=='') {
+            $("#useractivitytotal").val(response.data.total);
+            initUserActivityPagination();
+        } else {
+            $("#loader").hide();
+            show_error(response);
+        }
+    },'json');
 }
 
 function initUserActivityPagination() {
@@ -42,11 +106,10 @@ function pageUserActivityCallback(page_index) {
             leftmenu_alignment();
             $("#loader").hide();
             /* Change view */
-            // init_usercontent_management();
+            init_useractivity_management();
         } else {
             $("#loader").hide();
             show_error(response);
         }
     },'json');
-
 }

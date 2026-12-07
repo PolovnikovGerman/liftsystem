@@ -43,6 +43,9 @@ Class Useractivity_model extends MY_Model
         if (isset($option['finish_date'])) {
             $this->db->where('action_time < ', $option['finish_date']);
         }
+        if (isset($options['action'])) {
+            $this->db->like('l.action', $options['action'],'both');
+        }
         $res = $this->db->get()->row_array();
         return $res['cnt'];
     }
@@ -62,6 +65,9 @@ Class Useractivity_model extends MY_Model
         if (isset($options['finish_date'])) {
             $this->db->where('action_time < ', $options['finish_date']);
         }
+        if (isset($options['action'])) {
+            $this->db->like('l.action', $options['action'],'both');
+        }
         if (isset($options['order_by'])) {
             if (isset($options['direct'])) {
                 $this->db->order_by($options['order_by'], $options['direct']);
@@ -73,9 +79,24 @@ Class Useractivity_model extends MY_Model
         }
         $this->db->limit($offset, $start);
         $res = $this->db->get()->result_array();
-
         return $res;
+    }
 
+    public function get_activity_details($activity)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'User Activity Not Found'];
+        $this->db->select('u.user_name, l.user_activity_id, l.user_ip, l.action, date_format(from_unixtime(l.action_time),\'%m/%d/%y %H:%i:%s\') as action_time');
+        $this->db->from('ts_user_activities l');
+        $this->db->join('users u','u.user_id=l.user_id');
+        $this->db->where('l.user_activity_id', $activity);
+        $res = $this->db->get()->row_array();
+        if (ifset($res, 'user_activity_id',0)==$activity) {
+            $out['result'] = $this->success_result;
+            $details = $this->db->select('*')->from('ts_useractivity_details')->where('activity_id', $activity)->get()->result_array();
+            $out['details'] = $details;
+            $out['title'] = $res['action'].' '.$res['action_time'].' by '.$res['user_name'];
+        }
+        return $out;
     }
 
     public function addactivity_details($changes, $logid)
