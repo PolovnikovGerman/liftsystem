@@ -974,7 +974,7 @@ if (!function_exists('receivetype')) {
         } elseif ($idxtype =='wire') {
             $retval = 'Wire';
         } elseif ($idxtype =='writeoff') {
-            $retval = 'WriOff';
+            $retval = 'WriteOff';
         } elseif ($idxtype =='refund') {
             $retval = 'Refund';
         }
