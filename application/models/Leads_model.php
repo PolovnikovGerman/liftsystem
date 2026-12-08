@@ -1071,6 +1071,7 @@ Class Leads_model extends MY_Model
         $leaddat = $this->db->select('l.*, c.country_iso_code_2 as country_code')->from('ts_leads l')->join('ts_countries c','c.country_id=l.country_id','left')->where('l.lead_id',$lead_id)->get()->row_array();
         if (ifset($leaddat,'lead_id',0)==$lead_id) {
             // New Lead
+            $this->userlog($this->USR_ID,'Add new lead by duplicate lead L'.$leaddat['lead_number']);
             $lead = [
                 'lead_id' => 0,
                 'lead_number' => $this->get_leadnum($leaddat['brand']),
@@ -2884,7 +2885,7 @@ Class Leads_model extends MY_Model
                 $contacts[$idx][$field] = $newval;
                 $changes[] = [
                     'entity' => 'Lead Contacts',
-                    'field' => $this->_leadfield_transform('LeadContacts', $field),
+                    'field' => $this->_leadfield_transform('LeadContacts', $field).' '.$numpp,
                     'old_value' => $oldval,
                     'new_value' => $newval,
                 ];
@@ -2906,6 +2907,7 @@ Class Leads_model extends MY_Model
     {
         $out=['result' => $this->error_result, 'msg' => 'Info doesn\'t found'];
         $lead_users = $leaddata['lead_users'];
+        $changes = $leaddata['changes'];
         foreach ($replicas as $replica) {
             $found = 0;
             foreach ($lead_users as $lead_user) {
@@ -2923,11 +2925,18 @@ Class Leads_model extends MY_Model
                     'user_id' => $replica,
                     'user_leadname' => $usrdat['user_leadname'],
                 ];
+                $changes[] = [
+                    'entity' => 'Lead Replicas',
+                    'field' => 'User Replica',
+                    'old_value' => '',
+                    'new_value' => $usrdat['user_leadname'],
+                ];
                 $leaddata['edit_flag'] = 1;
             }
         }
         $out['result'] = $this->success_result;
         $leaddata['lead_users'] = $lead_users;
+        $leaddata['changes'] = $changes;
         usersession($session_id, $leaddata);
         $out['users'] = $lead_users;
         return $out;
@@ -2938,6 +2947,7 @@ Class Leads_model extends MY_Model
         $out = ['result' => $this->error_result, 'msg' => 'Info doesn\'t found'];
         $lead_users = $leaddata['lead_users'];
         $deleted = $leaddata['deleted'];
+        $changes = $leaddata['changes'];
         $found = 0;
         $newusers = [];
         foreach ($lead_users as $lead_user) {
@@ -2950,6 +2960,12 @@ Class Leads_model extends MY_Model
                     ];
                     $leaddata['edit_flag'] = 1;
                 }
+                $changes[] = [
+                    'entity' => 'Lead Replicas',
+                    'field' => 'User Replica',
+                    'old_value' => $lead_user['user_leadname'],
+                    'new_value' => '',
+                ];
             } else {
                 $newusers[] = $lead_user;
             }
@@ -2957,6 +2973,7 @@ Class Leads_model extends MY_Model
         if ($found==1) {
             $leaddata['deleted'] = $deleted;
             $leaddata['lead_users'] = $newusers;
+            $leaddata['changes'] = $changes;
             usersession($session_id, $leaddata);
             $out['users'] = $newusers;
             $out['result'] = $this->success_result;
@@ -2969,6 +2986,7 @@ Class Leads_model extends MY_Model
         $out = ['result' => $this->error_result, 'msg' => 'Assign Not Found'];
         $tasks = $leaddata['lead_tasks'];
         $deleted = $leaddata['deleted'];
+        $changes = $leaddata['changes'];
         $found = 0;
         $newtasks = [];
         foreach ($tasks as $task) {
@@ -2979,6 +2997,12 @@ Class Leads_model extends MY_Model
                     'id' => $task['leademail_id'],
                 ];
                 $leaddata['edit_flag'] = 1;
+                $changes[] = [
+                    'entity' => 'Lead Tasks',
+                    'field' => 'Lead Task',
+                    'old_value' => $task['task_type'].' ('.$task['task_date'].')',
+                    'new_value' => '',
+                ];
             } else {
                 $newtasks[] = $task;
             }
@@ -2988,6 +3012,7 @@ Class Leads_model extends MY_Model
             $out['tasks'] = $newtasks;
             $leaddata['lead_tasks'] = $newtasks;
             $leaddata['deleted'] = $deleted;
+            $leaddata['changes'] = $changes;
             usersession($session_id, $leaddata);
         }
         return $out;
@@ -3432,6 +3457,14 @@ Class Leads_model extends MY_Model
             }
         } elseif ($entity=='LeadQuote') {
 
+        } elseif ($entity=='LeadContacts') {
+            if ($field=='contact_name') {
+                $retfld = 'Contact Name';
+            } elseif ($field=='contact_email') {
+                $retfld = 'Contact Email';
+            } elseif ($field=='contact_phone') {
+                $retfld = 'Contact Phone';
+            }
         }
         // contact_name, contact_email, contact_phone,
         return $retfld;

@@ -754,6 +754,7 @@ class Leadmanagement extends MY_Controller
                         'lead_proofs' => $proofarts,
                         'deleted' => [],
                         'edit_flag' => 1,
+                        'changes' => [],
                     ];
                     $sessionid = 'lead'.uniq_link('15');
                     usersession($sessionid, $leaddata);

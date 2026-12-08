@@ -156,7 +156,7 @@ function init_leadquotes_content() {
                 $.post(url, docparams, function (response) {
                     if (response.errors=='') {
                         var showurl='/leadquote/quoteorderview?dat='+response.data.link;
-                        var newWin = window.open(showurl,"Quoute Order","width=1020,height=845,top=200,left=320,resizable=no,scrollbars=yes,status=yes");
+                        var newWin = window.open(showurl,"Quote Order","width=1020,height=845,top=200,left=320,resizable=no,scrollbars=yes,status=yes");
                         $("#loader").hide();
                     } else {
                         $("#loader").hide();

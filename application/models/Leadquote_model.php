@@ -605,11 +605,24 @@ class Leadquote_model extends MY_Model
         $fldname = ifset($data, 'fld','');
         if (!empty($fldname)) {
             $quote = $quotesession['quote'];
+            $changes = $quotesession['changes'];
+            $oldval = $quote[$fldname];
             if ($fldname=='mischrg_value1' || $fldname=='mischrg_value2' || $fldname=='discount_value' || $fldname=='shipping_cost' || $fldname=='rush_cost' || $fldname=='sales_tax') {
                 $quote[$fldname] = floatval(str_replace(['$',','], '', $data['newval']));
+                $newval = floatval(str_replace(['$',','], '', $data['newval']));
             } else {
                 $quote[$fldname] = $data['newval'];
+                $newval = $data['newval'];
             }
+            if ($oldval!=$newval) {
+                $changes[] = [
+                    'entity' => 'Quote',
+                    'field' => $this->_fieldname('Quote', $fldname),
+                    'old_value' => $oldval,
+                    'new_value' => $newval,
+                ];
+            }
+            $quotesession['changes'] = $changes;
             $quotesession['quote'] = $quote;
             $out['result'] = $this->success_result;
             usersession($session_id, $quotesession);
@@ -630,6 +643,9 @@ class Leadquote_model extends MY_Model
         if (!empty($fldname)) {
             $this->load->model('shipping_model');
             $quote = $quotesession['quote'];
+            $changes = $quotesession['changes'];
+            $oldval = $quote[$fldname];
+            $newval = $data['newval'];
             $quote[$fldname] = $data['newval'];
             if ($fldname=='shipping_country') {
                 $out['shiprebuild'] = 1;
@@ -644,6 +660,7 @@ class Leadquote_model extends MY_Model
                 $cntdat = $this->shipping_model->get_country($data['newval']);
                 if (ifset($cntdat,'country_id',0) > 0) {
                     $out['countrycode'] = $cntdat['country_iso_code_2'];
+                    $newval = $cntdat['country_iso_code_2'];
                 }
             } elseif ($fldname=='billing_country') {
                 $out['billrebuild'] = 1;
@@ -657,6 +674,7 @@ class Leadquote_model extends MY_Model
                 $cntdat = $this->shipping_model->get_country($data['newval']);
                 if (ifset($cntdat,'country_id',0) > 0) {
                     $out['countrycode'] = $cntdat['country_iso_code_2'];
+                    $newval = $cntdat['country_iso_code_2'];
                 }
             } elseif ($fldname=='shipping_zip') {
                 $out['shiprebuild'] = 1;
@@ -716,6 +734,12 @@ class Leadquote_model extends MY_Model
                     }
                 }
             }
+            $changes[] = [
+                'entity' => 'QuoteAddress',
+                'field' => $this->_fieldname('QuoteAddress', $fldname),
+                'old_value' => $oldval,
+                'new_value' => $newval,
+            ];
             $quotesession['quote'] = $quote;
             $out['result'] = $this->success_result;
             usersession($session_id, $quotesession);
@@ -727,6 +751,13 @@ class Leadquote_model extends MY_Model
         $out = ['result' => $this->error_result, 'msg' => 'Shipping Method not found' ];
         $shipmeth = ifset($postdata, 'newval','unkn');
         $shippings = $quotesession['shipping'];
+        $changes = $quotesession['changes'];
+        $oldval = '';
+        foreach ($shippings as $shipping) {
+            if ($shipping['active']==1) {
+                $oldval = 'Shipping Method '.$shipping['shipping_name'].' ('.$shipping['shipping_code'].')';
+            }
+        }
         $found = 0;
         $shipidx = 0;
         foreach ($shippings as $shipping) {
@@ -745,10 +776,18 @@ class Leadquote_model extends MY_Model
                 $i++;
             }
             $shippings[$shipidx]['active'] = 1;
+            $newval = 'Shipping Method '.$shippings[$shipidx]['shipping_name'].' ('.$shippings[$shipidx]['shipping_code'].')';
+            $changes[] = [
+                'entity' => 'QuoteShipping',
+                'field' => $this->_fieldname('QuoteShipping', 'shipping_method'),
+                'old_value' => $oldval,
+                'new_value' => $newval,
+            ];
             $quote = $quotesession['quote'];
             $quote['shipping_cost'] = $shippings[$shipidx]['shipping_rate'];
             $quotesession['quote'] = $quote;
             $quotesession['shipping'] = $shippings;
+            $quotesession['changes'] = $changes;
             usersession($session_id, $quotesession);
         }
         return $out;
@@ -757,12 +796,23 @@ class Leadquote_model extends MY_Model
     public function quotetaxextemp($quotesession, $session_id) {
         $out = ['result' => $this->error_result, 'msg' => 'Field not found' ];
         $quote = $quotesession['quote'];
+        $oldval = $quote['tax_exempt'];
         if ($quote['tax_exempt']==1) {
             $quote['tax_exempt'] = 0;
             $quote['tax_reason'] = '';
+            $newval = 0;
         } else {
             $quote['tax_exempt'] = 1;
+            $newval = 1;
         }
+        $changes = $quotesession['changes'];
+        $changes[] = [
+            'entity' => 'Quote',
+            'field' => $this->_fieldname('Quote', 'tax_exempt'),
+            'old_value' => $oldval,
+            'new_value' => $newval,
+        ];
+        $quotesession['changes'] = $changes;
         $quotesession['quote'] = $quote;
         usersession($session_id, $quotesession);
         $out['result'] = $this->success_result;
@@ -1659,6 +1709,7 @@ class Leadquote_model extends MY_Model
         $items = $quotesession['items'];
         $shipping = $quotesession['shipping'];
         $deleted = $quotesession['deleted'];
+        $changes = $quotesession['changes'];
         // Check filling data
         $chkres = $this->_check_quote($quote, $items, $shipping);
         $out['msg'] = $chkres['msg'];
@@ -1720,6 +1771,7 @@ class Leadquote_model extends MY_Model
                 $this->db->set('update_user', $user_id);
                 $this->db->update('ts_quotes');
                 $quote_id = $quote['quote_id'];
+                $quote_number = $quote['quote_number'];
             } else {
                 $newnum = $this->get_newquote_number($quote['brand']);
 //              $newcode = new_customer_code();
@@ -1733,6 +1785,7 @@ class Leadquote_model extends MY_Model
 //                $this->db->set('customer_code', $newcode);
                 $this->db->insert('ts_quotes');
                 $quote_id = $this->db->insert_id();
+                $quote_number = $newnum;
             }
             // NEW
             $out['msg'] = 'Error during add new quote';
@@ -1852,8 +1905,10 @@ class Leadquote_model extends MY_Model
                         $this->db->where('quote_item_id', $row['id']);
                         $this->db->delete('ts_quote_items');
                     }
-
                 }
+                $logid = $this->userlog($this->USR_ID,'Save quote #'.$quote_number);
+                // Changes
+                $this->userlog_changes($changes, $logid);
                 $out['result'] = $this->success_result;
                 // Update Lead
                 $this->db->where('lead_id', $lead_id);
@@ -3280,6 +3335,7 @@ class Leadquote_model extends MY_Model
                             }
                         }
                     }
+                    $this->userlog($this->USR_ID,'Add New Order from Quote #'.$quote['quote_number']);
                     // Empty Arrays
                     $out['contacts'] = $orderres['contacts'];
                     $out['order_items'] = $orderres['order_items'];
@@ -4834,6 +4890,7 @@ class Leadquote_model extends MY_Model
             $this->db->insert('ts_quotes');
             if ($this->db->insert_id()>0) {
                 $response['result'] = $this->success_result;
+                $this->userlog($this->USR_ID, 'Add new quote '.$newnum.' from lead L'.$lead_data['lead_number']);
                 $quote_id = $this->db->insert_id();
                 $response['quote_id'] = $quote_id;
                 // Contacts
@@ -5187,5 +5244,102 @@ class Leadquote_model extends MY_Model
         $out['url']=$url;
         $out['result']=$this->success_result;
         return $out;
+    }
+
+    private function _fieldname($entity, $fldname)
+    {
+        $retfld = $fldname;
+        if ($entity=='Quote') {
+            if ($fldname=='quote_template') {
+                $retfld = 'Quote Template';
+            } elseif ($fldname=='mischrg_label1') {
+                $retfld = 'Misc Charge Label 1';
+            } elseif ($fldname=='mischrg_value1') {
+                $retfld = 'Misc Charge Value 1';
+            } elseif ($fldname=='mischrg_label2') {
+                $retfld = 'Misc Charge Label 2';
+            } elseif ($fldname=='mischrg_value2') {
+                $retfld = 'Misc Charge Value 2';
+            } elseif ($fldname=='discount_label') {
+                $retfld = 'Discount Label';
+            } elseif ($fldname=='discount_value') {
+                $retfld = 'Discount Value';
+            } elseif ($fldname=='rush_cost') {
+                $retfld = 'Rush Cost';
+            } elseif ($fldname=='shipping_cost') {
+                $retfld = 'Shipping Cost';
+            } elseif ($fldname=='sales_tax') {
+                $retfld = 'Sales Tax';
+            } elseif ($fldname=='quote_repcontact') {
+                $retfld = 'Quote Contact Notes';
+            } elseif ($fldname=='pdf_publish') {
+                $retfld = 'Pdf Doc Publish';
+            } elseif ($fldname=='tax_reason') {
+                $retfld = 'Tax exclude reason';
+            } elseif ($fldname=='tax_exempt') {
+                $retfld = 'Tax Exclude';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            }
+        } elseif ($entity=='QuoteAddress') {
+            if ($fldname=='shipping_country') {
+                $retfld = 'Shipping Country';
+            } elseif ($fldname=='shipping_contact') {
+                $retfld = 'Shipping Contact';
+            } elseif ($fldname=='shipping_company') {
+                $retfld = 'Shipping Company';
+            } elseif ($fldname=='shipping_address1') {
+                $retfld = 'Shipping Address - Line 1';
+            } elseif ($fldname=='shipping_address2') {
+                $retfld = 'Shipping Address - Line 2';
+            } elseif ($fldname=='shipping_city') {
+                $retfld = 'Shipping City';
+            } elseif ($fldname=='shipping_zip') {
+                $retfld = 'Shipping ZIP code';
+            } elseif ($fldname=='shipping_state') {
+                $retfld = 'Shipping State';
+            } elseif ($fldname=='billing_country') {
+                $retfld = 'Billing Country';
+            } elseif ($fldname=='billing_contact') {
+                $retfld = 'Billing Contact';
+            } elseif ($fldname=='billing_company') {
+                $retfld = 'Billing Company';
+            } elseif ($fldname=='billing_address1') {
+                $retfld = 'Billing Address - Line 1';
+            } elseif ($fldname=='billing_address2') {
+                $retfld = 'Billing Address - Line 2';
+            } elseif ($fldname=='billing_city') {
+                $retfld = 'Billing City';
+            } elseif ($fldname=='billing_state') {
+                $retfld = 'Billing State';
+            } elseif ($fldname=='billing_zip') {
+                $retfld = 'Billing Zip';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            }
+        } elseif ($entity=='QuoteShipping') {
+            if ($fldname=='shipping_method') {
+                $retfld = 'Shipping Method';
+            }
+        }
+        return $retfld;
     }
 }
