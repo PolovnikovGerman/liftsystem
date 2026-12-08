@@ -218,7 +218,14 @@ class Welcome extends MY_Controller {
     {
         $this->load->model('dashboard_model');
         $totals = $this->dashboard_model->get_receive_total($curweek);
-        $msg = $this->load->view('page/dashboard_totalreceive_view',['srtotals'=> $totals['srtotals'], 'sbtotals' => $totals['sbtotals']], TRUE);
+        $options = [
+            'srtotals'=> $totals['srtotals'],
+            'srdetails' => $totals['srdetails'],
+            'sbtotals' => $totals['sbtotals'],
+            'sbdetails' => $totals['sbdetails'],
+            'weektotal' => $totals['weektotal'],
+        ];
+        $msg = $this->load->view('page/dashboard_totalreceive_view', $options, TRUE);
         echo $msg;
 
     }
