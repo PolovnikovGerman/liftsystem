@@ -4692,6 +4692,7 @@ class Leadquote_model extends MY_Model
             $this->db->insert('ts_quotes');
             if ($this->db->insert_id()>0) {
                 $response['result'] = $this->success_result;
+                $this->userlog($this->USR_ID, 'Add new quote '.$newnum.' from lead L'.$lead_data['lead_number']);
                 $quote_id = $this->db->insert_id();
                 $response['quote_id'] = $quote_id;
                 // Contacts
