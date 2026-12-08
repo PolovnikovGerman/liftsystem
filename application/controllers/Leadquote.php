@@ -1359,6 +1359,7 @@ class Leadquote extends MY_Controller
                     $error = '';
                     // Prepare content
                     $quotedata = $res['quote'];
+                    $this->useractivity_model->addactivity($this->USR_ID, 'Duplicate Quote # '.$quotedata['quote_number']);
                     $templlists = $this->quotetemplates;
                     $this->load->model('shipping_model');
                     $cnt_options=array(
@@ -1452,6 +1453,7 @@ class Leadquote extends MY_Controller
                         'items' => $quote_items,
                         'shipping' => $shippings,
                         'deleted' => [],
+                        'changes' => [],
                     ];
                     usersession($quote_session, $sessiondata);
                     $lead_time = '';
@@ -1563,6 +1565,7 @@ class Leadquote extends MY_Controller
                             'previewdocs' => $res['previewdocs'],
                             'delrecords'=>array(),
                             'locrecid'=>$locking,
+                            'changes' => [],
                         );
                         if (!empty($res['item_error'])) {
                             $leadorder['item_error'] = $res['item_error'];
