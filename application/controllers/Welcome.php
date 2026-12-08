@@ -211,6 +211,22 @@ class Welcome extends MY_Controller {
         echo $msg;
     }
 
+    public function viewcreditbalance($curweek)
+    {
+        $this->load->model('dashboard_model');
+        $totals = $this->dashboard_model->get_receive_total($curweek);
+        $options = [
+            'srtotals'=> $totals['srtotals'],
+            'srdetails' => $totals['srdetails'],
+            'sbtotals' => $totals['sbtotals'],
+            'sbdetails' => $totals['sbdetails'],
+            'weektotal' => $totals['weektotal'],
+        ];
+        $msg = $this->load->view('page/dashboard_totalreceive_view', $options, TRUE);
+        echo $msg;
+
+    }
+
     public function salestotals()
     {
         if ($this->isAjax()) {
