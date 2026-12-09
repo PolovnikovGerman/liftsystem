@@ -740,8 +740,13 @@ body div {
     margin-right: 12px;
 }
 .brandpaidtotalarea .detailsrightpart {
-    border: 1px solid #ffffff;
     width: 557px;
+}
+.paidweekdetailsarea {
+    /*width: 100%;*/
+    border: 1px solid #ffffff;
+    height: auto!important;
+    line-height: unset!important;
 }
 .brandpaidtotalarea .detailsrightpart.noborder {
     border: 1px solid #000000;
@@ -792,7 +797,7 @@ body div {
     margin-bottom: 7px;
 }
 .brandpaidtotalarea .separaterow.border {
-    border-top: 1px solid #ffffff;
+    border-top: 1px dotted #ffffff;
 }
 /* Search */
 .publicsearch {
