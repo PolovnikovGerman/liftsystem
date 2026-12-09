@@ -30,15 +30,17 @@
                 <div class="paidtotalweekday weekenddat"><?=empty($sbtotals[6]) ? '&mdash;' : MoneyOutput($sbtotals[6],0)?></div>
                 <div class="paidtotalweekday weekenddat"><?=empty($sbtotals[0]) ? '&mdash;' : MoneyOutput($sbtotals[0],0)?></div>
             </div>
-            <?php foreach ($sbdetails as $sbdetail): ?>
-            <div class="datarow">
-                <?php for ($i=1;$i<=5;$i++) : ?>
-                    <div class="paidtotalweekday"><?=empty($sbdetail[$i]) ? '&mdash;' : MoneyOutput($sbdetail[$i],0)?></div>
-                <?php endfor; ?>
-                <div class="paidtotalweekday weekenddat"><?=empty($sbdetail[6]) ? '&mdash;' : MoneyOutput($sbdetail[6],0)?></div>
-                <div class="paidtotalweekday weekenddat"><?=empty($sbdetail[0]) ? '&mdash;' : MoneyOutput($sbdetail[0],0)?></div>
+            <div class="paidweekdetailsarea">
+                <?php foreach ($sbdetails as $sbdetail): ?>
+                    <div class="datarow">
+                        <?php for ($i=1;$i<=5;$i++) : ?>
+                            <div class="paidtotalweekday"><?=empty($sbdetail[$i]) ? '&mdash;' : MoneyOutput($sbdetail[$i],0)?></div>
+                        <?php endfor; ?>
+                        <div class="paidtotalweekday weekenddat"><?=empty($sbdetail[6]) ? '&mdash;' : MoneyOutput($sbdetail[6],0)?></div>
+                        <div class="paidtotalweekday weekenddat"><?=empty($sbdetail[0]) ? '&mdash;' : MoneyOutput($sbdetail[0],0)?></div>
+                    </div>
+                <?php endforeach; ?>
             </div>
-            <?php endforeach; ?>
         </div>
     </div>
     <div class="datarow separaterow">&nbsp;</div>
@@ -63,15 +65,17 @@
                 <div class="paidtotalweekday weekenddat"><?=empty($srtotals[6]) ? '&mdash;' : MoneyOutput($srtotals[6],0)?></div>
                 <div class="paidtotalweekday weekenddat"><?=empty($srtotals[0]) ? '&mdash;' : MoneyOutput($srtotals[0],0)?></div>
             </div>
-            <?php foreach ($srdetails as $srdetail): ?>
-                <div class="datarow">
-                    <?php for ($i=1;$i<=5;$i++) : ?>
-                        <div class="paidtotalweekday"><?=empty($srdetail[$i]) ? '&mdash;' : MoneyOutput($srdetail[$i],0)?></div>
-                    <?php endfor; ?>
-                    <div class="paidtotalweekday weekenddat"><?=empty($srdetail[6]) ? '&mdash;' : MoneyOutput($srdetail[6],0)?></div>
-                    <div class="paidtotalweekday weekenddat"><?=empty($srdetail[0]) ? '&mdash;' : MoneyOutput($srdetail[0],0)?></div>
-                </div>
-            <?php endforeach; ?>
+            <div class="paidweekdetailsarea">
+                <?php foreach ($srdetails as $srdetail): ?>
+                    <div class="datarow">
+                        <?php for ($i=1;$i<=5;$i++) : ?>
+                            <div class="paidtotalweekday"><?=empty($srdetail[$i]) ? '&mdash;' : MoneyOutput($srdetail[$i],0)?></div>
+                        <?php endfor; ?>
+                        <div class="paidtotalweekday weekenddat"><?=empty($srdetail[6]) ? '&mdash;' : MoneyOutput($srdetail[6],0)?></div>
+                        <div class="paidtotalweekday weekenddat"><?=empty($srdetail[0]) ? '&mdash;' : MoneyOutput($srdetail[0],0)?></div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
     <div class="datarow separaterow border">&nbsp;</div>
