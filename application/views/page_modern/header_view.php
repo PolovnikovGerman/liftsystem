@@ -47,17 +47,30 @@
             <?=$total_view?>
         <?php endif; ?>
         <?php if ($debtpermiss) : ?>
-        <div class="infodeptreport" id="debttotalview" data-event="click" data-css="weekbrandtotals" data-bgcolor="#000000"
-             data-bordercolor="#adadad" data-textcolor="#FFFFFF" data-position="down" data-balloon="{ajax} /welcome/viewbalance">
-            <div class="debtinfo_label">AR:</div>
-            <div class="debtinfo_value"><?=MoneyOutput($debttotal,0)?></div>
-        </div>
+            <div class="infodeptreport" id="debttotalview" data-event="click" data-css="weekbrandtotals" data-bgcolor="#000000"
+                 data-bordercolor="#adadad" data-textcolor="#FFFFFF" data-position="down" data-balloon="{ajax} /welcome/viewbalance">
+                <div class="debtinfo_label">AR:</div>
+                <div class="debtinfo_value"><?=MoneyOutput($debttotal,0)?></div>
+            </div>
+<!--            <!-- Collect value -->-->
+<!--            <div class="infodeptreport" id="credtotalview" data-event="click" data-css="weekbrandtotals" data-bgcolor="#000000"-->
+<!--                 data-bordercolor="#adadad" data-textcolor="#FFFFFF" data-position="down" data-balloon="{ajax} /welcome/viewcreditbalance">-->
+<!--                <div class="debtinfo_label">Paid:</div>-->
+<!--                <div class="totalpaidprev --><?php //=$cred_options['prev_navig'] == 1 ? 'active' : '' ?><!--" data-week="--><?php //= $cred_options['prev_week'] ?><!--">-->
+<!--                    <i class="fa fa-caret-left"></i>-->
+<!--                </div>-->
+<!--                <div class="debtinfo_value">--><?php //=MoneyOutput($cred_options['weektotal'],0)?><!--</div>-->
+<!--                <div class="totalsalesnext --><?php //= $data['next_navig'] == 1 ? 'active' : '' ?><!--" data-week="--><?php //= $data['next_week'] ?><!--">-->
+<!--                    <i class="fa fa-caret-right"></i>-->
+<!--                </div>-->
+<!---->
+<!--            </div>-->
         <?php endif; ?>
         <?php if ($inventorychk) : ?>
         <div class="inforeports" id="inventory">
-            <div class="icon">
-                <img src="/img/icons/inventory-white2.svg" class="img-responsive" alt="Inventory"/>
-            </div>
+<!--            <div class="icon">-->
+<!--                <img src="/img/icons/inventory-white2.svg" class="img-responsive" alt="Inventory"/>-->
+<!--            </div>-->
             <div class="infotext">Inventory</div>
         </div>
         <?php endif; ?>

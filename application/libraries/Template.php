@@ -109,6 +109,7 @@ class Template
         // Balance
         $debt_permissions = 0;
         $debt_total = 0;
+        // $cred_options = [];
         $debtviewchk = $this->CI->menuitems_model->get_menuitem('#accreceiv',0, $brand);
         if ($debtviewchk['result']==$this->success_result) {
             $debtpermischk = $this->CI->menuitems_model->get_menuitem_userpermisiion($options['user_id'], $debtviewchk['menuitem']['menu_item_id']);
@@ -116,6 +117,7 @@ class Template
                 $debt_permissions = 1;
                 $this->CI->load->model('dashboard_model');
                 $debt_total = $this->CI->dashboard_model->get_debt_totals();
+                // $cred_options = $this->CI->dashboard_model->get_cred_totals();
             }
         }
 
@@ -161,6 +163,7 @@ class Template
             'usrrole' => $userdat['user_logged_in'],
             'debtpermiss' => $debt_permissions,
             'debttotal' => $debt_total,
+//             'cred_options' => $cred_options,
             'showhidemenu' => $showhidemenu,
         ];
 //        if (ifset($options,'adaptive',0)==1) {

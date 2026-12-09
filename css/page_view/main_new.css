@@ -706,6 +706,94 @@ body div {
     font-size: 12px;
     font-weight: 600;
 }
+/* Paid popup */
+.brandpaidtotalarea {
+    display: inline-table;
+    width: 784px;
+    background: #000000;
+    padding: 7px 7px 13px 7px;
+    font-size: 12px;
+}
+.brandpaidtotalarea div {
+    float: left;
+}
+.brandpaidtotalarea .detailstitle {
+    height: 21px;
+    line-height: 21px;
+    color: #4ca4ee;
+}
+.brandpaidtotalarea .weekenddat {
+    background: #383838;
+}
+.brandpaidtotalarea .detailstitle.paidtotal.weekdata {
+    width: 84px;
+    margin-left: 111px;
+    text-align: center;
+    margin-right: 10px;
+}
+.brandpaidtotalarea .detailstitle.paidtotal.daydata {
+    width: 80px;
+    text-align: center;
+}
+.brandpaidtotalarea .detailsleftpart {
+    width: 197px;
+    margin-right: 12px;
+}
+.brandpaidtotalarea .detailsrightpart {
+    border: 1px solid #ffffff;
+    width: 557px;
+}
+.brandpaidtotalarea .detailsrightpart.noborder {
+    border: 1px solid #000000;
+}
+.brandpaidtotalarea .detailsleftpart div, .brandpaidtotalarea .detailsrightpart div {
+    height: 21px;
+    line-height: 21px;
+}
+.brandpaidtotalarea .paidbrandtotallabel {
+    width: 120px;
+    text-align: right;
+    padding-right: 6px;
+    color: #00d1ca;
+    font-size: 14px;
+    font-weight: 600;
+}
+.brandpaidtotalarea .paidbrandtotalvalue {
+    width: 77px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+.brandpaidtotalarea .paidtotalsublabel {
+    width: 120px;
+    text-align: right;
+    color: #ffffff;
+    padding-right: 6px;
+    font-size: 13px;
+}
+.brandpaidtotalarea .paidtotalsubvalue {
+    width: 77px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+.brandpaidtotalarea .paidtotalweekday {
+    width: 79px;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+}
+.brandpaidtotalarea .separaterow {
+    height: 2px;
+    margin-top: 7px;
+    margin-bottom: 7px;
+}
+.brandpaidtotalarea .separaterow.border {
+    border-top: 1px solid #ffffff;
+}
 /* Search */
 .publicsearch {
     position: relative;
