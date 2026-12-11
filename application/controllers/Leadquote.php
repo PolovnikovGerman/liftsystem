@@ -792,6 +792,7 @@ class Leadquote extends MY_Controller
                         'quote_item_id' => $postdata['item'],
                         'item_id' => $item_id,
                         'brand' => $quote['brand'],
+                        'changes' => [],
                     );
                     usersession($imptintid, $imprintdetails);
 
@@ -1359,7 +1360,12 @@ class Leadquote extends MY_Controller
                     $error = '';
                     // Prepare content
                     $quotedata = $res['quote'];
-                    $this->useractivity_model->addactivity($this->USR_ID, 'Duplicate Quote # '.$quotedata['quote_number']);
+                    if ($quotedata['brand']=='SR') {
+                        $qnum = $quotedata['quote_number'].'-QS';
+                    } else {
+                        $qnum = 'QB-'.$quotedata['quote_number'];
+                    }
+                    $this->useractivity_model->addactivity($this->USR_ID, 'Duplicate Quote # '.$qnum);
                     $templlists = $this->quotetemplates;
                     $this->load->model('shipping_model');
                     $cnt_options=array(
@@ -1834,6 +1840,7 @@ class Leadquote extends MY_Controller
                 'item_id' => $item_id,
                 'itemstatus' => $itemstatus,
                 'brand' => $quote['brand'],
+                'changes' => [],
             );
             usersession($imptintid, $imprintdetails);
         }

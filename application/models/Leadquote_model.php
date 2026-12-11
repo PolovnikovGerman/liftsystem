@@ -825,17 +825,20 @@ class Leadquote_model extends MY_Model
         if (!empty($newval)) {
             $out['msg'] = 'Lead time not found';
             $quote = $quotesession['quote'];
+            $changes = $quotesession['changes'];
             $times = json_decode($quote['lead_time'], true);
             $find = 0;
             $timeidx = 0;
             foreach ($times as $timed) {
                 if ($timed['id']==$newval) {
                     $find=1;
+                    $newlogval = $timed['name'];
                     break;
                 } else {
                     $timeidx++;
                 }
             }
+            $oldlogval = '';
             if ($find==1) {
                 $i=0;
                 $out['result'] = $this->success_result;
@@ -843,6 +846,9 @@ class Leadquote_model extends MY_Model
                     if ($timed['id']==$newval) {
                         $times[$i]['current'] = 1;
                     } else {
+                        if ($times[$i]['current']==1) {
+                            $oldlogval = $times[$i]['name'];
+                        }
                         $times[$i]['current'] = 0;
                     }
                     $i++;
@@ -851,6 +857,13 @@ class Leadquote_model extends MY_Model
                 $quote['rush_cost'] = $times[$timeidx]['price'];
                 $quote['rush_terms'] = $times[$timeidx]['name'];
                 $quote['lead_time'] = json_encode($times);
+                $changes[] = [
+                    'entity' => 'Quote',
+                    'field' => $this->_fieldname('Quote', 'lead_time'),
+                    'old_value' => $oldlogval,
+                    'new_value' => $newlogval,
+                ];
+                $quotesession['changes'] = $changes;
                 $quotesession['quote'] = $quote;
                 usersession($session_id, $quotesession);
             }
@@ -867,6 +880,7 @@ class Leadquote_model extends MY_Model
             $out['msg'] = 'Item Not Found';
             $items = $quotesession['items'];
             $quote = $quotesession['quote'];
+            $changes = $quotesession['changes'];
             if ($fldname=='item_qty' || $fldname=='item_price') {
                 $out['totalcalc'] = 1;
             }
@@ -894,6 +908,7 @@ class Leadquote_model extends MY_Model
                 $itemidx++;
             }
             if ($find==1) {
+                $oldvalue = $items[$itemidx]['items'][$itemcoloridx][$fldname];
                 if ($fldname=='item_qty') {
                     $items[$itemidx]['items'][$itemcoloridx][$fldname] = intval(str_replace(',','',$data['newval']));
                     $subtotal = $items[$itemidx]['items'][$itemcoloridx]['item_qty'] * $items[$itemidx]['items'][$itemcoloridx]['item_price'];
@@ -958,7 +973,14 @@ class Leadquote_model extends MY_Model
                     $items[$itemidx]['items'][$itemcoloridx]['item_subtotal'] = MoneyOutput($subtotal);
                     $out['item_subtotal'] = $subtotal;
                 }
+                $changes = [
+                    'entity' => 'Quote Item',
+                    'field' => $this->_fieldname('QuoteItems', $fldname),
+                    'old_value' => $oldvalue,
+                    'new_value' => $data['newval'],
+                ];
                 $quotesession['items'] = $items;
+                $quotesession['changes'] = $changes;
                 usersession($session_id, $quotesession);
                 $out['result'] = $this->success_result;
             }
@@ -973,6 +995,7 @@ class Leadquote_model extends MY_Model
             $itemidx = 0;
             $items = $session['items'];
             $quote = $session['quote'];
+            $changes = $session['changes'];
             foreach ($items as $item) {
                 if ($item['quote_item_id']==$quote_item_id) {
                     $itemcolors = $item['items'];
@@ -1024,6 +1047,12 @@ class Leadquote_model extends MY_Model
                     $itemcolors[] = $newitemcolor;
                     $items[$itemidx]['items'] = $itemcolors;
                     $session['items'] = $items;
+                    $changes[] = [
+                        'entity' => 'QuoteItem',
+                        'field' => $this->_fieldname('Quote', 'item_color'),
+                        'old_value' => '',
+                        'new_value' => 'Add color '.$newitemcolor['item_color'],
+                    ];
                     usersession($session_id, $session);
                     $out['result'] = $this->success_result;
                     $out['item'] = $items[$itemidx];
@@ -1064,6 +1093,7 @@ class Leadquote_model extends MY_Model
         $out=['result' => $this->error_result, 'msg' => 'Enter all Parameters for change'];
         $fldname=ifset($postdata, 'fldname','');
         $newval=$postdata['newval'];
+        $changes = $imprintdetails['changes'];
         if ($fldname=='quote_blank') {
             $imprintdetails['quote_blank']=$newval;
             if ($newval==1) {
@@ -1074,7 +1104,21 @@ class Leadquote_model extends MY_Model
                     $detidx++;
                 }
                 $imprintdetails['imprint_details']=$details;
+                $changes[] = [
+                    'entity' => 'QuotePrint',
+                    'field' => $this->_fieldname('QuotePrint', 'quote_blank'),
+                    'old_value' => 0,
+                    'new_value' => 'Mark Quote Print as blank',
+                ];
+            } else {
+                $changes[] = [
+                    'entity' => 'QuotePrint',
+                    'field' => $this->_fieldname('QuotePrint', 'quote_blank'),
+                    'old_value' => 1,
+                    'new_value' => 'Remove Blank Quote Flag',
+                ];
             }
+            $imprintdetails['changes']=$changes;
             usersession($imprintsession_id, $imprintdetails);
             $out['result']=$this->success_result;
         } else {
@@ -1092,6 +1136,7 @@ class Leadquote_model extends MY_Model
                     }
                 }
                 if ($found==1) {
+                    $oldval = $details[$detidx][$fldname];
                     // Detail found
                     $details[$detidx][$fldname]=$newval;
                     if ($fldname=='active' && $newval==1) {
@@ -1126,6 +1171,13 @@ class Leadquote_model extends MY_Model
                             $details[$detidx]['setup_4']=$setupprice;
                         }
                     }
+                    $changes[] = [
+                        'entity' => 'QuotePrint',
+                        'field' => $this->_fieldname('QuotePrint', $fldname).' ('.$details[$detidx]['title'].')',
+                        'old_value' => $oldval,
+                        'new_value' => $newval,
+                    ];
+                    $imprintdetails['changes']=$changes;
                     $imprintdetails['imprint_details']=$details;
                     usersession($imprintsession_id, $imprintdetails);
                     $out['fldname'] = $fldname;
@@ -1194,6 +1246,8 @@ class Leadquote_model extends MY_Model
         $imprint_details=$details['imprint_details'];
         $quote_blank=intval($details['quote_blank']);
         $itemstatus =  ifset($details, 'itemstatus','old');
+        $impchanges = $details['changes'];
+        $changes = $quotedat['changes'];
         $out['status'] = $itemstatus;
         $found=0;
         $idx=0;
@@ -1441,6 +1495,10 @@ class Leadquote_model extends MY_Model
                     $deleted[] = ['id' => $row['quote_imprint_id'], 'entity' => 'imprints'];
                 }
             }
+            // Add Changes
+            foreach ($impchanges as $impchange) {
+                $changes[] = $impchange;
+            }
             // New imprints
             $items[$idx]['imprints'] = $imprints;
             // $items[$idx]['imprint_details']=$imprint_details;
@@ -1468,6 +1526,7 @@ class Leadquote_model extends MY_Model
             $quotedat['items']=$items;
             $quotedat['quote']=$quote;
             $quotedat['deleted'] = $deleted;
+            $quotedat['changes'] = $changes;
             usersession($quotesession_id, $quotedat);
             usersession($imprintsession_id, NULL);
             $out['result']=$this->success_result;
@@ -1600,6 +1659,7 @@ class Leadquote_model extends MY_Model
         if (!empty($quote_item_id)) {
             $quote = $quotesession['quote'];
             $items = $quotesession['items'];
+            $changes = $quotesession['changes'];
             $deleted = $quotesession['deleted'];
             $found = 0;
             $idx = 0;
@@ -1607,6 +1667,7 @@ class Leadquote_model extends MY_Model
             foreach ($items as $item) {
                 if ($item['quote_item_id']==$quote_item_id) {
                     $found = 1;
+                    $oldval = $item['item_number'].' '.$item['item_name'];
                 } else {
                     $newitems[] = $item;
                 }
@@ -1616,6 +1677,12 @@ class Leadquote_model extends MY_Model
                 if ($quote_item_id > 0) {
                     $deleted[] = ['entity' => 'items', 'id' => $quote_item_id];
                 }
+                $changes[] = [
+                    'entity' => 'QuoteItem',
+                    'field' => $this->_fieldname('Quote', 'item_description'),
+                    'old_value' => $oldval,
+                    'new_value' => 'Remove Item',
+                ];
                 if (count($newitems)==0) {
                     $quote['lead_time'] = '';
                     $quote['rush_terms'] = '';
@@ -1648,6 +1715,7 @@ class Leadquote_model extends MY_Model
                 $quotesession['quote'] = $quote;
                 $quotesession['items'] = $newitems;
                 $quotesession['deleted'] = $deleted;
+                $quotesession['changes'] = $changes;
                 usersession($session_id, $quotesession);
             }
         }
@@ -3335,7 +3403,13 @@ class Leadquote_model extends MY_Model
                             }
                         }
                     }
-                    $this->userlog($this->USR_ID,'Add New Order from Quote #'.$quote['quote_number']);
+                    $logmsg = 'Add New Order from Quote #';
+                    if ($quote['brand']=='SR') {
+                        $logmsg.=$quote['quote_number'].'-QS';
+                    } else {
+                        $logmsg.='QB-'.$quote['quote_number'];
+                    }
+                    $this->userlog($this->USR_ID,$logmsg);
                     // Empty Arrays
                     $out['contacts'] = $orderres['contacts'];
                     $out['order_items'] = $orderres['order_items'];
@@ -4015,6 +4089,7 @@ class Leadquote_model extends MY_Model
                                 $newhistory.='QB-'.str_pad($quotedat['quote_number'],5,'0',STR_PAD_LEFT);
                             }
                             $newhistory.=' was emailed to '.$email_to;
+                            $this->userlog($this->USR_ID, $newhistory);
                             $this->db->set('lead_id',$quotedat['lead_id']);
                             $this->db->set('user_id',$usr_id);
                             $this->db->set('created_date',time());
@@ -4177,6 +4252,7 @@ class Leadquote_model extends MY_Model
         if ($find==1) {
             // Item find, change it
             $quote = $quotesession['quote'];
+            $changes = $quotesession['changes'];
             $this->load->model('orders_model');
             $this->load->model('leadorder_model');
             $this->load->model('prices_model');
@@ -4339,6 +4415,13 @@ class Leadquote_model extends MY_Model
                 }
                 $quotesession['quote'] = $quote;
             }
+            $changes[] = [
+                'entity' => 'QuoteItems',
+                'field' => $this->_fieldname('QuoteItems','item_description'),
+                'old_value' => '',
+                'new_value' => 'Add Quote Item '.$itemdata['item_number'].' '.$item_description,
+            ];
+            $quotesession['changes'] = $changes;
             $quotesession['items'] = $quote_items;
             usersession($session_id, $quotesession);
             $out['result'] = $this->success_result;
@@ -4380,6 +4463,7 @@ class Leadquote_model extends MY_Model
         $out = ['result' => $this->error_result, 'msg' => 'Quote Item Not Found'];
         $quote_items=$quotesession['items'];
         $quote = $quotesession['quote'];
+        $changes = $quotesession['changes'];
         $idx = 0;
         $found = 0;
         foreach ($quote_items as $quote_item) {
@@ -4391,6 +4475,7 @@ class Leadquote_model extends MY_Model
         }
         if ($found==1) {
             // Found
+            $oldval = $quote_items[$idx]['items'][0]['item_color'];
             if ($paramname == 'color') {
                 $quote_items[$idx]['items'][0]['item_color'] = $newval;
                 $coloropt = [
@@ -5136,8 +5221,8 @@ class Leadquote_model extends MY_Model
                 $retfld = 'Tax exclude reason';
             } elseif ($fldname=='tax_exempt') {
                 $retfld = 'Tax Exclude';
-            } elseif ($fldname=='') {
-                $retfld = '';
+            } elseif ($fldname=='lead_time') {
+                $retfld = 'Lead Time';
             } elseif ($fldname=='') {
                 $retfld = '';
             } elseif ($fldname=='') {
@@ -5196,6 +5281,68 @@ class Leadquote_model extends MY_Model
         } elseif ($entity=='QuoteShipping') {
             if ($fldname=='shipping_method') {
                 $retfld = 'Shipping Method';
+            }
+        } elseif ($entity=='QuoteItems') {
+            if ($fldname=='item_description') {
+                $retfld = 'Item Name (description)';
+            } elseif ($fldname=='item_qty') {
+                $retfld = 'Item QTY';
+            } elseif ($fldname=='item_price') {
+                $retfld = 'Item Price';
+            } elseif ($fldname=='item_color') {
+                $retfld = 'Item Color';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            }
+        } elseif ($entity=='QuotePrint') {
+            if ($fldname=='quote_blank') {
+                $retfld = 'Quote Blank';
+            } elseif ($fldname=='imprint_type') {
+                $retfld = 'Imprint Type';
+            } elseif ($fldname=='print_1') {
+                $retfld = 'Print Price 1';
+            } elseif ($fldname=='print_2') {
+                $retfld = 'Print Price 2';
+            } elseif ($fldname=='print_3') {
+                $retfld = 'Print Price 3';
+            } elseif ($fldname=='print_4') {
+                $retfld = 'Print Price 4';
+            } elseif ($fldname=='extra_cost') {
+                $retfld = 'Extra Cost';
+            } elseif ($fldname=='setup_1') {
+                $retfld = 'Setup Price 1';
+            } elseif ($fldname=='setup_2') {
+                $retfld = 'Setup Price 2';
+            } elseif ($fldname=='setup_3') {
+                $retfld = 'Setup Price 3';
+            } elseif ($fldname=='setup_4') {
+                $retfld = 'Setup Price 4';
+            } elseif ($fldname=='active') {
+                $retfld = 'Active';
+            } elseif ($fldname=='repeat_note') {
+                $retfld = 'Repeat Note';
+            } elseif ($fldname=='num_colors') {
+                $retfld = 'Num Colors';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
+            } elseif ($fldname=='') {
+                $retfld = '';
             }
         }
         return $retfld;
