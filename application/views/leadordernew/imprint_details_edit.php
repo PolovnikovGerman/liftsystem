@@ -9,6 +9,9 @@
                 <input type="checkbox" class="orderblankchk" data-fldname="order_blank" <?=$edit==1 ? '' : 'disabled="disabled"'?><?=($order_blank==1 ? 'checked' : '')?> />
                 <div class="labeltxt">Blank, no imprinting</div>
             </div>
+            <div class="saveimprintdetailsarea">
+                <div class="saveimprintdetailsdata">save</div>
+            </div>
         </div>
         <div class="imprintdetailsdata_left">
             <div class="imprintdetails_location_subltitle">
@@ -166,11 +169,10 @@
             </div>
         </div>
     </div>
-    <?php if ($edit==1) : ?>
-    <div class="saveimprintdetailsarea">
-        <div class="saveimprintdetailsdata">save</div>
-        <div class="revertimprintdetailsdata">revert</div>
-    </div>
-    <?php endif; ?>
+<!--    --><?php //if ($edit==1) : ?>
+<!--    <div class="saveimprintdetailsarea">-->
+<!--        <div class="revertimprintdetailsdata">revert</div>-->
+<!--    </div>-->
+<!--    --><?php //endif; ?>
 </div>
 <div class="imprintdetail_repeat_note"></div>

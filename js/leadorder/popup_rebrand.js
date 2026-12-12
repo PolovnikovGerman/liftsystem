@@ -1520,6 +1520,13 @@ function init_orderdata_change() {
         $("#loader").show();
         $.post(url, params, function(response) {
             if (response.errors=='') {
+                // Billing
+                if (parseInt(response.data.freshship)==1) {
+                    $("input[name='shipcompany']").val(response.data.shipcompany);
+                }
+                if (parseInt(response.data.freshbill)==1) {
+                    $("input.inpt_billaddressarea[name='company']").val(response.data.billcompany);
+                }
                 // Update loc time
                 update_locperiod(response);
                 init_onlineleadorder_edit();
@@ -2593,6 +2600,24 @@ function init_shipbill_manage() {
         $(".shipdocview").show();
         init_shipdoc_manage();
         init_shipdocupload();
+    });
+    $("input.shipblindinpt").unbind('change').change(function (){
+        var blindval = 0;
+        if ($(this).prop('checked')==true) {
+            blindval = 1;
+        }
+        var params=Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'shipadr', value: $(this).data('address')});
+        params.push({name: 'fldname', value: 'ship_blind'});
+        params.push({name: 'newval', value: blindval});
+        var url="/leadordernew/change_shipadrress";
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+            } else {
+                show_error(response);
+            }
+        },'json');
     });
     $("select[name='shipadrcntr']").unbind('change').change(function (){
         var params=Array();

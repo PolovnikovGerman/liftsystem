@@ -1189,6 +1189,21 @@ li.select2-results__option {
     font-size: 10px;
     font-weight: bold;
 }
+.shipblinddatainput {
+    position: absolute;
+    right: -8px;
+    top: 0px;
+    width: 47px;
+    height: 14px;
+    line-height: 14px;
+    font-size: 10px;
+    font-weight: bold;
+}
+.shipblinddatainput span {
+    top: 5px;
+    position: absolute;
+    margin-left: 3px;
+}
 /* Multishiping */
 .shiptax_bodyleftmultiple {
     position: relative;
@@ -2840,7 +2855,7 @@ textarea.aprovemail_message {
 .imprintdetailsarea {
     /*background: url('/img/leadorder/inprint_location_bg.png') no-repeat transparent;*/
     clear: both;
-    height: 451px;
+    /*height: 451px;*/
     width: 1047px;
     background: #f3f3f3;
     border-left: 2px solid #000000;
@@ -2850,27 +2865,31 @@ textarea.aprovemail_message {
     border-bottom-right-radius: 5px;
 }
 .imprintdetailsdata {
-    float: left;
+    /*float: left;*/
     height: 409px;
     margin-left: 13px;
     width: 745px;
 }
 .imprintdetailstitle {
-    float: left;
-    margin-left: 184px;
+    /*float: left;*/
+    /*margin-left: 184px;*/
+    /*height: 31px;*/
+    /*line-height: 31px;*/
+    /*width: 240px;*/
     height: 31px;
     line-height: 31px;
-    width: 240px;
+    width: 100%;
 }
 .imprintdetailstitle > .orderblank {
-    float: left;
-    width: 100%;
+    /*float: left;*/
+    /*width: 100%;*/
+    width: 186px;
+    margin-left: 175px;
 }
 .imprintdetailstitle > .orderblank input {
     float: left;
     margin-top: 13px;
 }
-
 .imprintdetailstitle > .orderblank .labeltxt {
     float: left;
     font-size: 12px;
@@ -3146,10 +3165,11 @@ select.imprintlocationchoice {
     background: url('/img/leadorder/icon_glass.png') no-repeat transparent;
 }
 .saveimprintdetailsarea {
-    clear: both;
-    float: left;
-    margin-left: 626px;
-    width: 120px;
+    /*clear: both;*/
+    /*float: left;*/
+    /*margin-left: 626px;*/
+    /*width: 120px;*/
+    width: 376px;
 }
 .saveimprintdetailsarea > .saveimprintdetailsdata {
     background: transparent url("/img/leadorder/button_save.png") no-repeat scroll 0 0;
@@ -3161,6 +3181,8 @@ select.imprintlocationchoice {
     line-height: 28px;
     text-align: center;
     width: 47px;
+    float: right!important;
+    margin-right: 26px;
 }
 .saveimprintdetailsarea > .revertimprintdetailsdata {
     background: transparent url("/img/leadorder/button_revert.png") no-repeat scroll 0 0;

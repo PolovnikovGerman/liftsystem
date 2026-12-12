@@ -1,5 +1,8 @@
 <div class="shiptax_bodyleft">
-    <div class="btn_blind">BLIND</div>
+    <div class="shipblinddatainput">
+        <input type="checkbox" class="shipblindinpt" data-address="<?=$address['order_shipaddr_id'] ?>" <?=$edit==0 ? 'disabled="disabled"' : ''?> <?=($address['ship_blind']==1 ? 'checked="checked"' : '')?> />
+        <span>BLIND</span>
+    </div>
     <!-- Change design for 0 / 1 -->
     <div class="inptaddress_country">
         <select class="shipaddressdat" name="shipadrcntr" data-address="<?= $address['order_shipaddr_id'] ?>"
