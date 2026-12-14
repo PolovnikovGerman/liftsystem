@@ -833,6 +833,16 @@ class Leadordernew extends MY_Controller
                         //    empty($shipaddr['ship_date']) ? $this->emptycontent : date('M j', $shipaddr['ship_date']);
                         $mdata['arrivdateaddr'] = empty($shipaddr['arrive_date']) ? $this->emptycontent : date('M j', $shipaddr['arrive_date']);
                     }
+                    $mdata['shiprebuild'] = $res['shiprebuild'];
+                    if ($res['shiprebuild']==1) {
+                        // Rebuild Ship list
+                        $rushview = '';
+                        if (isset($shipping['out_rushlist']['rush']) && count($shipping['out_rushlist']['rush'])>0) {
+                            $rushview = $this->load->view('leadordernew/rushlist_view', ['rushlists' => $shipping['out_rushlist']['rush']], TRUE);
+                        }
+                        $mdata['rushview'] = $rushview;
+                        $mdata['rush_price'] = $shipping['rush_price'];
+                    }
                 }
             }
             // Calc new period for lock
@@ -1197,8 +1207,98 @@ class Leadordernew extends MY_Controller
                     }
                 }
             }
+            $mdata['loctime']=$this->_leadorder_locktime();
             $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
 
+    public function change_order_shipping()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $ordersession = ifset($postdata, 'ordersession', 'unkn');
+            $leadorder = usersession($ordersession);
+            if (empty($leadorder)) {
+                $error=$this->restore_orderdata_error;
+            } else {
+                $locres=$this->_lockorder($leadorder);
+                if ($locres['result']==$this->error_result) {
+                    $leadorder=usersession($ordersession, NULL);
+                    $error=$locres['msg'];
+                    $this->ajaxResponse($mdata, $error);
+                }
+                $error='Changes parameter is not full';
+                if (isset($postdata['fldname']) && isset($postdata['newval']) && isset($postdata['entity'])) {
+                    $entity=$postdata['entity'];
+                    $fldname=$postdata['fldname'];
+                    $newval=$postdata['newval'];
+
+                    $res = $this->leadorder_model->change_order_shipping($leadorder, $entity, $fldname, $newval, $ordersession);
+                    $error = $res['msg'];
+                    if ($res['result']==$this->success_result) {
+                        $error='';
+                        $leadorder = usersession($ordersession);
+                        $shipping = $leadorder['shipping'];
+                        $mdata['rush_price'] = $shipping['rush_price'];
+                        $shipaddress = $leadorder['shipping_address'];
+                        $mdata['cntship'] = count($shipaddress);
+                        $mdata['viewrates'] = 0;
+                        if (count($shipaddress)==1) {
+                            // Prepare new ship cost popup
+                            $shipcosts = $shipaddress[0]['shipping_costs'];
+                            if (count($shipcosts)>0) {
+                                $mdata['viewrates'] = 1;
+                                $mdata['shiprates'] = $this->load->view('leadordernew/shiprates_view', ['address'=> $shipaddress[0]['order_shipaddr_id'],'shipcosts' => $shipcosts], TRUE);
+                            }
+                            $mdata['adrshipdate'] = (empty($shipping['shipdate']) ? $this->emptycontent : date('M j', $shipping['shipdate']));
+                            $mdata['adrarrivdate'] = (empty($shipping['arrive_date']) ? $this->emptycontent : date('M j', $shipping['arrive_date']));
+                        } elseif (count($shipaddress)>1) {
+                            // Prepare Multiship address view
+//                            $shipoptions = [
+//                                'addresses' => $res['shipping_address'],
+//                                'shipping' => $res['shipping'],
+//                                'shipdocs' => $res['shipdocs'],
+//                                'order' => $res['order'],
+//                                'edit' => $edit,
+//                            ];
+//                            $shiptaxview = $this->CI->load->view('leadordernew/shipaddres_multiple_view', $shipoptions, TRUE);;
+                        }
+                        $order = $leadorder['order'];
+                        $mdata['order_revenue']=MoneyOutput($order['revenue']);
+                        // Total Due
+                        if ($order['brand']=='SR') {
+                            $checkoutlink = $this->config->item('srcheckoutlink').$order['checkout_link'];
+                        } else {
+                            $checkoutlink = $this->config->item('btcheckoutlink').$order['checkout_link'];;
+                        }
+                        $mdata['total_due']=$this->load->view('leadordernew/balancedue_view', ['order' => $order, 'checkoutlink' => $checkoutlink], TRUE);
+                        // Tax
+                        $mdata['tax']=MoneyOutput($order['tax']);
+                        // Profit
+                        $mdata['profit_content']=$this->_profit_data_view($order);
+                        // Dates
+                        if ($this->USR_ROLE==$this->adminrole) {
+                            $mdata['shipadmin'] = 1;
+                            $mdata['ordshipdate'] = (empty($shipping['shipdate']) ? '' : date('m/d/Y', $shipping['shipdate']));
+                            $mdata['ordarrivdate'] = (empty($shipping['arrive_date']) ? '' : date('m/d/Y', $shipping['arrive_date']));
+                        } else {
+                            $mdata['shipadmin'] = 0;
+                            $mdata['ordshipdate'] = (empty($shipping['shipdate']) ? $this->emptycontent : date('m/d/y', $shipping['shipdate']));
+                            $mdata['ordarrivdate'] = (empty($shipping['arrive_date']) ? $this->emptycontent : date('m/d/y', $shipping['arrive_date']));
+                        }
+                        $dateoptions=array(
+                            'edit'=>1,
+                            'shipping'=>$shipping,
+                            'user_role' => $this->USR_ROLE,
+                        );
+                        $mdata['shipdates_content']=$this->load->view('leadorderdetails/shipping_dates_edit', $dateoptions, TRUE);
+                    }
+                }
+            }
+            $mdata['loctime']=$this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
         }
         show_404();
     }
@@ -1290,6 +1390,7 @@ class Leadordernew extends MY_Controller
                             $mdata['tracking'] = $this->_prepare_tracking_content($leadorder['order_items'], $shipstatus, 1);
                         }
                         $mdata['statenew'] = $mdata['taxnew'] = $mdata['city_refresh'] = 0;
+                        $mdata['viewrates'] = 0;
                         if ($fldname=='country_id') {
                             $mdata['statenew'] = 1;
                             $mdata['taxnew'] = 1;
@@ -1310,12 +1411,22 @@ class Leadordernew extends MY_Controller
                             $mdata['statenew'] = 2;
                             $mdata['taxnew'] = 1;
                             if ($mdata['cntshipadrr']==1) {
-                                $shipcost=$res['shipadr']['shipping_costs'];
-                                $costoptions=array(
-                                    'shipadr'=>$res['shipadr']['order_shipaddr_id'],
-                                    'shipcost'=>$shipcost,
-                                );
-                                $mdata['shipcost']=$this->load->view('leadorderdetails/ship_cost_edit', $costoptions, TRUE);
+//                                $shipcost=$res['shipadr']['shipping_costs'];
+//                                $costoptions=array(
+//                                    'shipadr'=>$res['shipadr']['order_shipaddr_id'],
+//                                    'shipcost'=>$shipcost,
+//                                );
+//                                $mdata['shipcost']=$this->load->view('leadorderdetails/ship_cost_edit', $costoptions, TRUE);
+                                // New Shipping Rates
+                                $shipcosts = $res['shipadr']['shipping_costs'];
+                                if (count($shipcosts)>0) {
+                                    $costoptions = [
+                                        'address'=>$res['shipadr']['order_shipaddr_id'],
+                                        'shipcosts'=>$shipcosts,
+                                    ];
+                                    $mdata['viewrates'] = 1;
+                                    $mdata['shiprates'] = $this->load->view('leadordernew/shiprates_view', $costoptions, TRUE);
+                                }
                                 $mdata['city']=$res['shipadr']['city'];
                                 $mdata['state_id']=$res['shipadr']['state_id'];
                                 $mdata['city_refresh'] = 1;
@@ -1445,13 +1556,22 @@ class Leadordernew extends MY_Controller
                         $mdata['tax'] = MoneyOutput($order['tax']);
                         $mdata['profit_content'] = $this->_profit_data_view($order);
                         // shipdates_content
+                        $mdata['viewrates'] = 0;
                         if ($mdata['cntshipadrr'] == 1) {
                             $shipcost = $shipping_address[0]['shipping_costs'];
-                            $costoptions = array(
-                                'shipadr' => $postdata['shipadr'],
-                                'shipcost' => $shipcost,
-                            );
-                            $mdata['shipcost'] = $this->load->view('leadorderdetails/ship_cost_edit', $costoptions, TRUE);
+//                            $costoptions = array(
+//                                'shipadr' => $postdata['shipadr'],
+//                                'shipcost' => $shipcost,
+//                            );
+//                            $mdata['shipcost'] = $this->load->view('leadorderdetails/ship_cost_edit', $costoptions, TRUE);
+                            if (count($shipcost)>0) {
+                                $costoptions = [
+                                    'address' => $postdata['shipadr'],
+                                    'shipcosts' => $shipcost,
+                                ];
+                                $mdata['shipcost'] = $this->load->view('leadordernew/shiprates_view', $costoptions, TRUE);
+                                $mdata['viewrates'] = 1;
+                            }
                             // Tax View
                             $shipaddr = $shipping_address[0];
                             $taxoptions = [

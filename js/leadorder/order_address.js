@@ -159,10 +159,9 @@ function updateOrderAddress(address_type, address1, city, state, postcode, count
                 $("input[data-address='"+shipadr+"'][data-fld='shipping']").val(response.data.shipping);
                 $("input[data-fld='rush_price']").val(response.data.rush_price);
                 $("input[data-address='"+shipadr+"'][data-fld='sales_tax']").val(response.data.tax);
-                // $("div.ship_tax_container2[data-shipadr='"+shipadr+"']").empty().html(response.data.shipcost);
                 // // Tax view
                 if (response.data.taxview.length>0) {
-                    $(".infoshiptax_area[data-address='"+shipadr+"']").empty().html(response.data.taxview);
+                    $("#shiptaxarea").empty().html(response.data.taxview);
                 }
                 // Shipping Dates
                 // $("div.shippingdatesarea").empty().html(response.data.shipdates_content);
@@ -176,6 +175,9 @@ function updateOrderAddress(address_type, address1, city, state, postcode, count
                 } else {
                     $(".ord_datebox[data-fld='out_shipdate']").empty().html(response.data.ordshipdate);
                     $(".ord_datebox[data-fld='out_arrivedate']").empty().html(response.data.ordarivedate);
+                }
+                if (parseInt(response.data.viewrates)==1) {
+                    $("#shipaddrescostarea").empty().html(response.data.shipcost);
                 }
                 // init_rushpast();
             }

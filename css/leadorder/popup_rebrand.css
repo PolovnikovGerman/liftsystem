@@ -890,7 +890,7 @@ li.select2-results__option {
 
 .shiptax_info {
     float: right !important;
-    width: 270px;
+    /*width: 270px;*/
     margin-right: 5px;
 }
 .infoshiptax_row {
@@ -943,15 +943,28 @@ li.select2-results__option {
     top: -22px;
     left: -120px;
 }
+/* Select rush */
+.shipaddresrushlist, .shipaddresratelist {
+    font-size: 10px;
+    top: -3px;
+    position: relative;
+    max-width: 195px;
+}
 .shipdocs {
-    width: 50px;
+    /*width: 50px;*/
+    width: 112px;
+    margin-left: 12px;
 }
 .shipdocs_txt {
     font-size: 10px;
-    width: 100%;
+    /*width: 100%;*/
+    width: 55px;
+    height: 18px;
+    line-height: 18px;
 }
 .shipdocs_icons {
-    width: 100%;
+    /*width: 100%;*/
+    width: 55px;
 }
 .shipdocs_file, .shipdocs_link {
     font-size: 12px;
@@ -1053,7 +1066,19 @@ li.select2-results__option {
     float: left;
 }
 /* End Ship docs popup */
-
+/* Ship address ADD */
+.shipaddressadd {
+    /* margin-left: 12px; */
+    margin-top: 3px;
+    font-size: 10px;
+    height: 18px;
+    line-height: 18px;
+    cursor: pointer;
+}
+.shipaddressadd i {
+    font-size: 12px;
+    margin-right: 3px;
+}
 .orddtls_shiptax {
     width: 100%;
     margin-top: -7px;
@@ -1061,7 +1086,7 @@ li.select2-results__option {
 .shiptax_body {
     position: relative;
     width: 100%;
-    height: 98px;
+    /*height: 98px;*/
     background: #E4E3E3;
     border: 1px solid #747474;
     border-radius: 4px;

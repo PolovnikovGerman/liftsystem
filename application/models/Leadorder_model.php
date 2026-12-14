@@ -1313,6 +1313,128 @@ Class Leadorder_model extends My_Model {
         return $out;
     }
 
+    public function change_order_shipping($leadorder, $entity, $fldname, $newval, $ordersession)
+    {
+        $out = ['result'=>$this->error_result, 'msg'=>$this->error_message];
+        $cntship = $cnttotal = 0;
+        $shipping=$leadorder['shipping'];
+        if ($fldname=='rush_idx') {
+            $params=explode("-", $newval);
+            $rushallow=1;
+            if (isset($params[0])) {
+                $shipping['shipdate']=$params[0];
+                $shipping['shipdate_orig']=$params[0];
+                $shipping['shipdate_class']='';
+                $shipping['out_shipdate']=date('m/d/y', $params[0]);
+                // Analyze
+                $chklist=$shipping['out_rushlist']['rush'];
+                foreach ($chklist as $rrow) {
+                    if ($rrow['date']==$params[0] && $rrow['rushterm']!='Standard') {
+                        $rushallow=0;
+                        $leadorder['artwork']['artwork_rush']=1;
+                        $leadorder['order']['order_rush']=1;
+                        break;
+                    }
+                }
+            }
+            $out['rushallow']=$rushallow;
+            if (isset($params[1])) {
+                $shipping['rush_price']=$params[1];
+            }
+            // Start
+            $order=$leadorder['order'];
+            $order['shipdate']=$shipping['shipdate'];
+            $order_items = $leadorder['order_items'];
+            $itmidx = 0;
+            foreach ($order_items as $order_item) {
+                if (isset($order_item['print_date'])) {
+                    $order_items[$itmidx]['print_date'] = $params[0];
+                }
+                $itmidx++;
+            }
+            $leadorder['order_items'] = $order_items;
+            $leadorder['shipping'] = $shipping;
+            $cntship = 1;
+            $cnttotal = 1;
+            usersession($ordersession, $leadorder);
+            $out['result']=$this->success_result;
+        } elseif ($fldname=='rush_price') {
+            $shipping['rush_price']=floatval(str_replace('$','',str_replace(',','.', $newval)));
+            $leadorder['shipping']=$shipping;
+            $cnttotal = 1;
+            usersession($ordersession, $leadorder);
+            $out['result']=$this->success_result;
+        }
+        if ($cntship==1) {
+            // Recalc Shipping costs
+            $this->load->model('shipping_model');
+            $shiprate=0;
+            $items=$leadorder['order_items'];
+            $shipaddr=$leadorder['shipping_address'];
+            $shipping=$leadorder['shipping'];
+            $shipidx=0;
+            $cnt=0;
+            foreach ($shipaddr as $shprow) {
+                if (!empty($shipaddr[$shipidx]['zip'])) {
+                    // Get Old Shipping Method
+                    $default_ship_method='';
+                    if (isset($shprow['shipping_cost'])) {
+                        $oldcosts=$shprow['shipping_costs'];
+                        foreach ($oldcosts as $costrow) {
+                            if ($costrow['delflag']==0 && $costrow['current']==1) {
+                                $default_ship_method=$costrow['shipping_method'];
+                            }
+                        }
+                    }
+                    $cntres=$this->shipping_model->count_shiprates($items, $shipaddr[$shipidx], $shipping['shipdate'], $order['brand'], $default_ship_method);
+                    if ($cntres['result']==$this->error_result) {
+                        $out['result']=$cntres['result'];
+                        $out['msg']=$cntres['msg'];
+                        return $out;
+                    } else {
+                        $rates=$cntres['ships'];
+                        $shipcost=$shipaddr[$shipidx]['shipping_costs'];
+                        $cidx=0;
+                        foreach ($shipcost as $row) {
+                            $shipcost[$cidx]['delflag']=1;
+                            $cidx++;
+                        }
+                        $newidx=count($shipcost)+1;
+                        foreach ($rates as $row) {
+                            $shipcost[]=array(
+                                'order_shipcost_id'=>$newidx*(-1),
+                                'shipping_method'=>$row['ServiceName'],
+                                'shipping_cost'=>$row['Rate'],
+                                'arrive_date'=>$row['DeliveryDate'],
+                                'current'=>$row['current'],
+                                'delflag'=>0,
+                            );
+                            if ($row['current']==1) {
+                                $shipaddr[$shipidx]['shipping']=$row['Rate'];
+                                $shipaddr[$shipidx]['arrive_date']=$row['DeliveryDate'];
+                                $shiprate+=$row['Rate'];
+                            }
+                            $newidx++;
+                        }
+                        $shipaddr[$shipidx]['shipping_costs']=$shipcost;
+                    }
+                    $shipidx++;
+                    $cnt++;
+                }
+            }
+            $order['shipping']=$shiprate;
+            $leadorder['order']=$order;
+            $leadorder['shipping']=$shipping;
+            $leadorder['shipping_address']=$shipaddr;
+            usersession($ordersession, $leadorder);
+        }
+        if ($cnttotal==1) {
+            $leadorder = usersession($ordersession);
+            $this->_leadorder_totals($leadorder, $ordersession);
+        }
+        return $out;
+    }
+
     // Save Order item
     public function save_item($leadorder, $item_id, $custom_item, $ordersession) {
         $out=array('result'=>$this->error_result, 'msg'=>$this->error_message);
@@ -3274,6 +3396,12 @@ Class Leadorder_model extends My_Model {
             } else {
                 $shipaddr[$shipidx]['taxcalc']=0;
             }
+        } elseif ($fldname=='shipping') {
+            $ships = 0;
+            foreach ($shipaddr as $row) {
+                $ships += floatval($row['shipping']);
+            }
+            $order['shipping']=$ships;
         }
         $leadorder['order'] = $order;
         $leadorder['shipping_address']=$shipaddr;

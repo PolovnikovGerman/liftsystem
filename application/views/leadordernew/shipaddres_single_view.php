@@ -46,6 +46,14 @@
                placeholder="Zip Code" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="zip"
                value="<?= $address['zip'] ?>"/>
     </div>
+    <div class="datarow">
+        <?php if ($edit==1) : ?>
+            <div class="shipaddressadd">
+                <i class="fa fa-plus"></i>
+                <span>Add Address</span>
+            </div>
+        <?php endif; ?>
+    </div>
 </div>
 <div class="shiptax_bodyright">
     <div class="shiptax_topright">
@@ -65,7 +73,9 @@
         </div>
     </div>
     <div class="shiptax_bottomright">
-        <div class="shipdocs"><?=$shipdocs?></div>
+        <div class="datarow">
+            <div class="shipdocs"><?=$shipdocs?></div>
+        </div>
         <div class="shiptax_info">
             <div class="infoshiptax_row">
                 <div class="infoshiptax_pricebox">
@@ -76,34 +86,56 @@
                     <?php endif; ?>
                 </div>
                 <div class="infoshiptax_title">Production:</div>
+                <div class="infoshiptax_area" id="shipaddresrusharea" data-address="<?=$address['order_shipaddr_id']?>">
+                    <?php if ($edit==0) : ?>
+                    <?php foreach ($rushlists as $rushlist) : ?>
+                        <?php if ($rushlist['current'] == 1) : ?>
+                            <div class="infoshiptax_infotext">[ <?=$rushlist['list']?>] -</div>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                    <?php else : ?>
+                        <?php if (count($rushlists) > 0) : ?>
+                        <?=$this->load->view('leadordernew/rushlist_view', ['rushlists' => $rushlists])?>
+                        <?php endif; ?>
+                    <?php endif ?>
+                </div>
             </div>
             <div class="infoshiptax_row">
                 <div class="infoshiptax_pricebox">
                     <?php if ($edit==0) : ?>
                         <?=MoneyOutput($order['shipping'])?>
                     <?php else : ?>
-                        <input type="text" class="inptpaymentdata" data-address="<?=$address['order_shipaddr_id']?>" data-fld="shipping" value="<?=$address['shipping']?>"/>
+                        <input type="text" class="inptpaymentdata shiptaxvalueinpt" data-address="<?=$address['order_shipaddr_id']?>" data-fld="shipping" value="<?=$address['shipping']?>"/>
                     <?php endif; ?>
                 </div>
                 <div class="infoshiptax_title">Shipping:</div>
+                <div class="infoshiptax_area" id="shipaddrescostarea" data-address="<?=$address['order_shipaddr_id']?>">
+                <?php if ($edit==0) : ?>
                 <?php foreach ($address['shipping_costs'] as $shipping_cost) : ?>
                     <?php if ($shipping_cost['current'] == 1) : ?>
                         <div class="infoshiptax_infotext">[ <?=$shipping_cost['shipping_method']?> - <?=MoneyOutput($shipping_cost['shipping_cost'])?> -
                             <span class="bluetxt"><?=date('D - M j', $shipping_cost['arrive_date'])?></span> ] -</div>
                     <?php endif; ?>
                 <?php endforeach; ?>
+                <?php else : ?>
+                    <?php if (isset($address['shipping_costs']) && count($address['shipping_costs']) > 0) : ?>
+                        <?=$this->load->view('leadordernew/shiprates_view', ['address' => $address['order_shipaddr_id'],'shipcosts' => $address['shipping_costs']]) ?>
+                    <?php endif; ?>
+                <?php endif;?>
+                </div>
             </div>
             <div class="infoshiptax_row">
                 <div class="infoshiptax_pricebox">
                     <?php if ($edit==0) : ?>
                         <?=MoneyOutput($address['sales_tax'])?>
                     <?php else: ?>
-                        <input type="text" class="inptpaymentdata" data-address="<?=$address['order_shipaddr_id']?>" data-fld="sales_tax" value="<?=$address['sales_tax']?>"/>
+                        <input type="text" class="inptpaymentdata shiptaxvalueinpt" readonly="readonly" data-address="<?=$address['order_shipaddr_id']?>" data-fld="sales_tax" value="<?=$address['sales_tax']?>"/>
                     <?php endif; ?>
                 </div>
                 <div class="infoshiptax_title">Sale Tax:</div>
-                <div class="infoshiptax_area" data-address="<?=$address['order_shipaddr_id']?>"><?=$taxview?></div>
+                <div class="infoshiptax_area" id="shiptaxarea" data-address="<?=$address['order_shipaddr_id']?>"><?=$taxview?></div>
             </div>
         </div>
     </div>
 </div>
+
