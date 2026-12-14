@@ -2787,6 +2787,38 @@ function init_shipbill_manage() {
             }
         },'json');
     });
+    // Tax Exception
+    $("input.excepttax").unbind('change').change(function() {
+        var newval = 0;
+        if ($(this).prop('checked') == true) {
+            newval = 1;
+        }
+        var params = new Array();
+        params.push({name: 'shipadr', value: $(this).data('address')});
+        params.push({name: 'fldname', value: 'tax_exempt'});
+        params.push({name: 'newval', value: newval});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url = "/leadorder/change_shipadrress";
+        $("#loader").show();
+        $.post(url, params, function (response) {
+            if (response.errors == '') {
+                show_shippingaddress_changes(response);
+                if (newval == 1) {
+                    $("select.taxexcept_select[data-address='" + response.data.shipaddress + "']").prop('disabled', false);
+                    $("div.taxexceptdoc[data-address='" + response.data.shipaddress + "']").removeClass('nonactive').addClass('active');
+                } else {
+                    $("select.taxexcept_select[data-address='" + response.data.shipaddress + "']").prop('disabled', true);
+                    $("div.taxexceptdoc[data-address='" + response.data.shipaddress + "']").removeClass('active').addClass('nonactive');
+                }
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        }, 'json');
+    });
     // Billing info
     $("#billing_country").unbind('change').change(function (){
         var params=new Array();
