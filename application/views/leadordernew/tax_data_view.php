@@ -11,7 +11,7 @@
             <option value="Government" <?=$address['tax_reason']=='Government' ? 'selected="selected"' : ''?>>Government</option>
             <option value="Reseller" <?=$address['tax_reason']=='Reseller' ? 'selected="selected"' : ''?>>Reseller</option>
         </select>
-        <span class="icon_file" data-address="<?=$address['order_shipaddr_id'] ?>">
+        <span class="icon_file" data-address="<?=$address['order_shipaddr_id'] ?>" id="file-uploader_<?=$address['order_shipaddr_id'] ?>">
                             <i class="fa fa-file-text" aria-hidden="true"></i>
                         </span>
         ] -

@@ -1478,6 +1478,38 @@ class Leadordernew extends MY_Controller
         show_404();
     }
 
+    public function taxexcptdocsave()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $ordersession = (isset($postdata['ordersession']) ? $postdata['ordersession'] : 0);
+            $leadorder = usersession($ordersession);
+            if (empty($leadorder)) {
+                $error=$this->restore_orderdata_error;
+            } else {
+                // Lock Edit Record
+                $locres=$this->_lockorder($leadorder);
+                if ($locres['result']==$this->error_result) {
+                    $leadorder=usersession($ordersession, NULL);
+                    $error = $locres['msg'];
+                    $this->ajaxResponse($mdata, $error);
+                }
+                $shipadr = $postdata['shipadr'];
+                $newdoc = $postdata['newdoc'];
+                $srcname = $postdata['srcname'];
+                $res = $this->leadorder_model->save_newtaxdoc($leadorder, $shipadr, $newdoc, $srcname, $ordersession);
+                $error = $res['msg'];
+                if ($res['result']==$this->success_result) {
+                    $error = '';
+                }
+            }
+            // Calc new period for lock
+            $mdata['loctime'] = $this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
     public function update_autoaddress()
     {
         if ($this->isAjax()) {

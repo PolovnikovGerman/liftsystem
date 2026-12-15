@@ -3502,7 +3502,7 @@ Class Leadorder_model extends My_Model {
 
     // Save Tax Extem Document
     public function save_newtaxdoc($leadorder, $shipadr, $newdoc, $srcname, $ordersession) {
-        $out=array('result'=>$this->error_result, 'msg'=>$this->error_message);
+        $out = ['result'=>$this->error_result, 'msg'=>$this->error_message];
         $shipadress=$leadorder['shipping_address'];
         $found=0;
         $shpidx=0;

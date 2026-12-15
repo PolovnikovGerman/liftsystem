@@ -2798,7 +2798,7 @@ function init_shipbill_manage() {
         params.push({name: 'fldname', value: 'tax_exempt'});
         params.push({name: 'newval', value: newval});
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
-        var url = "/leadorder/change_shipadrress";
+        var url = "/leadordernew/change_shipadrress";
         $("#loader").show();
         $.post(url, params, function (response) {
             if (response.errors == '') {
@@ -2819,6 +2819,27 @@ function init_shipbill_manage() {
             }
         }, 'json');
     });
+    $("select.taxexcept_select").unbind('change').change(function(){
+        var params=new Array();
+        params.push({name: 'shipadr', value: $(this).data('address')});
+        params.push({name: 'fldname', value: 'tax_reason'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadordernew/change_shipadrress";
+        $("#loader").show();
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                show_shippingaddress_changes(response);
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    });
+
     // Billing info
     $("#billing_country").unbind('change').change(function (){
         var params=new Array();
@@ -3267,6 +3288,7 @@ function show_shippingaddress_changes(response) {
     }
     if (parseInt(response.data.taxnew)==1) {
         $("#shiptaxarea").empty().html(response.data.taxview);
+        init_taxdoc_upload(response.data.shipaddress);
     }
     $("input[data-address='"+response.data.shipaddress+"'][data-fld='shipping']").val(response.data.shipping);
     $("input[data-fld='rush_price']").val(response.data.rush_price);
@@ -3289,4 +3311,44 @@ function show_shippingaddress_changes(response) {
     if (parseInt(response.data.viewrates)==1) {
         $("#shipaddrescostarea").empty().html(response.data.shiprates);
     }
+}
+
+function init_taxdoc_upload(shipaddress) {
+    //  style="clear: both; float: left; padding-left: 10px; padding-top: 8px;"
+    var temp= '<div class="qq-uploader"><div class="custom_upload qq-upload-button"><span>'+
+        '<i class="fa fa-file-text" aria-hidden="true"></i></span></div>' +
+        '<ul class="qq-upload-list"></ul>' +
+        '<ul class="qq-upload-drop-area"></ul>'+
+        '<div class="clear"></div></div>';
+
+    var uplbtn = 'file-uploader_'+shipaddress;
+
+    var uploader = new qq.FileUploader({
+        element: document.getElementById(uplbtn),
+        allowedExtensions: ['pdf', 'eps','doc', 'docx'],
+        action: '/utils/redrawattach',
+        template: temp,
+        multiple: false,
+        debug: true,
+        onComplete: function(id, fileName, responseJSON){
+            if (responseJSON.success) {
+                console.log('Src File '+responseJSON.source);
+                var url="/leadordernew/taxexcptdocsave";
+                $("ul.qq-upload-list").css('display','none');
+                var params = new Array();
+                params.push({name: 'shipadr', value: shipaddress});
+                params.push({name: 'newdoc', value: responseJSON.filename});
+                params.push({name: 'srcname', value: responseJSON.source});
+                params.push({name: 'ordersession', value: $("input#ordersession").val()});
+                $.post(url, params, function(response){
+                    if (response.errors=='') {
+                        // Change
+                        $("span.icon_file[data-address='"+shipaddress+"']").addClass('notempty')
+                    } else {
+                        show_error(response);
+                    }
+                }, 'json');
+            }
+        }
+    });
 }

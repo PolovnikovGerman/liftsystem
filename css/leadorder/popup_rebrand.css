@@ -943,6 +943,17 @@ li.select2-results__option {
     top: -22px;
     left: -120px;
 }
+.infoshiptax_infotext.taxdataview .qq-uploader {
+    width: 16px;
+}
+.infoshiptax_infotext.taxdataview .qq-upload-button {
+    background: none!important;
+    height: auto!important;
+    width: 14px!important;
+}
+.infoshiptax_infotext.taxdataview span.icon_file.notempty {
+    color: #008000;
+}
 /* Select rush */
 .shipaddresrushlist, .shipaddresratelist {
     font-size: 10px;
