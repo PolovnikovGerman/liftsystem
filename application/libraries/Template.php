@@ -1401,6 +1401,10 @@ class Template
                 'edit' => $edit,
             ];
             $taxview = $this->CI->load->view('leadordernew/tax_data_view', $taxoptions, TRUE);
+            $rushlist = [];
+            if (isset($res['shipping']['out_rushlist']['rush'])) {
+                $rushlist = $res['shipping']['out_rushlist']['rush'];
+            }
             $shipoptions = [
                 'address' => $shipaddres,
                 'shipaddress' => $this->CI->shipping_model->prepare_shipaddress($shipaddres),
@@ -1411,6 +1415,7 @@ class Template
                 'order' => $res['order'],
                 'edit' => $edit,
                 'taxview' => $taxview,
+                'rushlists' => $rushlist,
             ];
             $shiptaxview = $this->CI->load->view('leadordernew/shipaddres_single_view', $shipoptions, TRUE);
         } else {

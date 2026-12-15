@@ -73,6 +73,15 @@ function navigation_init() {
     init_artdata_show();
     // Payment init
     init_payment_links();
+    // Init Ship / bill address
+    $(".shipdocs_link").unbind('click').click(function () {
+        $(".shipdocview").show();
+        // Close button
+        $(".shipdocscloseview").unbind('click').click(function () {
+            $(".shipdocview").hide();
+            navigation_init();
+        });
+    });
     // Edit order
     $(".btnsbox-btnedit").unbind('click').click(function () {
         edit_currentorder();
@@ -1520,6 +1529,13 @@ function init_orderdata_change() {
         $("#loader").show();
         $.post(url, params, function(response) {
             if (response.errors=='') {
+                // Billing
+                if (parseInt(response.data.freshship)==1) {
+                    $("input[name='shipcompany']").val(response.data.shipcompany);
+                }
+                if (parseInt(response.data.freshbill)==1) {
+                    $("input.inpt_billaddressarea[name='company']").val(response.data.billcompany);
+                }
                 // Update loc time
                 update_locperiod(response);
                 init_onlineleadorder_edit();
@@ -2142,6 +2158,10 @@ function save_imprint_details() {
                 $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.arrivdateaddr);
                 // $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.shipdateaddr);
                 $("input[data-fld='shipping']").val(response.data.shipping);
+                if (parseInt(response.data.shiprebuild)==1) {
+                    $("#shipaddresrusharea").empty().html(response.data.rushview);
+                    $("input[data-fld='rush_price']").val(response.data.rush_price);
+                }
             }
             $(".fulflmship_inptdate").datepicker({
                 autoclose: true,
@@ -2594,6 +2614,63 @@ function init_shipbill_manage() {
         init_shipdoc_manage();
         init_shipdocupload();
     });
+    $("input.shipblindinpt").unbind('change').change(function (){
+        var blindval = 0;
+        if ($(this).prop('checked')==true) {
+            blindval = 1;
+        }
+        var params=Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'shipadr', value: $(this).data('address')});
+        params.push({name: 'fldname', value: 'ship_blind'});
+        params.push({name: 'newval', value: blindval});
+        var url="/leadordernew/change_shipadrress";
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    $("select.shipaddresrushlist").unbind('change').change(function (){
+        var params=Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'entity', value: 'shipping'});
+        params.push({name: 'fldname', value: 'rush_idx'});
+        params.push({name: 'newval', value: $("select.shipaddresrushlist").val()});
+        var url="/leadordernew/change_order_shipping";
+        $("#loader").show();
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                show_shipping_changes(response);
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    });
+    $("input[data-fld='rush_price']").unbind('change').change(function (){
+        var params=Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'entity', value: 'shipping'});
+        params.push({name: 'fldname', value: 'rush_price'});
+        params.push({name: 'newval', value: $(this).val()});
+        var url="/leadordernew/change_order_shipping";
+        $("#loader").show();
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                show_shipping_changes(response);
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
     $("select[name='shipadrcntr']").unbind('change').change(function (){
         var params=Array();
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
@@ -2604,40 +2681,7 @@ function init_shipbill_manage() {
         $("#loader").show();
         $.post(url, params, function (response) {
             if (response.errors=='') {
-                // States
-                $("div[data-content='shipstateshow'][data-address='"+response.data.shipaddress+"']").empty().html(response.data.stateview);
-                // Balance Due
-                $(".balanceduebox").empty().html(response.data.total_due);
-                // Order Total
-                $(".ordtotal_price").empty().html(response.data.order_revenue);
-                // Item Subtotal
-                $(".itemsubtotal_price").empty().html(response.data.item_subtotal);
-                // Tax, shipping, rush
-                $("input[data-address='"+shipadr+"'][data-fld='shipping']").val(response.data.shipping);
-                $("input[data-fld='rush_price']").val(response.data.rush_price);
-                $("input[data-address='"+shipadr+"'][data-fld='sales_tax']").val(response.data.tax);
-                if (parseInt(response.data.taxnew)==1) {
-                    $(".infoshiptax_area[data-address='"+response.data.shipaddress+"']").empty().html(response.data.taxview);
-                }
-                // Profit
-                $("#ordertotalprofit").empty().html(response.data.profit_content);
-                // Country code
-                if (parseInt(response.data.cntshipadrr)==1) {
-                    $("#shipordercntcode").val(response.data.countrycode);
-                    if (parseInt($("#ordermapuse").val())==1) {
-                        initShipOrderAutocomplete();
-                    }
-                    // Update address dates
-                    $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.adrshipdate);
-                    $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.adrarrivdate);
-                }
-                if (parseInt(response.data.shipadmin)==1) {
-                    $("input#shipdate").val(response.data.ordshipdate);
-                    $("input#arrive_date").val(response.data.ordarrivdate);
-                } else {
-                    $(".ord_datebox[data-fld='out_shipdate']").empty().html(response.data.ordshipdate);
-                    $(".ord_datebox[data-fld='out_arrivedate']").empty().html(response.data.ordarrivdate);
-                }
+                show_shippingaddress_changes(response);
                 $("#loader").hide();
                 update_locperiod(response);
                 init_onlineleadorder_edit();
@@ -2659,40 +2703,8 @@ function init_shipbill_manage() {
         $.post(url, params, function (response) {
             if (response.errors=='') {
                 // Balance Due
-                $(".balanceduebox").empty().html(response.data.total_due);
-                // Order Total
-                $(".ordtotal_price").empty().html(response.data.order_revenue);
-                // Item Subtotal
-                $(".itemsubtotal_price").empty().html(response.data.item_subtotal);
-                // Profit
-                $("#ordertotalprofit").empty().html(response.data.profit_content);
-                if (parseInt(response.data.statenew)==1) {
-                    $("div[data-content='shipstateshow'][data-address='"+shipaddr+"']").empty().html(response.data.stateview);
-                }
-                if (parseInt(response.data.statenew)==2) {
-                    $("select[data-address='"+shipaddr+"'][data-fld='state_id']").val(response.data.state_id);
-                }
-                if (parseInt(response.data.taxnew)==1) {
-                    $(".infoshiptax_area[data-address='"+shipaddr+"']").empty().html(response.data.taxview);
-                }
-                $("input[data-address='"+shipaddr+"'][data-fld='shipping']").val(response.data.shipping);
-                $("input[data-fld='rush_price']").val(response.data.rush_price);
-                $("input[data-address='"+shipaddr+"'][data-fld='sales_tax']").val(response.data.tax);
-                if (parseInt(response.data.city_refresh)==1) {
-                    $("input.inpt_addressarea[data-address='"+shipaddr+"'][data-fld='city']").val(response.data.city);
-                }
-                if (parseInt(response.data.cntshipadrr)==1) {
-                    // Update address dates
-                    $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.adrshipdate);
-                    $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.adrarrivdate);
-                }
-                if (parseInt(response.data.shipadmin)==1) {
-                    $("input#shipdate").val(response.data.ordshipdate);
-                    $("input#arrive_date").val(response.data.ordarrivdate);
-                } else {
-                    $(".ord_datebox[data-fld='out_shipdate']").empty().html(response.data.ordshipdate);
-                    $(".ord_datebox[data-fld='out_arrivedate']").empty().html(response.data.ordarrivdate);
-                }
+                show_shippingaddress_changes(response);
+                $("#loader").hide();
                 update_locperiod(response);
                 init_onlineleadorder_edit();
                 $("#loader").hide();
@@ -2710,34 +2722,11 @@ function init_shipbill_manage() {
         params.push({name: 'newval', value: $(this).val()});
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
         var url="/leadordernew/change_shipadrress";
-        $("#loader").hide();
+        $("#loader").show();
         $.post(url, params, function(response){
             if (response.errors=='') {
-                // Balance Due
-                $(".balanceduebox").empty().html(response.data.total_due);
-                // Order Total
-                $(".ordtotal_price").empty().html(response.data.order_revenue);
-                // Item Subtotal
-                $(".itemsubtotal_price").empty().html(response.data.item_subtotal);
-                // Profit
-                $("#ordertotalprofit").empty().html(response.data.profit_content);
-                if (parseInt(response.data.taxnew)==1) {
-                    $(".infoshiptax_area[data-address='"+shipaddr+"']").empty().html(response.data.taxview);
-                }
-                $("input[data-address='"+shipaddr+"'][data-fld='shipping']").val(response.data.shipping);
-                $("input[data-fld='rush_price']").val(response.data.rush_price);
-                $("input[data-address='"+shipaddr+"'][data-fld='sales_tax']").val(response.data.tax);
-                if (parseInt(response.data.cntshipadrr)==1) {
-                    $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.adrshipdate);
-                    $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.adrarrivdate);
-                }
-                if (parseInt(response.data.shipadmin)==1) {
-                    $("input#shipdate").val(response.data.ordshipdate);
-                    $("input#arrive_date").val(response.data.ordarrivdate);
-                } else {
-                    $(".ord_datebox[data-fld='out_shipdate']").empty().html(response.data.ordshipdate);
-                    $(".ord_datebox[data-fld='out_arrivedate']").empty().html(response.data.ordarrivdate);
-                }
+                show_shippingaddress_changes(response);
+                $("#loader").hide();
                 update_locperiod(response);
                 init_onlineleadorder_edit();
                 $("#loader").hide();
@@ -2747,6 +2736,110 @@ function init_shipbill_manage() {
             }
         },'json');
     });
+    // Change Rate
+    $(".shipaddresratelist").unbind('change').change(function (){
+        var params=new Array();
+        var shipaddr = $(this).data('address');
+        params.push({name: 'shipadr', value: shipaddr});
+        params.push({name: 'fldname', value: ''});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadordernew/change_shipadrress";
+        $("#loader").show();
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                show_shippingaddress_changes(response);
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+                $("#loader").hide();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    });
+    // Change Tax & Shipping
+    $(".shiptaxvalueinpt").unbind('change').change(function (){
+        var shipaddr = $(this).data('address');
+        var params=new Array();
+        params.push({name: 'shipadr', value: shipaddr});
+        params.push({name: 'fldname', value: $(this).data('fld')});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadordernew/change_shipadrress";
+        $("#loader").show();
+        $.post(url, params, function (response) {
+            if (response.errors=='') {
+                // Balance due
+                $(".balancedueblock").empty().html(response.data.total_due);
+                // Order Total
+                $(".ordtotal_price").empty().html(response.data.order_revenue);
+                // Item Subtotal
+                $(".itemsubtotal_price").empty().html(response.data.item_subtotal);
+                // Profit
+                $("#ordertotalprofit").empty().html(response.data.profit_content);
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    // Tax Exception
+    $("input.excepttax").unbind('change').change(function() {
+        var newval = 0;
+        if ($(this).prop('checked') == true) {
+            newval = 1;
+        }
+        var params = new Array();
+        params.push({name: 'shipadr', value: $(this).data('address')});
+        params.push({name: 'fldname', value: 'tax_exempt'});
+        params.push({name: 'newval', value: newval});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url = "/leadordernew/change_shipadrress";
+        $("#loader").show();
+        $.post(url, params, function (response) {
+            if (response.errors == '') {
+                show_shippingaddress_changes(response);
+                if (newval == 1) {
+                    $("select.taxexcept_select[data-address='" + response.data.shipaddress + "']").prop('disabled', false);
+                    $("div.taxexceptdoc[data-address='" + response.data.shipaddress + "']").removeClass('nonactive').addClass('active');
+                } else {
+                    $("select.taxexcept_select[data-address='" + response.data.shipaddress + "']").prop('disabled', true);
+                    $("div.taxexceptdoc[data-address='" + response.data.shipaddress + "']").removeClass('active').addClass('nonactive');
+                }
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        }, 'json');
+    });
+    $("select.taxexcept_select").unbind('change').change(function(){
+        var params=new Array();
+        params.push({name: 'shipadr', value: $(this).data('address')});
+        params.push({name: 'fldname', value: 'tax_reason'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadordernew/change_shipadrress";
+        $("#loader").show();
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                show_shippingaddress_changes(response);
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    });
+
     // Billing info
     $("#billing_country").unbind('change').change(function (){
         var params=new Array();
@@ -3150,4 +3243,112 @@ function init_extendtime() {
             }
         },'json');
     })
+}
+
+function show_shipping_changes(response) {
+    $("input[data-fld='rush_price']").val(response.data.rush_price);
+    if (parseInt(response.data.cntship)==1) {
+        if (parseInt(response.data.viewrates)==1){
+            $("#shipaddrescostarea").empty().html(response.data.shiprates);
+        }
+        $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.adrshipdate);
+        $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.adrarrivdate);
+    } else {
+        // Multiship
+    }
+    // Balance Due
+    $(".balancedueblock").empty().html(response.data.total_due);
+    // Order Total
+    $(".ordtotal_price").empty().html(response.data.order_revenue);
+    // Profit
+    $("#ordertotalprofit").empty().html(response.data.profit_content);
+    if (parseInt(response.data.shipadmin)==1) {
+        $("input#shipdate").val(response.data.ordshipdate);
+        $("input#arrive_date").val(response.data.ordarrivdate);
+    } else {
+        $(".ord_datebox[data-fld='out_shipdate']").empty().html(response.data.ordshipdate);
+        $(".ord_datebox[data-fld='out_arrivedate']").empty().html(response.data.ordarrivdate);
+    }
+}
+
+function show_shippingaddress_changes(response) {
+    // Balance due
+    $(".balancedueblock").empty().html(response.data.total_due);
+    // Order Total
+    $(".ordtotal_price").empty().html(response.data.order_revenue);
+    // Item Subtotal
+    $(".itemsubtotal_price").empty().html(response.data.item_subtotal);
+    // Profit
+    $("#ordertotalprofit").empty().html(response.data.profit_content);
+    if (parseInt(response.data.statenew)==1) {
+        $("div[data-content='shipstateshow'][data-address='"+response.data.shipaddress+"']").empty().html(response.data.stateview);
+    }
+    if (parseInt(response.data.statenew)==2) {
+        $("select[data-address='"+response.data.shipaddress+"'][data-fld='state_id']").val(response.data.state_id);
+    }
+    if (parseInt(response.data.taxnew)==1) {
+        $("#shiptaxarea").empty().html(response.data.taxview);
+        init_taxdoc_upload(response.data.shipaddress);
+    }
+    $("input[data-address='"+response.data.shipaddress+"'][data-fld='shipping']").val(response.data.shipping);
+    $("input[data-fld='rush_price']").val(response.data.rush_price);
+    $("input[data-address='"+response.data.shipaddress+"'][data-fld='sales_tax']").val(response.data.tax);
+    if (parseInt(response.data.city_refresh)==1) {
+        $("input.inpt_addressarea[data-address='"+response.data.shipaddress+"'][data-fld='city']").val(response.data.city);
+    }
+    if (parseInt(response.data.cntshipadrr)==1) {
+        // Update address dates
+        $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.adrshipdate);
+        $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.adrarrivdate);
+    }
+    if (parseInt(response.data.shipadmin)==1) {
+        $("input#shipdate").val(response.data.ordshipdate);
+        $("input#arrive_date").val(response.data.ordarrivdate);
+    } else {
+        $(".ord_datebox[data-fld='out_shipdate']").empty().html(response.data.ordshipdate);
+        $(".ord_datebox[data-fld='out_arrivedate']").empty().html(response.data.ordarrivdate);
+    }
+    if (parseInt(response.data.viewrates)==1) {
+        $("#shipaddrescostarea").empty().html(response.data.shiprates);
+    }
+}
+
+function init_taxdoc_upload(shipaddress) {
+    //  style="clear: both; float: left; padding-left: 10px; padding-top: 8px;"
+    var temp= '<div class="qq-uploader"><div class="custom_upload qq-upload-button"><span>'+
+        '<i class="fa fa-file-text" aria-hidden="true"></i></span></div>' +
+        '<ul class="qq-upload-list"></ul>' +
+        '<ul class="qq-upload-drop-area"></ul>'+
+        '<div class="clear"></div></div>';
+
+    var uplbtn = 'file-uploader_'+shipaddress;
+
+    var uploader = new qq.FileUploader({
+        element: document.getElementById(uplbtn),
+        allowedExtensions: ['pdf', 'eps','doc', 'docx'],
+        action: '/utils/redrawattach',
+        template: temp,
+        multiple: false,
+        debug: true,
+        onComplete: function(id, fileName, responseJSON){
+            if (responseJSON.success) {
+                console.log('Src File '+responseJSON.source);
+                var url="/leadordernew/taxexcptdocsave";
+                $("ul.qq-upload-list").css('display','none');
+                var params = new Array();
+                params.push({name: 'shipadr', value: shipaddress});
+                params.push({name: 'newdoc', value: responseJSON.filename});
+                params.push({name: 'srcname', value: responseJSON.source});
+                params.push({name: 'ordersession', value: $("input#ordersession").val()});
+                $.post(url, params, function(response){
+                    if (response.errors=='') {
+                        // Change
+                        $("span.icon_file[data-address='"+shipaddress+"']").addClass('notempty')
+                    } else {
+                        show_error(response);
+                    }
+                }, 'json');
+            }
+        }
+    });
 }
