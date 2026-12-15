@@ -12859,12 +12859,14 @@ Class Leadorder_model extends My_Model {
             $boxWidth = 44;
             $pdf->Rect($msgX, $msgY, $boxWidth, $boxHeight);
             $pdf->SetXY($msgX+0.5, $msgY);
+            $pdf->SetTextColor(8,0,255);
             $pdf->Cell($boxWidth,6,'Checks Mailed to:');
+            $pdf->SetTextColor(0,0,0);
             $pdf->SetXY($msgX+0.5, $msgY+4.6);
             if ($brand=='SR') {
-                $company = 'StressRelievers';
+                $company = 'StressRelievers.com';
             } else {
-                $company = 'Bluetrack';
+                $company = 'Stressballs.com'; // 'Bluetrack';
             }
             $pdf->Cell($boxWidth,6,$company);
             $pdf->SetXY($msgX+0.5, $msgY+9.2);
