@@ -1,11 +1,18 @@
-<!--<div class="shipdocs multyships">-->
-<!--    <div class="shipdocs_txt">Ship Docs:</div>-->
-<!--    --><?php //foreach ($shipdocs as $shipdoc) : ?>
-<!--        <div class="shipdocs_icons">-->
-<!--            <div class="shipdocs_file"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></div>-->
-<!--        </div>-->
-<!--    --><?php //endforeach; ?>
-<!--</div>-->
+<div class="datarow">
+    <div class="shiptax_bodyleftmultiple">
+        <div class="viewmultishipdetails">view ship details</div>
+    </div>
+    <div class="shiptax_bodyrightmultiple">
+        <div class="shipdocs">
+            <div class="shipdocs_txt">Ship Docs:</div>
+            <?php foreach ($shipdocs as $shipdoc) : ?>
+                <div class="shipdocs_icons">
+                    <div class="shipdocs_file"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</div>
 <div class="shiptax_bodyleftmultiple" id="shiptax_bodyleftmultiple">
     <?php $numpp = 1; ?>
     <?php foreach ($addresses as $address) : ?>
@@ -23,14 +30,6 @@
     <?php endforeach; ?>
 </div>
 <div class="shiptax_bodyrightmultiple">
-    <div class="shipdocs">
-        <div class="shipdocs_txt">Ship Docs:</div>
-        <?php foreach ($shipdocs as $shipdoc) : ?>
-            <div class="shipdocs_icons">
-                <div class="shipdocs_file"><i class="fa fa-file-pdf-o" aria-hidden="true"></i></div>
-            </div>
-        <?php endforeach; ?>
-    </div>
     <div class="shiptax_info">
         <div class="infoshiptax_row">
             <div class="infoshiptax_pricebox">

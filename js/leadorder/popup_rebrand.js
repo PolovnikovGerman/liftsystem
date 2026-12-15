@@ -82,6 +82,27 @@ function navigation_init() {
             navigation_init();
         });
     });
+    // Show details for multi ship address
+    $("div.viewmultishipdetails").unbind('click').click(function(){
+        var params= new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'edit', value: 0});
+        params.push({name: 'manage', value: 0});
+        var url="/leadorder/multishipview";
+        $.post(url,params, function(response){
+            if (response.errors=='') {
+                $("#artNextModal").find('div.modal-dialog').css('width','625px');
+                $("#artNextModal").find('.modal-title').empty().html('Shipping Address');
+                $("#artNextModal").find('div.modal-body').empty().html(response.data.content);
+                $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
+                $("#artNextModal").on('hidden.bs.modal', function (e) {
+                    $(document.body).addClass('modal-open');
+                })
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
     // Edit order
     $(".btnsbox-btnedit").unbind('click').click(function () {
         edit_currentorder();

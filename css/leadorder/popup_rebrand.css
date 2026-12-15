@@ -954,6 +954,15 @@ li.select2-results__option {
 .infoshiptax_infotext.taxdataview span.icon_file.notempty {
     color: #008000;
 }
+.viewmultishipdetails {
+    cursor: pointer;
+    float: left;
+    font-size: 12px;
+    margin-left: 15px;
+    padding-top: 5px;
+    margin-right: 7px;
+    color: #0000d2;
+}
 /* Select rush */
 .shipaddresrushlist, .shipaddresratelist {
     font-size: 10px;
@@ -1248,7 +1257,7 @@ li.select2-results__option {
     max-height: 75px;
     overflow-y: auto;
     scrollbar-width: none;
-    margin-top: 12px;
+    /*margin-top: 12px;*/
 }
 .shipaddressarea {
     width: 100%;
