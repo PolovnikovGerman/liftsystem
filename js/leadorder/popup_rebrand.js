@@ -82,6 +82,31 @@ function navigation_init() {
             navigation_init();
         });
     });
+    // Show details for multi ship address
+    $("div.viewmultishipdetails").unbind('click').click(function(){
+        alert('Feature under construction');
+        // var params= new Array();
+        // params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        // params.push({name: 'edit', value: 0});
+        // params.push({name: 'manage', value: 0});
+        // var url="/leadordernew/multishipview";
+        // $.post(url,params, function(response){
+        //     if (response.errors=='') {
+        //         $("#artNextModal").find('div.modal-dialog').css('width','625px');
+        //         $("#artNextModal").find('.modal-title').empty().html('Shipping Address');
+        //         $("#artNextModal").find('div.modal-body').empty().html(response.data.content);
+        //         $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
+        //         $("#artNextModal").on('hidden.bs.modal', function (e) {
+        //             $(document.body).addClass('modal-open');
+        //         })
+        //     } else {
+        //         show_error(response);
+        //     }
+        // },'json');
+    });
+    $(".shipaddressadd").unbind('click').click(function(){
+        alert('Feature under construction');
+    })
     // Edit order
     $(".btnsbox-btnedit").unbind('click').click(function () {
         edit_currentorder();
@@ -2489,17 +2514,17 @@ function init_confirmshipcost(content) {
                 // $("#artNextModal").modal('hide');
                 $(".shipcostwarningarea").hide();
                 // Revenue
-                $(".ordtotal_price").empty().html(response.data.order_revenue);
+                $(".ordtotal_price").empty().html(response.data.revenue);
                 // Item Subtotal
-                $(".itemsubtotal_price").empty().html(response.data.item_subtotal);
+                $(".itemsubtotal_price").empty().html(response.data.item_cost);
                 // Total due
                 $(".balancedueblock").empty().html(response.data.total_due);
                 // Profit
-                $("#ordertotalprofit").empty().html(response.data.profit_content);
+                $("#ordertotalprofit").empty().html(response.data.profitview);
                 // Tax
-                $(".inptpaymentdata[data-fld='sales_tax']").val(response.data.tax);
+                // $(".inptpaymentdata[data-fld='sales_tax']").val(response.data.tax);
                 // Shipping
-                $(".inptpaymentdata[data-fld='shipping']").val(response.data.shipping);
+                // $(".inptpaymentdata[data-fld='shipping']").val(response.data.shipping);
 
                 // if (response.data.ordersystem=='new') {
                 //     openbalancemanage(response.data.balanceopen);
@@ -2580,17 +2605,17 @@ function init_confirmshipcost(content) {
             $.post(url, params, function(response){
                 if (response.errors=='') {
                     // Revenue
-                    $(".ordtotal_price").empty().html(response.data.order_revenue);
+                    $(".ordtotal_price").empty().html(response.data.revenue);
                     // Item Subtotal
-                    $(".itemsubtotal_price").empty().html(response.data.item_subtotal);
+                    $(".itemsubtotal_price").empty().html(response.data.item_cost);
                     // Total due
                     $(".balancedueblock").empty().html(response.data.total_due);
                     // Profit
-                    $("#ordertotalprofit").empty().html(response.data.profit_content);
-                    // Tax
-                    $(".inptpaymentdata[data-fld='sales_tax']").val(response.data.tax);
-                    // Shipping
-                    $(".inptpaymentdata[data-fld='shipping']").val(response.data.shipping);
+                    $("#ordertotalprofit").empty().html(response.data.profitview);
+                    // // Tax
+                    // $(".inptpaymentdata[data-fld='sales_tax']").val(response.data.tax);
+                    // // Shipping
+                    // $(".inptpaymentdata[data-fld='shipping']").val(response.data.shipping);
 
                     // if (response.data.ordersystem=='new') {
                     //     openbalancemanage(response.data.balanceopen);
@@ -2839,6 +2864,32 @@ function init_shipbill_manage() {
             }
         },'json');
     });
+    // Multi address view
+    $("div.viewmultishipdetails").unbind('click').click(function(){
+        alert('Feature under construction');
+        // var params= new Array();
+        // params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        // params.push({name: 'edit', value: 0});
+        // params.push({name: 'manage', value: 0});
+        // var url="/leadordernew/multishipview";
+        // $.post(url,params, function(response){
+        //     if (response.errors=='') {
+        //         $("#artNextModal").find('div.modal-dialog').css('width','625px');
+        //         $("#artNextModal").find('.modal-title').empty().html('Shipping Address');
+        //         $("#artNextModal").find('div.modal-body').empty().html(response.data.content);
+        //         $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
+        //         $("#artNextModal").on('hidden.bs.modal', function (e) {
+        //             $(document.body).addClass('modal-open');
+        //         })
+        //     } else {
+        //         show_error(response);
+        //     }
+        // },'json');
+    });
+    // Multi address add
+    $(".shipaddressadd").unbind('click').click(function(){
+        alert('Feature under construction');
+    })
 
     // Billing info
     $("#billing_country").unbind('change').change(function (){
@@ -3155,6 +3206,10 @@ function edit_currentorder() {
                     initShipOrderAutocomplete();
                 }
             }
+            if ($(".icon_file").length > 0) {
+                var shipadr = $(".icon_file").data('address');
+                init_taxdoc_upload(shipadr);
+            }
         } else {
             $("#loader").hide();
             show_error(response);
@@ -3288,7 +3343,9 @@ function show_shippingaddress_changes(response) {
     }
     if (parseInt(response.data.taxnew)==1) {
         $("#shiptaxarea").empty().html(response.data.taxview);
-        init_taxdoc_upload(response.data.shipaddress);
+        if ($(".icon_file").length > 0) {
+            init_taxdoc_upload(response.data.shipaddress);
+        }
     }
     $("input[data-address='"+response.data.shipaddress+"'][data-fld='shipping']").val(response.data.shipping);
     $("input[data-fld='rush_price']").val(response.data.rush_price);

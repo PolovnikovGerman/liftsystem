@@ -1416,6 +1416,7 @@ class Template
                 'edit' => $edit,
                 'taxview' => $taxview,
                 'rushlists' => $rushlist,
+                'rush_idx' => $res['shipping']['rush_idx'],
             ];
             $shiptaxview = $this->CI->load->view('leadordernew/shipaddres_single_view', $shipoptions, TRUE);
         } else {

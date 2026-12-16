@@ -1319,6 +1319,17 @@ Class Leadorder_model extends My_Model {
         $cntship = $cnttotal = 0;
         $shipping=$leadorder['shipping'];
         if ($fldname=='rush_idx') {
+            $newlist = [];
+            $chklist=$shipping['out_rushlist']['rush'];
+            foreach ($chklist as $row) {
+                if ($row['id']==$newval) {
+                    $row['current']=1;
+                } else {
+                    $row['current']=0;
+                }
+                $newlist[] = $row;
+            }
+            $shipping['out_rushlist']['rush'] = $newlist;
             $params=explode("-", $newval);
             $rushallow=1;
             if (isset($params[0])) {
@@ -1336,6 +1347,11 @@ Class Leadorder_model extends My_Model {
                         break;
                     }
                 }
+            }
+            if (isset($params[1])) {
+                $shipping['rush_list']=serialize(['rush' => $newlist, 'current_rush' => $params[1]]);
+            } else {
+                $shipping['rush_list']=serialize(['rush' => $newlist, 'current_rush' => 0]);
             }
             $out['rushallow']=$rushallow;
             if (isset($params[1])) {
@@ -5193,10 +5209,14 @@ Class Leadorder_model extends My_Model {
         }
 
         $proofs=$leadorder['artproofs'];
-        if ($proofs['historical']==1) {
-            $res=$this->artlead_model->save_artproof($proofs['proofs'], $artwork_id, $user_id);
+        if (!isset($proofs['historical'])) {
+            $res=$this->artlead_model->save_artproof($proofs, $artwork_id, $user_id);
         } else {
-            $res = $this->artlead_model->save_artproof_options($proofs, $artwork_id, $user_id);
+            if ($proofs['historical']==1) {
+                $res=$this->artlead_model->save_artproof($proofs['proofs'], $artwork_id, $user_id);
+            } else {
+                $res = $this->artlead_model->save_artproof_options($proofs, $artwork_id, $user_id);
+            }
         }
         $artsyncdoc=$res['artsyncdoc'];
         // Clay save
