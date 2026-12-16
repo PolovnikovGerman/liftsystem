@@ -181,7 +181,8 @@
                         <div class="artapprvl_subtitle">Artwork:</div>
                         <div class="artapprvl_blankrush">
                             <div class="artapprvl_blank">
-                                <input id="checkorderblank" type="checkbox" class="" <?=$order['order_blank']==1 ? 'checked' : ''?> <?=$edit==0 ? 'disabled="disabled"' : ''?>/>
+                                <!-- //$edit==0 ? 'disabled="disabled"' : '' -->
+                                <input id="checkorderblank" type="checkbox" class="" <?=$order['order_blank']==1 ? 'checked' : ''?> disabled="disabled"/>
                                 <label for="checkorderblank">blank</label>
                             </div>
                             <div class="artapprvl_rush">

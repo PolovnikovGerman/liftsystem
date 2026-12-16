@@ -37,7 +37,6 @@
         </div>
         <div class="artmessages_container"></div>
     </div>
-
 <?php endif; ?>
 <div id="artlocationsarea" class="artlocationsarea <?=$edit==1 ? 'editview' : ''?>">
 <?php foreach ($artlocations as $artlocation): ?>

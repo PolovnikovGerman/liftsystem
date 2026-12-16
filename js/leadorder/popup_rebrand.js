@@ -891,7 +891,7 @@ function init_artdata_show() {
                     } else if(loctype=='Text') {
                         $("div#artlocationsarea").empty().html(response.data.content);
                     }
-                    $("input#loctimeout").val(response.data.loctime);
+                    update_locperiod(response);
                     init_onlineleadorder_edit();
                 } else {
                     show_error(response);
@@ -919,9 +919,106 @@ function init_artdata_show() {
                 $("#artclosemessages").unbind('click').click(function(){
                     $(".artmessagesdataarea").hide();
                 })
-                $("input#loctimeout").val(response.data.loctime);
+                update_locperiod(response);
                 init_onlineleadorder_edit();
             } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    // Rush option
+    $("input.artlockdata").unbind('change').change(function(){
+        var artloc = $(this).data('artloc');
+        var newval = 0;
+        if ($(this).prop('checked')==true) {
+            newval = 1;
+        }
+        var params = new Array();
+        params.push({name: 'artloc', value: artloc});
+        params.push({name: 'fldname', value: 'rush'})
+        params.push({name: 'newval', value: newval});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url = 'leadordernew/artlocation_change_parametr';
+        $("#loader").show();
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json')
+    });
+    // Redo
+    $("input.artredrawlock").unbind('change').change(function(){
+        var artloc = $(this).data('artloc');
+        var newval = 0;
+        if ($(this).prop('checked')==true) {
+            newval = 1;
+        }
+        var params = new Array();
+        params.push({name: 'artloc', value: artloc});
+        params.push({name: 'fldname', value: 'redo'})
+        params.push({name: 'newval', value: newval});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url = 'leadordernew/artlocation_change_parametr';
+        $("#loader").show();
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    });
+    // Redo Message
+    $(".artbox_iconfile").unbind('click').click(function(){
+        var artloc = $(this).data('artloc');
+        var params = new Array();
+        params.push({name: 'artloc', value: artloc});
+        params.push({name: 'fldname', value: 'redraw_message'});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url='/leadordernew/artlocation_customtextview';
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                $(".artmessages_container").empty().html(response.data.content);
+                $(".artmessagesdataarea").show();
+                $("div.prpopuptext-save").show();
+                $("textarea.artworkusertext").focus();
+                $("div.artmessage-bluebtn").unbind('click').click(function(){
+                    save_leadordercustomtext(artloc, 'redraw_message');
+                });
+                $("#artclosemessages").unbind('click').click(function(){
+                    $(".artmessagesdataarea").hide();
+                })
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    $(".artrepeattxtlabel").unbind('change').change(function(){
+        var artloc = $(this).data('artloc');
+        var params = new Array();
+        params.push({name: 'artloc', value: artloc});
+        params.push({name: 'fldname', value: 'repeat_text'})
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url = 'leadordernew/artlocation_change_parametr';
+        $("#loader").show();
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                $("#loader").hide();
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
                 show_error(response);
             }
         },'json');
@@ -939,6 +1036,7 @@ function init_artdata_show() {
                 if (response.errors=='') {
                     $("div#artlocationsarea").empty().html(response.data.content);
                     $("input#loctimeout").val(response.data.loctime);
+                    update_locperiod(response);
                     init_onlineleadorder_edit();
                 } else {
                     show_error(response);
@@ -957,6 +1055,7 @@ function init_artdata_show() {
                 $(".proofdocsupload_container").empty().html(response.data.content);
                 $(".proofdocsuploads").show();
                 init_proofdocs_upload();
+                update_locperiod(response);
                 init_onlineleadorder_edit();
             } else {
                 show_error(response);
@@ -975,7 +1074,7 @@ function init_artdata_show() {
             $.post(url, params, function (response) {
                 if (response.errors=='') {
                     $(".artproofs_body").empty().html(response.data.content);
-                    $("input#loctimeout").val(response.data.loctime);
+                    update_locperiod(response);
                     init_onlineleadorder_edit();
                 } else {
                     show_error(response);
@@ -1008,7 +1107,7 @@ function init_artdata_show() {
                         $(".artproofs_optn[data-section='"+response.data.section+"']").removeClass('approved');
                     }
                     $(".proofdocoption[type='checkbox']:checked").prop('checked',false)
-                    $("input#loctimeout").val(response.data.loctime);
+                    update_locperiod(response);
                     init_onlineleadorder_edit();
                 } else {
                     show_error(response);
@@ -1038,8 +1137,8 @@ function init_artdata_show() {
                         link = entry['link'];
                         openai(link, label);
                     });
-                    $("input#loctimeout").val(response.data.loctime);
                     $(".proofdocoption[type='checkbox']:checked").prop('checked',false)
+                    update_locperiod(response);
                     init_onlineleadorder_edit();
                 } else {
                     show_error(response);
@@ -1067,12 +1166,13 @@ function init_artdata_show() {
                     $(".sendnotification").show();
                     $(".sendnotification_close").unbind('click').click(function (){
                         $(".sendnotification").hide();
+                        update_locperiod(response);
                         init_onlineleadorder_edit();
                     });
                     $("div.approvemail_send").click(function(){
                         send_leadapprovemail(historical);
                     });
-                    $("input#loctimeout").val(response.data.loctime);
+                    update_locperiod(response);
                     init_onlineleadorder_edit();
                 } else {
                     show_error(response);
@@ -1107,7 +1207,7 @@ function init_artdata_show() {
                         $(".proof_approve[data-proofdoc='"+proofdoc+"']").removeClass('approved');
                         $(".proof_approve[data-proofdoc='"+proofdoc+"']").empty().html('<img src="/img/leadorder/star.svg" alt="Star"/>');
                     }
-                    $("input#loctimeout").val(response.data.loctime);
+                    update_locperiod(response);
                     init_onlineleadorder_edit();
                 } else {
                     show_error(response);
@@ -1154,7 +1254,7 @@ function send_leadapprovemail(historical) {
             $(".sendnotification").hide();
             $(".artproofs_body").empty().html(response.data.content);
             $(".proofdocoption[type='checkbox']:checked").prop('checked',false)
-            $("input#loctimeout").val(response.data.loctime);
+            update_locperiod(response);
             init_onlineleadorder_edit();
         } else {
             show_error(response);
@@ -1191,6 +1291,7 @@ function init_proofdocs_upload() {
                     if (response.errors=='') {
                         $(".artproofs_body").empty().html(response.data.content);
                         $(".proofdocsuploads").hide();
+                        update_locperiod(response);
                         init_onlineleadorder_edit();
                     } else {
                         show_error(response);
@@ -1215,7 +1316,7 @@ function save_leadordercustomtext(artloc, fldname) {
         if (response.errors=='') {
             $(".artmessagesdataarea").hide();
             $("div#artlocationsarea").empty().html(response.data.content);
-            $("input#loctimeout").val(response.data.loctime);
+            update_locperiod(response);
             init_onlineleadorder_edit();
         } else {
             show_error(response);
@@ -1234,7 +1335,7 @@ function save_newartloccopy(order_num) {
         if (response.errors=='') {
             $(".artrepeatdataarea").hide();
             $("div#artlocationsarea").empty().html(response.data.content);
-            $("input#loctimeout").val(response.data.loctime);
+            update_locperiod(response);
             init_onlineleadorder_edit();
         } else {
             show_error(response);
@@ -1263,7 +1364,7 @@ function init_artimagelogoupload(loctype) {
                         $(".artlogoupload_container").empty();
                         $(".artlogouploadarea").hide();
                         $("div#artlocationsarea").empty().html(response.data.content);
-                        $("input#loctimeout").val(response.data.loctime);
+                        update_locperiod(response);
                         init_onlineleadorder_edit();
                     } else {
                         show_error(response);
@@ -1345,7 +1446,7 @@ function init_payment_links() {
         var url="/leadordernew/add_leadorder_charge";
         $.post(url,params, function(response){
             $(".paymentbox").empty().html(response.data.content);
-            $("input#loctimeout").val(response.data.loctime);
+            update_locperiod(response);
             init_onlineleadorder_edit();
         },'json');
     });

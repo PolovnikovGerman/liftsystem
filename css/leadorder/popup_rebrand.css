@@ -1662,7 +1662,7 @@ input.shipaddrqty {
     margin-left: 126px;
 }
 .artapprvl_artbox {
-    width: 287px;
+    width: 307px; /* 287px; */
     height: 25px;
     border: 1px solid #333333;
     border-radius: 3px;
@@ -1679,7 +1679,7 @@ input.shipaddrqty {
     margin-right: 3px;
 }
 .artbox_filenameorg, .artbox_filenameinput, .artbox_filenametext {
-    width: 87px;
+    width: 80px; /* 87px; */
     font-size: 12px;
     line-height: 24px;
     color: #0A0AD4;
@@ -1703,18 +1703,20 @@ input.shipaddrqty {
 .artbox_iconfile {
     width: 16px;
     margin-top: 1px;
+    text-align: center;
+    cursor: pointer;
 }
 .artbox_iconfile.unactive {
     opacity: .25;
 }
-.artbox_iconfile {
-    width: 16px;
-    /*margin-top: 4px;*/
-}
-.artbox_iconfile img {
-    height: 16px;
-    width: auto;
-}
+/*.artbox_iconfile {*/
+/*    width: 16px;*/
+/*    !*margin-top: 4px;*!*/
+/*}*/
+/*.artbox_iconfile img {*/
+/*    height: 16px;*/
+/*    width: auto;*/
+/*}*/
 .artbox_rush {
     width: 45px;
     margin-top: 4px;
@@ -1730,6 +1732,10 @@ input.shipaddrqty {
 .artbox_rush input {
     margin: 0;
 }
+.artbox_redraw {
+    width: 16px;
+    text-align: center;
+}
 .artbox_step.arrow {
     width: 16px;
     margin: 1px 5px 0;
@@ -1742,7 +1748,7 @@ input.shipaddrqty {
     font-size: 12px;
     line-height: 25px;
     color: #0A0AD4;
-    width: 84px;
+    width: 80px;
     cursor: pointer;
 }
 .artbox_filenamevect.redrawing {
@@ -1769,6 +1775,7 @@ input.shipaddrqty {
     line-height: 25px;
     color: #ff0000;
     cursor: pointer;
+    float: right!important;
 }
 .artapprvl_proofs {
     width: 100%;

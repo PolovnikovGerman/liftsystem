@@ -1951,6 +1951,40 @@ class Leadordernew extends MY_Controller
         show_404();
     }
 
+    public function artlocation_change_parametr()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $ordersession = (isset($postdata['ordersession']) ? $postdata['ordersession'] : 0);
+            $leadorder = usersession($ordersession);
+            if (empty($leadorder)) {
+                $error = $this->restore_orderdata_error;
+            } else {
+                // Lock Edit Record
+                $locres = $this->_lockorder($leadorder);
+                if ($locres['result'] == $this->error_result) {
+                    $leadorder = usersession($ordersession, NULL);
+                    $error = $locres['msg'];
+                    $this->ajaxResponse($mdata, $error);
+                }
+                $location = $postdata['artloc'];
+                $fldanme = $postdata['fldname'];
+                $newval = $postdata['newval'];
+                $this->load->model('artlead_model');
+                $res = $this->artlead_model->change_location($leadorder, $location, $fldanme, $newval, $ordersession);
+                $error = $res['msg'];
+                if ($res['result'] == $this->success_result) {
+                    $error = '';
+                }
+            }
+            // Calc new period for lock
+            $mdata['loctime'] = $this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
     public function artlocation_customtextview()
     {
         if ($this->isAjax()) {
