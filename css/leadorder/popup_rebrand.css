@@ -1690,7 +1690,7 @@ input.shipaddrqty {
 }
 .artbox_locationtitle {
     font-size: 12px;
-    width: 70px;
+    width: 46px; /* 70px; */
     line-height: 24px;
 }
 .artbox_filenameorg.unactive {
@@ -1706,6 +1706,12 @@ input.shipaddrqty {
     text-align: center;
     cursor: pointer;
 }
+.artbox_iconfile.customtext {
+    margin-right: 3px;
+}
+.artbox_iconfile.notempty {
+    color: #008000;
+}
 .artbox_iconfile.unactive {
     opacity: .25;
 }
@@ -1717,12 +1723,28 @@ input.shipaddrqty {
 /*    height: 16px;*/
 /*    width: auto;*/
 /*}*/
-.artbox_rush {
+.artbox_rush, .artbox_font {
     width: 45px;
     margin-top: 4px;
 }
-.artbox_rush.unactive {
+.artbox_font {
+    margin-left: 7px;
+}
+.artbox_rush.unactive, .artbox_font.unactive {
     opacity: .5;
+}
+.artbox_font span {
+    font-size: 9px;
+    position: relative;
+    top: -3px;
+    font-weight: 700;
+}
+.artbox_font span.artboxfontinpt {
+    font-size: 14px;
+    top: -1px;
+}
+.artbox_font span.artboxfontinpt.active {
+    cursor: pointer;
 }
 .artbox_rush label {
     font-size: 9px;
@@ -1766,7 +1788,7 @@ input.shipaddrqty {
     height: auto;
 }
 .artbox_emptyspace {
-    width: 100px;
+    width: 95px; /* 100px; */
 }
 .artbox_remove {
     width: 16px;
@@ -1864,7 +1886,8 @@ input.shipaddrqty {
     flex: 0 0 auto;
 }
 .artproofs_optn.edit {
-    width: 75px;
+    width: 78px;
+    /* width: 75px; */
 }
 .optn_header {
     width: 100%;

@@ -977,7 +977,7 @@ function init_artdata_show() {
         },'json');
     });
     // Redo Message
-    $(".artbox_iconfile").unbind('click').click(function(){
+    $(".artbox_iconfile.active").unbind('click').click(function(){
         var artloc = $(this).data('artloc');
         var params = new Array();
         params.push({name: 'artloc', value: artloc});
@@ -1022,6 +1022,9 @@ function init_artdata_show() {
                 show_error(response);
             }
         },'json');
+    });
+    $(".artboxfontinpt.active").unbind('click').click(function(){
+        change_leadartlockfont($(this).data('artloc'));
     });
     // Remove location
     $(".artbox_remove").unbind('click').click(function(){
@@ -1216,6 +1219,49 @@ function init_artdata_show() {
         }
     });
 
+}
+
+function change_leadartlockfont(art_id) {
+    var url="/leadordernew/artlocation_fontselect";
+    var params=new Array();
+    params.push({name: 'art_id', value :art_id});
+    params.push({name: 'ordersession', value: $("input#ordersession").val()});
+    $.post(url, params, function(response){
+        if (response.errors=='') {
+            $("#artNextModal").find('div.modal-dialog').css('width','533');
+            $("#artNextModal").find('.modal-title').empty().html('Select Font');
+            $("#artNextModal").find('div.modal-body').empty().html(response.data.content);
+            $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
+            $("#artNextModal").on('hidden.bs.modal', function (e) {
+                $(document.body).addClass('modal-open');
+            })
+            new SimpleBar(document.getElementById('prpopup-fontsarea'), { autoHide: false });
+            // $("div.imprintfonts").jqTransform();
+            $("div#popupwin input.fontmanual").change(function(){
+                var fontval=$(this).val();
+                $("input#fontselectfor").val(fontval);
+                $("div.font_button_select").addClass('active');
+            })
+            $("input.fontoption").click(function(){
+                var fontval=$(this).val();
+                $("input#fontselectfor").val(fontval);
+                $("div.font_button_select").addClass('active');
+            })
+            /* Init Management */
+            $("div.prpopupcolors-btn").click(function(){
+                var fontval=$("input#fontselectfor").val();
+                $("input.artfont[data-artworkartid="+art_id+"]").val(fontval);
+                $("#artNextModal").modal('hide');
+                change_leadartlocation('font', fontval, art_id);
+                $("input.art_input[data-artloc='"+art_id+"']").val(fontval);
+            })
+            // active
+            $("input#loctimeout").val(response.data.loctime);
+            init_onlineleadorder_edit();
+        } else {
+            show_error(response);
+        }
+    }, 'json')
 }
 
 function send_leadapprovemail(historical) {

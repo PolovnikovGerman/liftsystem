@@ -16,7 +16,7 @@
     <div class="artbox_redraw <?=$edit==1 ? '' : 'unactive'?>">
         <input type="checkbox" class="artredrawlock" data-artloc="<?=$artlocation['artwork_art_id']?>" <?=$artlocation['redo']==1 ? 'checked' : ''?> <?=$edit==0 ? 'disabled' : ''?>/>
     </div>
-    <div class="artbox_iconfile <?=$edit==1 ? 'active' : '' ?>" title="Redraw Note" data-artloc="<?=$artlocation['artwork_art_id']?>">
+    <div class="artbox_iconfile <?=empty($artlocation['redraw_message']) ? '' : 'notempty'?> <?=$edit==1 ? 'active' : '' ?>" title="Redraw Note" data-artloc="<?=$artlocation['artwork_art_id']?>">
         <i class="fa fa-file-text" aria-hidden="true"></i>
     </div>
 <?php else : ?>

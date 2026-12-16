@@ -2024,6 +2024,42 @@ class Leadordernew extends MY_Controller
         show_404();
     }
 
+    public function artlocation_fontselect()
+    {
+        if ($this->isAjax()) {
+            $mdata=array();
+            $error='';
+            $postdata=$this->input->post();
+            $ordersession=(isset($postdata['ordersession']) ? $postdata['ordersession'] : 0);
+            $leadorder=usersession($ordersession);
+            if (empty($leadorder)) {
+                $error = $this->restore_orderdata_error;
+            } else {
+                // Lock Edit Record
+                $locres=$this->_lockorder($leadorder);
+                if ($locres['result']==$this->error_result) {
+                    $leadorder=usersession($ordersession, NULL);
+                    $error=$locres['msg'];
+                    $this->ajaxResponse($mdata, $error);
+                }
+
+                // $artwork_art_id=$this->input->post('artloc');
+                $this->load->model('artwork_model');
+                $fonts_popular=$this->artwork_model->get_fonts(array('is_popular'=>1));
+                $fonts_other=$this->artwork_model->get_fonts(array('is_popular'=>0));
+                if (count($fonts_popular)+count($fonts_other)==0) {
+                    $error='Empty list of fonts';
+                } else {
+                    $mdata['content']=$this->load->view('artpage/font_select_view',array('fonts_popular'=>$fonts_popular,'fonts_other'=>$fonts_other),TRUE);
+                }
+            }
+            // Calc new period for lock
+            $mdata['loctime']=$this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
     public function artlocation_rdnotesave()
     {
         if ($this->isAjax()) {
