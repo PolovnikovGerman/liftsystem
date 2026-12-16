@@ -2,11 +2,8 @@
 <div class="artbox_filenameorg <?=$artlocation['locat_ready']==1 ? 'unactive' : ''?> truncateoverflowtext" data-artloc="<?=$artlocation['artwork_art_id']?>">
     <?=$artlocation['source_title']?>
 </div>
-<div class="artbox_iconfile <?=$artlocation['locat_ready']==1 ? 'unactive' : ''?>">
-    <img src="/img/leadorder/file-alt-grey.svg">
-</div>
-<div class="artbox_rush unactive">
-    <input type="checkbox" class="artlockdata" <?=$artlocation['rush']==1 ? 'checked' : ''?> <?=$edit==0 ? 'disabled' : ''?>/>
+<div class="artbox_rush <?=$edit==1 ? '' : 'unactive'?>">
+    <input type="checkbox" class="artlockdata" data-artloc="<?=$artlocation['artwork_art_id']?>" <?=$artlocation['rush']==1 ? 'checked' : ''?> <?=$edit==0 ? 'disabled' : ''?>/>
     <label>RUSH</label>
 </div>
 <?php if ($artlocation['locat_ready'] == 1): ?>
@@ -15,6 +12,12 @@
     </div>
     <div class="artbox_filenamevect readyfile truncateoverflowtext" data-artloc="<?=$artlocation['artwork_art_id']?>">
         <?=$artlocation['vector_title']?>
+    </div>
+    <div class="artbox_redraw <?=$edit==1 ? '' : 'unactive'?>">
+        <input type="checkbox" class="artredrawlock" data-artloc="<?=$artlocation['artwork_art_id']?>" <?=$artlocation['redo']==1 ? 'checked' : ''?> <?=$edit==0 ? 'disabled' : ''?>/>
+    </div>
+    <div class="artbox_iconfile <?=$edit==1 ? 'active' : '' ?>" title="Redraw Note" data-artloc="<?=$artlocation['artwork_art_id']?>">
+        <i class="fa fa-file-text" aria-hidden="true"></i>
     </div>
 <?php else : ?>
     <div class="artbox_step arrow">
