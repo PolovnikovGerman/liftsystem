@@ -1548,44 +1548,36 @@ class Leadordernew extends MY_Controller
                 $order=$leadorder['order'];
                 $order_qty=$order['order_qty'];
                 $shipping=$leadorder['shipping'];
-
-                $shipping_address=$leadorder['shipping_address'];
-                if (count($shipping_address)==1) {
-                    $shipping_address[0]['item_qty']=$order_qty;
-                }
-                $rushlist=$shipping['out_rushlist'];
-                $rushoptions=array(
-                    'edit'=>$edit,
-                );
-                if (isset($rushlist['rush'])) {
-                    $rushoptions['rush']=$rushlist['rush'];
-                    $rushoptions['current']=$shipping['rush_idx'];
-                    $rushoptions['shipdate']=$shipping['shipdate'];
-                } else {
-                    $rushoptions['rush']=array();
-                    $rushoptions['current']='';
-                    $rushoptions['shipdate']='';
-                }
-
-                $rushview=$this->load->view('leadorderdetails/rushlist_view', $rushoptions, TRUE);
-
+                $shipping_address = $leadorder['shipping_address'];
+                $countries = $this->shipping_model->get_countries_list();
                 // Start collect shipaddress
+                if (count($shipping_address)==1) {
+                    $shipping_address[0]['item_qty'] = $order_qty;
+                }
 
-                // $shipaddrview=$this->_build_shippadress_view($shipping_address, $shipping, $order_qty, $edit);
-                // $shipstotal=$this->_build_shiptotals_view($shipping_address, $order_qty);
+                $shipaddrview = $this->template->build_shippadress_view($shipping_address, $shipping, $order_qty, $countries, $edit);
+                $shipstotal = $this->template->build_shiptotals_view($shipping_address, $order_qty);
+                if (isset($shipping['out_rushlist']['rush'])) {
+                    $rushlist=$shipping['out_rushlist']['rush'];
+                } else {
+                    $rushlist=[];
+                }
+                $rush_idx = (isset($shipping['rush_idx']) ? $shipping['rush_idx'] : '');
+
                 $session_id='multiship'.uniq_link(15);
                 $options=array(
                     'shipping'=>$shipping,
                     'edit'=>$edit,
-                    'rushview'=>$rushview,
-                    'shipping_address' => $shipping_address,
-                    // 'shipaddrview'=>$shipaddrview,
-                    'order_qty'=>$order_qty,
-                    'numadderss'=>count($shipping_address),
-                    // 'totals_view'=>$shipstotal,
-                    'manage'=>$manage,
-                    'shipsession'=>$session_id,
-                    'countries' => $this->shipping_model->get_countries_list(),
+                    // 'shipping_address' =>
+                    'shipaddrview' => $shipaddrview,
+                    'order_qty' => $order_qty,
+                    'numadderss' => count($shipping_address),
+                    'totals_view'=>$shipstotal,
+                    'manage' => $manage,
+                    'shipsession' => $session_id,
+                    'countries' => $countries,
+                    'rushlist' => $rushlist,
+                    'rush_idx' => $rush_idx,
                 );
 
                 $mdata['content']=$this->load->view('leadordernew/multiship_popup_view', $options, TRUE);

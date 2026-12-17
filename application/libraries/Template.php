@@ -1351,4 +1351,55 @@ class Template
         }
         return $trackcontent;
     }
+
+    public function build_shippadress_view($addresses, $shipping, $order_qty, $countries, $edit)
+    {
+        $this->CI->load->model('shipping_model');
+        $numpp=1;
+        $shipaddrview='';
+        foreach ($addresses as $address) {
+            $cntdat = $this->CI->shipping_model->get_country($address['country_id']);
+            $states=$this->CI->shipping_model->get_country_states($address['country_id']);
+            $shipoptions = [
+                'shipping'=>$shipping,
+                'countries'=>$countries,
+                'states'=>$states,
+                'address'=>$address,
+                // 'shipcostview'=>$cost_view,
+                // 'taxview'=>$taxview,
+                'numpp'=>$numpp,
+                'total_itemqty'=>$order_qty,
+                'shipcntcode' => $cntdat['country_iso_code_2'],
+                'edit'=>$edit,
+                'shipaddress' => $this->CI->shipping_model->prepare_shipaddress($address)
+            ];
+            $shipaddrview.=$this->CI->load->view('leadordernew/multiship_address_view', $shipoptions, TRUE);
+            $numpp++;
+        }
+        return $shipaddrview;
+    }
+
+    public function build_shiptotals_view($shipping_address, $order_qty)
+    {
+        $totalqty = $totalship = $totaltax = 0;
+        foreach ($shipping_address as $srow) {
+            $totalqty+=$srow['item_qty'];
+            $totalship+=$srow['shipping'];
+            $totaltax+=$srow['sales_tax'];
+        }
+        $totalclass='';
+        if ($totalqty!=$order_qty) {
+            $totalclass='error';
+        }
+        $options=array(
+            'order_qty'=>$order_qty,
+            'totalclass'=>$totalclass,
+            'totalqty'=>$totalqty,
+            'totalship'=>(empty($totalship) ? '&nbsp;' : MoneyOutput($totalship)),
+            'totaltax'=>(empty($totaltax) ? '&nbsp;' : MoneyOutput($totaltax)),
+        );
+        $total_view=$this->CI->load->view('leadordernew/multishipping_total_view',$options, TRUE);
+        return $total_view;
+
+    }
 }

@@ -1226,7 +1226,7 @@ li.select2-results__option {
     height: 15px;
     border: 1px solid #95939E;
     background: #fff;
-    font-size: 10px;
+    font-size: 10px!important;
     line-height: 14px;
 }
 .btn_blind {
@@ -1246,7 +1246,7 @@ li.select2-results__option {
 .shipblinddatainput {
     position: absolute;
     right: -8px;
-    top: 0px;
+    top: 0;
     width: 47px;
     height: 14px;
     line-height: 14px;
@@ -1314,239 +1314,202 @@ li.select2-results__option {
 .shiptax_bodyrightmultiple .shiptax_info {
     width: 100%;
 }
+/* Multishiping END */
 /* Multiaddress shipping popup */
 .multishippopuparea {
     float: left;
-    background: url('/img/leadorder/multiship_popup_bg.png') no-repeat transparent;
     height: 617px;
-    padding: 0 13px 0 12px;
-    width: 598px;
+    padding: 10px 13px 0 12px;
+    width: 565px; /* 598px; */
+    background: #E4E3E3;
+    border: 1px solid #747474;
+    border-radius: 4px;
+}
+.multishippopuparea div {
+    float: left;
+    /* font-size: 12px; */
 }
 .multishippopuparea input, .multishippopuparea select {
     float: left;
     font-size: 11px;
     padding-left: 3px;
-    background-color: #FFFFFF;
+    background: #ffffff;
 }
-/*.multishippopuparea input {*/
-/*    padding-left: 3px;*/
-/*}*/
-/*.multishippopuparea input.ship_tax_input1, .multishippopuparea input.ship_tax_textareainpt {*/
-/*    padding-left: unset;*/
-/*}*/
-.multishippopuparea input[readonly="readonly"] {
-    font-weight: bold;
-    background-color: #aeaeae;
-    border: 1px solid #949494 !important;
+.multishippopuparea  .inpt_border {
+    border: 1px solid #858585;
+    width: 95%;
 }
-.multishippopuparea div {
-    text-align: left;
-    float: left;
+.multishippopuparea input[readonly="readonly"], .multishippopuparea select[disabled] {
+    background: #e1e1e1;
 }
-.multishiptitle {
-    height: 32px;
-    line-height: 32px;
-    width: 573px;
-}
-.multishiptitle > .numaddress {
-    font-size: 13px;
-    font-weight: bold;
-    width: 100px;
-}
-.multishiptitle > .pagetitle {
-    font-size: 15px;
-    font-weight: bold;
-    text-align: center;
-    width: 402px;
-}
-.multishiptitle > .manageship {
-    cursor: pointer;
-    margin-top: 5px;
-    width: 63px;
-}
-.multishiptitle > .manageship.edit {
-    background: url('/img/leadorder/multiship_edit_button.png') no-repeat transparent;
-}
-.multishiptitle > .manageship.save {
-    background: url('/img/leadorder/multiship_save_btn.png') no-repeat transparent;
-}
-.multishipsubtitle {
-    border-bottom: 2px solid #000000;
-    color: #010101;
-    font-size: 12px;
-    width: 573px;
-}
-.multishipsubtitle  div {
-    height: 27px;
-    line-height: 27px;
-}
-.multishipsubtitle > .eventdate {
-    width: 102px; /* 107px; */
+.multishippopuparea .eventdate {
+    width: 70px; /* 102px; */
     margin-right: 7px;
     text-align: right;
+    height: 27px;
+    line-height: 27px;
+    font-size: 12px;
 }
-.multishipsubtitle > .eventdatevalue {
-    /* width: 59px; */
+.multishippopuparea .eventdatevalue {
+    height: 22px;
+    line-height: 22px;
+    width: 64px;
 }
-.multishipsubtitle > .rushselectarea {
+.multishippopuparea .multishipsubtitle input, .multishippopuparea .multishipsubtitle select {
+    height: 22px;
+    line-height: 22px;
+}
+.multishippopuparea .rushselectarea {
     margin-left: 6px;
     width: 152px;
+    height: 27px;
+    line-height: 27px;
+    font-size: 12px;
 }
-.multishipsubtitle > .rushdataselect {
+.multishippopuparea .rushdataselect {
     padding-top: 4px;
-    width: 172px; /* 152px; */
+    width: 172px;
 }
-.multishipsubtitle > .rushpricevalue {
+.multishippopuparea  .rushpricevalue {
     padding-top: 4px;
     width: 67px;
 }
-.multishippopuparea input.salesarrivedate {
-    width: 63px;
+.multishippopuparea  .numaddress {
+    font-size: 13px;
+    font-weight: bold;
+    height: 32px;
+    line-height: 32px;
 }
-.multishipadressarea {
+.multishippopuparea .manageship {
+    height: 27px;
+    line-height: 21px;
+    background: #008000;
+    padding: 3px 12px;
+    font-size: 13px;
+    color: #ffffff;
+    float: right!important;
+    display: block;
+    border-radius: 4px;
+    margin-top: 3px;
+    cursor: pointer;
+}
+.multishippopuparea .multishiptitle {
     border-bottom: 2px solid #000000;
-    color: #010101;
-    height: 513px;
+}
+.multishippopuparea .multishipadressarea {
+    width: 507px!important;
+    height: 495px;
     overflow-y: auto;
-    width: 573px;
+    scrollbar-width: none;
 }
-/* Multiship Address rows */
-.multishipadressdatarow {
-    margin-top: 8px;
-    width: 100%;
-}
-.multishipadressdata {
+.multishippopuparea .multishipadressdata {
     color: #000000;
     font-size: 12px;
     height: 23px;
     line-height: 23px;
-    width: 173px;
+    /* width: 173px; */
 }
-.multishipadressdata > .numpp {
+.multishippopuparea .numpp {
     width: 18px;
     font-weight: bold;
 }
-.multishipadressdata > .qtylabel {
-    width: 28px;
+.multishippopuparea .qtylabel {
+    width: 32px;
 }
-.multishipadressdata > .qtyvalue {
+.multishippopuparea .qtyvalue {
     width: 45px;
 }
-input.shipaddrqty {
+.multishippopuparea .qtyvalue input {
     height: 18px;
     width: 37px;
+    margin-top: 2px;
 }
-.multishipadressdata > .orderitemqty {
+.multishippopuparea .orderitemqty {
     color: #535050;
     font-size: 11px;
     height: 18px;
-    margin-top: 4px;
+    margin-top: 2px;
     line-height: 18px;
 }
-.multishipadressdata > .shipadrtrash {
-    font-size: 14px;
-    text-align: center;
-    width: 22px;
-}
-.multishipadressdata > .shipadrtrash i {
-    cursor: pointer;
-}
-/* Ship address area */
-.multishipadressdatarow .ship_tax_cont_bl1 {
-    width: 170px;
-    margin-right: 6px;
-}
-/* Price Container */
-.multishipadressdatarow .ship_tax_container2 {
-    position: relative!important;
-    left: 248px;
-    top: -103px;
-}
-.multishipadressdatarow .bl_ship_tax_content {
-    height: 154px;
-    width: 100%;
-}
-.multishipadressdatarow .ship_tax_cont_bl3 {
-    margin-top: -9px;
-    margin-left: 229px;
-}
-.multishipadressdatarow .shipdetailsarea {
-    margin-top: -124px;
-    /*margin-left: 255px;*/
-    float: right!important;
-}
-.multishipadressdatarow .shipdetailsarea > .labeltax {
-    margin-top: 6px;
-}
-.multishipadressdatarow .shipdetailsarea > .labelarrival {
+.multishippopuparea .shiptax_bodyleft input {
     font-size: 11px;
-    font-weight: bold;
-    text-align: center;
-    width: 70px;
-    color: #000;
-    padding-left: 0!important;
-    margin-top: 6px;
 }
-.multishipadressdatarow > .multishipadressadd {
-    background: url('/img/leadorder/add_shipaddress_btn.png') no-repeat transparent;
-    cursor: pointer;
-    margin-left: 18px;
-    height: 24px;
-    width: 83px;
-    display: none;
-}
-/* add_shipaddress_btn.png */
-/* Multiship Totals */
-.multishiptotalsrow {
+/* Multishop totals */
+.multishippopuparea  .multishiptotalsrow {
+    width: 100%;
+    border-top: 2px solid #000000;
     height: 24px;
     line-height: 24px;
     color: #222222;
     margin-top: 3px;
     font-size: 12px;
     font-weight: bold;
-    width: 571px;
+    padding-top: 7px;
 }
-.multishiptotalsrow > .multishiptotalqtylabel {
+.multishippopuparea .multishiptotalqtylabel {
     width: 37px;
     text-align: right;
     margin-right: 5px;
 }
-.multishiptotalsrow > .multishiptotalqtylabel.error {
-    color: #ff0101;
-}
-.multishiptotalsrow > .multishiptotalqtyvalue {
+.multishippopuparea  .multishiptotalqtyvalue {
     background-color: #FFFFFF;
     padding-right: 3px;
     text-align: right;
     width: 43px;
 }
-.multishiptotalsrow > .multishiptotalqtyvalue.error {
-    color: #ff0101;
-}
-.multishiptotalsrow > .multishiptotalqtyorder {
+.multishippopuparea .multishiptotalqtyorder {
     margin-left: 4px;
     width: 58px;
 }
-.multishiptotalsrow > .multishiptotallabel {
-    margin-left: 117px;
+.multishippopuparea .multishiptotallabel {
+    margin-left: 100px;
     width: 91px;
 }
-.multishiptotalsrow > .multishiptotalvalue {
+.multishippopuparea .multishiptotalvalue {
     background-color: #FFFFFF;
     padding-right: 3px;
     text-align: right;
     width: 50px;
 }
-.multishiptotalsrow > .multishiptotaltaxlabel {
+.multishippopuparea .multishiptotaltaxlabel {
     margin-left: 4px;
     width: 95px;
 }
-.multishiptotalsrow > .multishiptotaltaxvalue {
+.multishippopuparea .multishiptotaltaxvalue {
     background-color: #FFFFFF;
     padding-right: 3px;
     text-align: right;
     width: 41px;
 }
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
+/* .multishippopuparea  */
 /* Multiaddress shipping popup  END */
 
 
