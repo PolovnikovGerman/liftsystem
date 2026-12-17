@@ -1690,7 +1690,7 @@ input.shipaddrqty {
 }
 .artbox_locationtitle {
     font-size: 12px;
-    width: 70px;
+    width: 46px; /* 70px; */
     line-height: 24px;
 }
 .artbox_filenameorg.unactive {
@@ -1706,6 +1706,12 @@ input.shipaddrqty {
     text-align: center;
     cursor: pointer;
 }
+.artbox_iconfile.customtext {
+    margin-right: 3px;
+}
+.artbox_iconfile.notempty {
+    color: #008000;
+}
 .artbox_iconfile.unactive {
     opacity: .25;
 }
@@ -1717,12 +1723,28 @@ input.shipaddrqty {
 /*    height: 16px;*/
 /*    width: auto;*/
 /*}*/
-.artbox_rush {
+.artbox_rush, .artbox_font {
     width: 45px;
     margin-top: 4px;
 }
-.artbox_rush.unactive {
+.artbox_font {
+    margin-left: 7px;
+}
+.artbox_rush.unactive, .artbox_font.unactive {
     opacity: .5;
+}
+.artbox_font span {
+    font-size: 9px;
+    position: relative;
+    top: -3px;
+    font-weight: 700;
+}
+.artbox_font span.artboxfontinpt {
+    font-size: 14px;
+    top: -1px;
+}
+.artbox_font span.artboxfontinpt.active {
+    cursor: pointer;
 }
 .artbox_rush label {
     font-size: 9px;
@@ -1766,7 +1788,7 @@ input.shipaddrqty {
     height: auto;
 }
 .artbox_emptyspace {
-    width: 100px;
+    width: 95px; /* 100px; */
 }
 .artbox_remove {
     width: 16px;
@@ -1864,7 +1886,8 @@ input.shipaddrqty {
     flex: 0 0 auto;
 }
 .artproofs_optn.edit {
-    width: 75px;
+    width: 78px;
+    /* width: 75px; */
 }
 .optn_header {
     width: 100%;
@@ -4515,4 +4538,88 @@ input.paydatadetails.payamount {
     height: 25px;
     line-height: 25px;
     width: 106px;
+}
+/* Fonts */
+#artNextModal .prp-fonttext {
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    margin-bottom: 4px;
+}
+#artNextModal .prpopup-fontsarea {
+    width: 100%;
+    height: 475px;
+    overflow-y: auto;
+    border: 1px solid #000;
+    border-radius: 3px;
+    padding: 5px 0;
+    background: #fff;
+    margin-top: 7px;
+    scrollbar-width: none;
+}
+#artNextModal .prpopup-fontsarea h5 {
+    float: left;
+    width: 100%;
+    text-align: center;
+    font-size: 16px;
+    font-style: italic;
+    font-weight: 600;
+    margin: 8px 0;
+}
+#artNextModal .prpopupcolors-btn {
+    margin: 0 175px;
+}
+#artNextModal .tbl-fontslist {
+    width: 100%;
+    padding: 0 10px;
+}
+#artNextModal .tblfontslist-tr {
+    width: 100%;
+    margin-bottom: 7px;
+    float: left;
+}
+#artNextModal .tblfontslist-td {
+    /*border: 1px solid #dfdfdf;*/
+    float: left;
+}
+#artNextModal .td-fontinpt {
+    width: 20px;
+    text-align: right;
+    padding-right: 3px;
+}
+#artNextModal .td-fontinpt input {
+    margin: 6px 0 0 0 !important;
+    height: 12px;
+    width: 12px;
+}
+#artNextModal .verrypopular .td-fontbox {
+    width: 125px;
+    padding: 0 7px;
+}
+#artNextModal .otherpopular .td-fontbox {
+    width: 202px;
+    padding: 0 7px;
+}
+#artNextModal .fontbox {
+    height: 20px;
+}
+#artNextModal .fontbox img {
+    width: 100%;
+    height: auto;
+    max-height: 16px;
+}
+#artNextModal .prpopup-bluebtn {
+    width: auto;
+    height: 30px;
+    line-height: 28px;
+    background: #5b5afe;
+    background: linear-gradient(to top, #4c4bfe, #6664fe);
+    text-align: center;
+    font-size: 16px;
+    border: 1px solid #1a1b70;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, .5);
+    border-radius: 4px;
+    cursor: pointer;
+    color: #fff;
+    padding: 0 15px;
 }

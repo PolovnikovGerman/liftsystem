@@ -1690,7 +1690,8 @@ Class Shipping_model extends MY_Model
             }
             $restqty = $shipqty - $ceilpart * $shipboxes[0]['box_qty'];
             if ($restqty > 0) {
-                //
+                // Change box
+                $boxweight = $itemweight * ($shipboxes[0]['box_qty'] < $restqty ? $shipboxes[0]['box_qty'] : $restqty );
                 $packages[] = [
                     "PackagingType" => [
                         "Code" => "02",
