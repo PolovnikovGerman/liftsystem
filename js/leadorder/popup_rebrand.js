@@ -1256,12 +1256,32 @@ function change_leadartlockfont(art_id) {
                 $("input.art_input[data-artloc='"+art_id+"']").val(fontval);
             })
             // active
-            $("input#loctimeout").val(response.data.loctime);
+            update_locperiod(response);
             init_onlineleadorder_edit();
         } else {
             show_error(response);
         }
     }, 'json')
+}
+
+function change_leadartlocation(field, newval, art_id) {
+    var params = new Array();
+    params.push({name: 'artloc', value: art_id});
+    params.push({name: 'fldname', value: field})
+    params.push({name: 'newval', value: newval});
+    params.push({name: 'ordersession', value: $("input#ordersession").val()});
+    var url = 'leadordernew/artlocation_change_parametr';
+    $("#loader").show();
+    $.post(url, params, function(response) {
+        if (response.errors=='') {
+            $("#loader").hide();
+                        update_locperiod(response);
+            init_onlineleadorder_edit();
+        } else {
+            $("#loader").hide();
+            show_error(response);
+        }
+    },'json');
 }
 
 function send_leadapprovemail(historical) {
