@@ -1321,9 +1321,6 @@ li.select2-results__option {
     height: 617px;
     padding: 10px 13px 0 12px;
     width: 565px; /* 598px; */
-    background: #E4E3E3;
-    border: 1px solid #747474;
-    border-radius: 4px;
 }
 .multishippopuparea div {
     float: left;
