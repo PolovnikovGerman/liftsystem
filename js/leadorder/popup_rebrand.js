@@ -84,25 +84,24 @@ function navigation_init() {
     });
     // Show details for multi ship address
     $("div.viewmultishipdetails").unbind('click').click(function(){
-        alert('Feature under construction');
-        // var params= new Array();
-        // params.push({name: 'ordersession', value: $("input#ordersession").val()});
-        // params.push({name: 'edit', value: 0});
-        // params.push({name: 'manage', value: 0});
-        // var url="/leadordernew/multishipview";
-        // $.post(url,params, function(response){
-        //     if (response.errors=='') {
-        //         $("#artNextModal").find('div.modal-dialog').css('width','625px');
-        //         $("#artNextModal").find('.modal-title').empty().html('Shipping Address');
-        //         $("#artNextModal").find('div.modal-body').empty().html(response.data.content);
-        //         $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
-        //         $("#artNextModal").on('hidden.bs.modal', function (e) {
-        //             $(document.body).addClass('modal-open');
-        //         })
-        //     } else {
-        //         show_error(response);
-        //     }
-        // },'json');
+        var params= new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'edit', value: 0});
+        params.push({name: 'manage', value: 0});
+        var url="/leadordernew/multishipview";
+        $.post(url,params, function(response){
+            if (response.errors=='') {
+                $("#artNextModal").find('div.modal-dialog').css('width','594px'); // 625px
+                $("#artNextModal").find('.modal-title').empty().html('Multiple Shipping Address Details');
+                $("#artNextModal").find('div.modal-body').empty().html(response.data.content);
+                $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
+                $("#artNextModal").on('hidden.bs.modal', function (e) {
+                    $(document.body).addClass('modal-open');
+                })
+            } else {
+                show_error(response);
+            }
+        },'json');
     });
     $(".shipaddressadd").unbind('click').click(function(){
         alert('Feature under construction');
