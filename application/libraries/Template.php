@@ -1486,7 +1486,11 @@ class Template
             'checkoutlink' => $checkoutlink,
 //            'finuser' => $user['finuser'],
             'payment_user' => $user_payment,
+            'billsame' => 0,
         ];
+        if ($edit==1 && $res['order']['order_id']<=0 && $res['order']['brand']!='SR') {
+            $payoptions['billsame'] = 1;
+        }
         $data['paymentsview'] = $this->CI->load->view('leadordernew/payment_view', $payoptions, TRUE);
         // Fullfilment
         if (empty($res['order']['order_cog'])) {
