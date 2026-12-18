@@ -5280,7 +5280,7 @@ class Test extends CI_Controller
     {
         $this->load->model('items_model');
         $options = [
-            'brand' => 'SB',
+            'brand' => 'BT',
             'active' => 1,
         ];
         $res = $this->items_model->export_dbtable($options);
