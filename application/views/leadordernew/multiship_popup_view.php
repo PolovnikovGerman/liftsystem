@@ -3,7 +3,7 @@
     <div class="datarow multishipsubtitle">
         <div class="eventdate">Event Date:</div>
         <div class="eventdatevalue">
-            <input type="text" value="<?=$shipping['out_eventdate']?>" <?=$edit==0 ? 'readonly="readonly"' : ''?> data-field="event_date"' class="inpt_border eventdatevalue"/>
+            <input type="text" value="<?=empty($shipping['event_date']) ? '' : date('m/d/Y', $shipping['event_date'])?>" <?=$edit==0 ? 'readonly="readonly"' : ''?> data-field="event_date"' class="inpt_border eventdatevalue"/>
         </div>
         <div class="rushselectarea">Production Time - Ships on:</div>
         <div id="rushdatalistarea" class="rushdataselect">
@@ -21,8 +21,6 @@
         <div class="numaddress"><?=$numadderss?> Addresses</div>
         <div class="manageship <?=$edit==0 ? 'edit' : 'save'?>">save</div>
     </div>
-    <div class="datarow multishipadressarea">
-        <?=$shipaddrview?>
-    </div>
+    <div class="datarow multishipadressarea" id="multishipadressarea"><?=$shipaddrview?></div>
     <div id="multishiptotals" class="multishiptotalsrow"><?=$totals_view?></div>
 </div>

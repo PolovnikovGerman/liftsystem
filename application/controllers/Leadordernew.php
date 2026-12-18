@@ -1601,6 +1601,71 @@ class Leadordernew extends MY_Controller
         show_404();
     }
 
+    public function change_multishiporder_item()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata=$this->input->post();
+            $ordersession=(isset($postdata['ordersession']) ? $postdata['ordersession'] : 0);
+            $leadorder=usersession($ordersession);
+            if (empty($leadorder)) {
+                $error = $this->restore_orderdata_error;
+            } else {
+                // Lock Edit Record
+                $locres=$this->_lockorder($leadorder);
+                if ($locres['result']==$this->error_result) {
+                    $leadorder=usersession($ordersession, NULL);
+                    $error=$locres['msg'];
+                    $this->ajaxResponse($mdata, $error);
+                }
+                usersession($ordersession, $leadorder);
+                $shipsession=$postdata['shipsession'];
+                $multishipping=usersession($shipsession);
+                if (empty($multishipping)) {
+                    $error=$this->restore_orderdata_error;
+                } else {
+                    $entity=$postdata['entity'];
+                    $fldname=$postdata['fldname'];
+                    $newval=$postdata['newval'];
+                    if ($entity=='shipping' && $fldname=='event_date' && $newval!='') {
+                        $newval=strtotime($newval);
+                    }
+                    $res=$this->leadorder_model->change_multishiporder_input($multishipping, $entity, $fldname, $newval, $shipsession);
+                    $error = $res['msg'];
+                    if ($res['result']==$this->success_result) {
+                        $error = '';
+                        $multishipping=usersession($shipsession);
+                        $shipping_address=$multishipping['shipping_address'];
+                        $order=$multishipping['order'];
+                        $order_qty=$order['order_qty'];
+                        $shipping=$multishipping['shipping'];
+                        if ($fldname=='rush_idx' && $entity=='shipping') {
+                            $mdata['shipdate']=date('m/d/Y',$order['shipdate']);
+                            $this->load->model('shipping_model');
+                            $countries = $this->shipping_model->get_countries_list();
+                            $mdata['shipcontent']=$this->template->build_shippadress_view($shipping_address, $shipping, $order_qty, $countries, 1);
+                            $mdata['rush_price']=$shipping['rush_price'];
+                        } elseif ($fldname=='event_date') {
+                            if (empty($newval)) {
+                                $mdata['event_date']='&nbsp;';
+                            } else {
+                                $mdata['event_date']=date('M j',$shipping['event_date']);
+                            }
+                        }
+
+                        $mdata['total_view'] = $this->template->build_shiptotals_view($shipping_address, $order_qty);
+                        $mdata['save_view'] = checksaveview($shipping_address, $order_qty);
+                        $mdata['viewadd'] = checknewshipaddres($shipping_address, $order_qty);
+                    }
+                }
+            }
+            // Calc new period for lock
+            $mdata['loctime'] = $this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
 
     public function update_autoaddress()
     {

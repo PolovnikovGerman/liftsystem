@@ -1376,6 +1376,9 @@ class Template
             $shipaddrview.=$this->CI->load->view('leadordernew/multiship_address_view', $shipoptions, TRUE);
             $numpp++;
         }
+        if ($edit==1) {
+            $shipaddrview.=$this->CI->load->view('leadordernew/multiship_address_add',[], TRUE);
+        }
         return $shipaddrview;
     }
 

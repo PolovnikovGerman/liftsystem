@@ -1316,6 +1316,23 @@ li.select2-results__option {
 }
 /* Multishiping END */
 /* Multiaddress shipping popup */
+#modalMultishipOrder .modal-dialog {
+    width: 594px!important;
+}
+#modalMultishipOrder .modal-title {
+    font-weight: 600;
+    text-align: center;
+}
+#modalMultishipOrder .modal-header {
+    border-bottom: none;
+    padding: 15px 15px 0;
+}
+#modalMultishipOrder .modal-body {
+    padding: 7px 15px;
+}
+#modalMultishipOrder .modal-footer {
+    border-top: none;
+}
 .multishippopuparea {
     float: left;
     height: 617px;
@@ -1385,7 +1402,7 @@ li.select2-results__option {
     font-size: 13px;
     color: #ffffff;
     float: right!important;
-    display: block;
+    display: none;
     border-radius: 4px;
     margin-top: 3px;
     cursor: pointer;
@@ -1405,6 +1422,7 @@ li.select2-results__option {
     height: 23px;
     line-height: 23px;
     /* width: 173px; */
+    margin-top: 10px;
 }
 .multishippopuparea .numpp {
     width: 18px;
@@ -1459,14 +1477,14 @@ li.select2-results__option {
     width: 58px;
 }
 .multishippopuparea .multishiptotallabel {
-    margin-left: 100px;
+    margin-left: 85px;
     width: 91px;
 }
 .multishippopuparea .multishiptotalvalue {
     background-color: #FFFFFF;
     padding-right: 3px;
     text-align: right;
-    width: 50px;
+    width: 60px;
 }
 .multishippopuparea .multishiptotaltaxlabel {
     margin-left: 4px;
@@ -1478,9 +1496,27 @@ li.select2-results__option {
     text-align: right;
     width: 41px;
 }
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
+.multishippopuparea .shiptax_bodyleft {
+    padding-top: 5px;
+}
+.multishippopuparea .shipaddress_box input[readonly="readonly"], .multishippopuparea .shipaddress_box select[disabled] {
+    background: none;
+}
+.multishippopuparea .multishipadressadd {
+    background: #0d0088;
+    cursor: pointer;
+    margin-left: 18px;
+    height: 24px;
+    line-height: 24px;
+    padding: 0 9px;
+    font-size: 12px;
+    display: none;
+    color: #ffffff;
+    margin-top: 5px;
+    border-radius: 5px;
+    font-weight: 600;
+    font-style: italic;
+}
 /* .multishippopuparea  */
 /* .multishippopuparea  */
 /* .multishippopuparea  */

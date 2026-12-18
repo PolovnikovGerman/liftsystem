@@ -91,11 +91,9 @@ function navigation_init() {
         var url="/leadordernew/multishipview";
         $.post(url,params, function(response){
             if (response.errors=='') {
-                $("#artNextModal").find('div.modal-dialog').css('width','594px'); // 625px
-                $("#artNextModal").find('.modal-title').empty().html('Multiple Shipping Address Details');
-                $("#artNextModal").find('div.modal-body').empty().html(response.data.content);
-                $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
-                $("#artNextModal").on('hidden.bs.modal', function (e) {
+                $("#modalMultishipOrder").find('div.modal-body').empty().html(response.data.content);
+                $("#modalMultishipOrder").modal({backdrop: 'static', keyboard: false, show: true});
+                $("#modalMultishipOrder").on('hidden.bs.modal', function (e) {
                     $(document.body).addClass('modal-open');
                 })
             } else {
@@ -103,9 +101,6 @@ function navigation_init() {
             }
         },'json');
     });
-    $(".shipaddressadd").unbind('click').click(function(){
-        alert('Feature under construction');
-    })
     // Edit order
     $(".btnsbox-btnedit").unbind('click').click(function () {
         edit_currentorder();
@@ -3032,30 +3027,58 @@ function init_shipbill_manage() {
     });
     // Multi address view
     $("div.viewmultishipdetails").unbind('click').click(function(){
-        alert('Feature under construction');
-        // var params= new Array();
-        // params.push({name: 'ordersession', value: $("input#ordersession").val()});
-        // params.push({name: 'edit', value: 0});
-        // params.push({name: 'manage', value: 0});
-        // var url="/leadordernew/multishipview";
-        // $.post(url,params, function(response){
-        //     if (response.errors=='') {
-        //         $("#artNextModal").find('div.modal-dialog').css('width','625px');
-        //         $("#artNextModal").find('.modal-title').empty().html('Shipping Address');
-        //         $("#artNextModal").find('div.modal-body').empty().html(response.data.content);
-        //         $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
-        //         $("#artNextModal").on('hidden.bs.modal', function (e) {
-        //             $(document.body).addClass('modal-open');
-        //         })
-        //     } else {
-        //         show_error(response);
-        //     }
-        // },'json');
+        $("div.viewmultishipdetails").unbind('click').click(function(){
+            var params= new Array();
+            params.push({name: 'ordersession', value: $("input#ordersession").val()});
+            params.push({name: 'edit', value: 1});
+            params.push({name: 'manage', value: 1});
+            var url="/leadordernew/multishipview";
+            $.post(url,params, function(response){
+                if (response.errors=='') {
+                    $("#modalMultishipOrder").find('div.modal-body').empty().html(response.data.content);
+                    $("#modalMultishipOrder").modal({backdrop: 'static', keyboard: false, show: true});
+                    $("#modalMultishipOrder").on('hidden.bs.modal', function (e) {
+                        $(document.body).addClass('modal-open');
+                    })
+                    $("#loader").hide();
+                    update_locperiod(response);
+                    init_multiaddress_ship();
+                    init_onlineleadorder_edit();
+                    if (parseInt($("#ordermapuse").val())==1) {
+                        //initMapMultiship();
+                    }
+                } else {
+                    show_error(response);
+                }
+            },'json');
+        });
     });
     // Multi address add
     $(".shipaddressadd").unbind('click').click(function(){
-        alert('Feature under construction');
-    })
+        var params= new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'edit', value: 1});
+        params.push({name: 'manage', value: 1});
+        var url="/leadordernew/multishipview";
+        $.post(url,params, function(response){
+            if (response.errors=='') {
+                $("#modalMultishipOrder").find('div.modal-body').empty().html(response.data.content);
+                $("#modalMultishipOrder").modal({backdrop: 'static', keyboard: false, show: true});
+                $("#modalMultishipOrder").on('hidden.bs.modal', function (e) {
+                    $(document.body).addClass('modal-open');
+                })
+                $("#loader").hide();
+                update_locperiod(response);
+                init_multiaddress_ship();
+                init_onlineleadorder_edit();
+                if (parseInt($("#ordermapuse").val())==1) {
+                    // initMapMultiship();
+                }
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
 
     // Billing info
     $("#billing_country").unbind('change').change(function (){
@@ -3574,4 +3597,77 @@ function init_taxdoc_upload(shipaddress) {
             }
         }
     });
+}
+
+function init_multiaddress_ship() {
+    $("#modalMultishipOrder").find('button.close').unbind('click').click(function () {
+        $("#modalMultishipOrder").find('div.modal-body').empty();
+        $("#modalMultishipOrder").modal('hide');
+        init_onlineleadorder_edit();
+    });
+    $("input.eventdatevalue").datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
+    $("input.salesarrivedate").datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
+    $("input.eventdatevalue").unbind('change').change(function(){
+        var params=new Array();
+        params.push({name: 'entity', value:'shipping'});
+        params.push({name: 'fldname', value: 'event_date'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name:'ordersession', value: $("input#ordersession").val()});
+        params.push({name:'shipsession', value: $("input#shipsession").val()});
+        var url="/leadordernew/change_multishiporder_item";
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                // $("div#multishiptotals").empty().html(response.data.total_view);
+                $(".groupdates_box[data-fld='event_date']").empty().html(response.data.event_date);
+                // Save button
+                show_multishipsave(response);
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+                init_multiaddress_ship();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    $("select.multishipaddresrushlist").unbind('change').change(function(){
+        var params=new Array();
+        params.push({name: 'entity', value:'shipping'});
+        params.push({name: 'fldname', value: 'rush_idx'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name:'ordersession', value: $("input#ordersession").val()});
+        params.push({name:'shipsession', value: $("input#shipsession").val()});
+        var url="/leadordernew/change_multishiporder_item";
+        $("#loader").show();
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                $("#multishipadressarea").empty().html(response.data.shipcontent);
+                // $("div#multishiptotals").empty().html(response.data.total_view);
+                $("input.shiprushcost").val(response.data.rush_price);
+                $("#loader").hide();
+                show_multishipsave(response);
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+                init_multiaddress_ship();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    });
+
+
+}
+
+function show_multishipsave(response) {
+    if (parseInt(response.data.save_view) === 1) {
+        $("div.manageship.save").show();
+    } else {
+        $("div.manageship.save").hide();
+    }
 }
