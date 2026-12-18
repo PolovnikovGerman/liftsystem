@@ -5283,7 +5283,7 @@ class Test extends CI_Controller
             'brand' => 'BT',
             'active' => 1,
         ];
-        $res = $this->items_model->export_dbtable($options);
+        $res = $this->items_model->export_dbtablefull($options); // export_dbtable($options);
     }
 
     public function rebuild_shipdocs()
