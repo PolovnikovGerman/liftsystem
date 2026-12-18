@@ -1052,4 +1052,37 @@ if (!function_exists('show_filesize')) {
         return $outsize;
     }
 }
+
+if (!function_exists('checksaveview')) {
+    function checksaveview($shipping_address, $order_qty)
+    {
+        $showview=0;
+        $totalqty=0;
+        foreach ($shipping_address as $row) {
+            if (intval($row['item_qty'])>0 && floatval($row['shipping'])==0) {
+                return $showview;
+            }
+            $totalqty+=$row['item_qty'];
+        }
+        if ($totalqty==$order_qty) {
+            $showview=1;
+        }
+        return $showview;
+    }
+}
+
+if (!function_exists('checknewshipaddres')) {
+    function checknewshipaddres($shipping_address, $order_qty)
+    {
+        $showview=0;
+        $totalqty=0;
+        foreach ($shipping_address as $row) {
+            $totalqty+=$row['item_qty'];
+        }
+        if ($totalqty!=$order_qty) {
+            $showview=1;
+        }
+        return $showview;
+    }
+}
 ?>

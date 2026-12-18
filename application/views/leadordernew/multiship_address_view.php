@@ -32,7 +32,7 @@
                    placeholder="Company" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="ship_company"
                    value="<?= $address['ship_company'] ?>"/>
             <input class="inpt_addressarea inptaddress_addressline" type="text" name="shipaddr1" <?=$edit==0 ? 'readonly="readonly"' : ''?>
-                   placeholder="Address Line 1" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="ship_address1" id="shiporder_line1"
+                   placeholder="Address Line 1" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="ship_address1"
                    value="<?= $address['ship_address1'] ?>"/>
             <input class="inpt_addressarea inptaddress_addressline" type="text" name="shipaddr2" <?=$edit==0 ? 'readonly="readonly"' : ''?>
                    placeholder="Address Line 2" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="ship_address2"
@@ -77,15 +77,12 @@
                 <div class="infoshiptax_row">
                     <div class="infoshiptax_pricebox">
                         <?php if ($edit==0) : ?>
-                            <?=MoneyOutput($shipping['rush_price'])?>
+                            <?=empty($shipping['arrive_date']) ? '&nbsp;' : date('m/d/Y', $shipping['arrive_date'])?>
                         <?php else : ?>
-                            <input type="text" class="inptpaymentdata" data-fld="rush_price" value="<?=$shipping['rush_price']?>"/>
+                            <input type="text" class="inptpaymentdata salesarrivedate" data-fld="arrive_date" value="<?=empty($shipping['arrive_date']) ? '&nbsp;' : date('m/d/Y', $shipping['arrive_date'])?>"/>
                         <?php endif; ?>
                     </div>
-                    <div class="infoshiptax_title">Production:</div>
-                    <div class="infoshiptax_area" id="shipaddresrusharea" data-address="<?=$address['order_shipaddr_id']?>">
-                        &nbsp;
-                    </div>
+                    <div class="infoshiptax_title">Arrival Date:</div>
                 </div>
                 <div class="infoshiptax_row">
                     <div class="infoshiptax_pricebox">

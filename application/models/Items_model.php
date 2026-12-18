@@ -1841,6 +1841,13 @@ Class Items_model extends My_Model
             $this->db->join('sb_vendor_items vi', 'vi.vendor_item_id = i.vendor_item_id');
             $this->db->join('vendors v', 'v.vendor_id = vi.vendor_item_vendor');
             $this->db->where('i.brand', $brand);
+            if (isset($options['active'])) {
+                if ($options['active']==1) {
+                    $this->db->where('i.item_active',1);
+                } else {
+                    $this->db->where('i.item_active',0);
+                }
+            }
             $this->db->order_by('i.item_number');
             $items = $this->db->get()->result_array();
             $itmdat = [];
@@ -1883,6 +1890,170 @@ Class Items_model extends My_Model
             fclose($fp);
             echo 'File '.$this->config->item('pathpreload').$filename.' ready'.PHP_EOL;
         }
+    }
+
+    public function export_dbtablefull($options=array())
+    {
+        if (isset($options['brand'])) {
+            $brands = [$options['brand']];
+        } else {
+            $brands = ['BT','SR'];
+        }
+        foreach ($brands as $brand) {
+            echo 'Brand '.$brand.PHP_EOL;
+            // i.item_description2,
+            $this->db->select('i.item_id, i.item_number, i.item_name, i.item_active, i.item_new, item_sale, item_topsale, i.item_lead_a, i.item_lead_b, i.item_lead_c');
+            $this->db->select('i.item_material, i.item_weigth, i.item_size, i.item_description1, i.bullet1, i.bullet2, i.bullet3, i.bullet4, v.vendor_name, i.item_keywords, i.item_url, i.item_meta_title, i.item_metadescription, i.item_metakeywords');
+            $this->db->select('i.note_material, i.common_terms');
+            $this->db->from('sb_items i');
+            $this->db->join('sb_vendor_items vi', 'vi.vendor_item_id = i.vendor_item_id');
+            $this->db->join('vendors v', 'v.vendor_id = vi.vendor_item_vendor');
+            $this->db->where('i.brand', $brand);
+            if (isset($options['active'])) {
+                if ($options['active']==1) {
+                    $this->db->where('i.item_active',1);
+                } else {
+                    $this->db->where('i.item_active',0);
+                }
+            }
+            $items = $this->db->get()->result_array();
+            $headers = [
+                'id', 'Item #', 'Item Name', 'Active', 'New!', 'Sale', 'Top Seller',
+            ];
+            for ($i=1; $i < 4; $i++) {
+                array_push($headers, 'Sub-Category '.$i);
+            }
+            array_push($headers, 'Rush Stand');
+            array_push($headers, 'Rush 1');
+            array_push($headers,'Rush 2');
+            array_push($headers, 'Material');
+            array_push($headers,'Weight');
+            array_push($headers,'Size');
+            array_push($headers, 'Description');
+            array_push($headers,'Bullet Points 1');
+            array_push($headers,'Bullet Points 2');
+            array_push($headers,'Bullet Points 3');
+            array_push($headers,'Bullet Points 4');
+            array_push($headers,'Supplier');
+
+            for ($i=1; $i<11; $i++) {
+                array_push($headers, 'QTY '.$i);
+                array_push($headers, 'Price '.$i);
+            }
+            for ($j=1; $j<13; $j++) {
+                array_push($headers, 'Loc '.$j);
+                array_push($headers, 'Size '.$j);
+            }
+            array_push($headers,'Meta Title');
+            array_push($headers,'Meta Description');
+            array_push($headers,'Meta Keywords');
+            array_push($headers,'URL');
+            array_push($headers,'Internal Search');
+            array_push($headers,'Box - QTY');
+            array_push($headers,'Box - W');
+            array_push($headers,'Box - L');
+            array_push($headers,'Box - H');
+
+            $itemdat = [];
+            foreach ($items as $item) {
+                $itemdat[] = [
+                    'id' => $item['item_id'],
+                    'item_number' => $item['item_number'],
+                    'item_name' => $item['item_name'],
+                    'item_active' => $item['item_active']==0 ? 'NO' : 'YES',
+                    'item_new' => $item['item_new']=='0' ? 'NO' : 'YES',
+                    'item_sale' => $item['item_sale']=='0' ? 'NO' : 'YES',
+                    'item_topsale' => $item['item_topsale']=='0' ? 'NO' : 'YES',
+                    'category_1' => '',
+                    'category_2' => '',
+                    'category_3' => '',
+                ];
+                $itmidx = count($itemdat) -1;
+                $catdats = $this->db->select('c.category_name')->from('sb_item_categories sic')->join('sb_categories c','c.category_id = sic.item_categories_categoryid')->where('sic.item_categories_itemid', $item['item_id'])->get()->result_array();
+                $numpp = 1;
+                foreach ($catdats as $catdat) {
+                    $itemdat[$itmidx]['category_'.$numpp] = $catdat['category_name'];
+                    $numpp++;
+                    if ($numpp > 3) {
+                        break;
+                    }
+                }
+                $itemdat[$itmidx]['item_lead_a'] = $item['item_lead_a'];
+                $itemdat[$itmidx]['item_lead_b'] = $item['item_lead_b'];
+                $itemdat[$itmidx]['item_lead_c'] = $item['item_lead_c'];
+                $itemdat[$itmidx]['item_material'] = $item['item_material'];
+                $itemdat[$itmidx]['item_weigth'] = $item['item_weigth'];
+                $itemdat[$itmidx]['item_size'] = $item['item_size'];
+                $itemdat[$itmidx]['item_description'] = $item['item_description1'];
+                $itemdat[$itmidx]['bullet1'] = $item['bullet1'];
+                $itemdat[$itmidx]['bullet2'] = $item['bullet2'];
+                $itemdat[$itmidx]['bullet3'] = $item['bullet3'];
+                $itemdat[$itmidx]['bullet4'] = $item['bullet4'];
+                $itemdat[$itmidx]['supplier'] = $item['vendor_name'];
+
+                $this->db->select('item_inprint_location, item_inprint_size')->from('sb_item_inprints')->where('item_inprint_item', $item['item_id']);
+                $inprints = $this->db->get()->result_array();
+                // Get Prices
+                $prices = $this->db->select('item_qty, sale_price')->from('sb_promo_price')->where('item_id', $item['item_id'])->order_by('item_qty','asc')->get()->result_array();
+                $num = 1;
+                for($i=1; $i<11; $i++){
+                    $itemdat[$itmidx]['qty_'.$i] = 0;
+                    $itemdat[$itmidx]['price_'.$i] = 0;
+                }
+                foreach ($prices as $price) {
+                    $itemdat[$itmidx]['qty_'.$num] = $price['item_qty'];
+                    $itemdat[$itmidx]['price_'.$num] = $price['sale_price'];
+                    $num++;
+                    if ($num>10) {
+                        break;
+                    }
+                }
+                for($i=1; $i<13; $i++){
+                    $itemdat[$itmidx]['loc_'.$i] = $itemdat[$itmidx]['size_'.$i] = '';
+                }
+                $num = 1;
+                foreach ($inprints as $inprint) {
+                    $itemdat[$itmidx]['loc_'.$num] = $inprint['item_inprint_location'];
+                    $itemdat[$itmidx]['size_'.$num] = $inprint['item_inprint_size'];
+                    $num++;
+                    if ($num>12) {
+                        break;
+                    }
+                }
+                $itemdat[$itmidx]['item_meta_title'] = $item['item_meta_title'];
+                $itemdat[$itmidx]['item_metadescription'] = $item['item_metadescription'];
+                $itemdat[$itmidx]['item_metakeywords'] = $item['item_metakeywords'];
+                $itemdat[$itmidx]['item_url'] = $item['item_url'];
+                $itemdat[$itmidx]['item_keywords'] = $item['item_keywords'];
+                $boxdat = $this->db->select('box_qty, box_width, box_length, box_height')->from('sb_item_shipping')->where('item_id', $item['item_id'])->get()->row_array();
+                $itemdat[$itmidx]['box_qty'] = $boxdat['box_qty'];
+                $itemdat[$itmidx]['box_width'] = $boxdat['box_width'];
+                $itemdat[$itmidx]['box_length'] = $boxdat['box_length'];
+                $itemdat[$itmidx]['box_height'] = $boxdat['box_height'];
+            }
+
+            $filename = $brand.'_expdb_full.csv';
+            $tmpName = $this->config->item('upload_path_preload').$filename;
+            $fp = fopen($tmpName, 'w');
+            fputcsv($fp, $headers);
+            // Save data
+            foreach ($itemdat as $item) {
+                if (!is_array($item)) {
+                    var_dump($item);
+                    die();
+                }
+                $dat = array();
+                foreach ($item as $k => $v) {
+                    if ($k!='item_id') {
+                        array_push($dat, $v);
+                    }
+                }
+                fputcsv($fp, $dat);
+            }
+            fclose($fp);
+            echo 'File '.$this->config->item('pathpreload').$filename.' ready'.PHP_EOL;
+        }
+
     }
 
     private function _itemlist_profitclass($profit)
