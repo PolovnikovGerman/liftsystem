@@ -5279,7 +5279,11 @@ class Test extends CI_Controller
     public function itemsdb_export()
     {
         $this->load->model('items_model');
-        $res = $this->items_model->export_dbtable();
+        $options = [
+            'brand' => 'SB',
+            'active' => 1,
+        ];
+        $res = $this->items_model->export_dbtable($options);
     }
 
     public function rebuild_shipdocs()

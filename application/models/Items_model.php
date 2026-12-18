@@ -1706,6 +1706,13 @@ Class Items_model extends My_Model
             $this->db->join('sb_vendor_items vi', 'vi.vendor_item_id = i.vendor_item_id');
             $this->db->join('vendors v', 'v.vendor_id = vi.vendor_item_vendor');
             $this->db->where('i.brand', $brand);
+            if (isset($options['active'])) {
+                if ($options['active']==1) {
+                    $this->db->where('i.item_active',1);
+                } else {
+                    $this->db->where('i.item_active',0);
+                }
+            }
             $this->db->order_by('i.item_number');
             $items = $this->db->get()->result_array();
             $itmdat = [];
