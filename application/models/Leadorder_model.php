@@ -2332,6 +2332,7 @@ Class Leadorder_model extends My_Model {
         $out=array('result'=>$this->error_result, 'msg'=>$this->error_message);
         $order=$leadorder['order'];
         $order_items=$leadorder['order_items'];
+        $delrecords = $leadorder['delrecords'];
         $idx=0;
         $found=0;
 
@@ -2490,7 +2491,7 @@ Class Leadorder_model extends My_Model {
                 if (!empty($shprow['zip'])) {
                     // Get Old Shipping Method
                     $default_ship_method='';
-                    if (isset($shprow['shipping_cost'])) {
+                    if (isset($shprow['shipping_costs'])) {
                         $oldcosts=$shprow['shipping_costs'];
                         foreach ($oldcosts as $costrow) {
                             if ($costrow['delflag']==0 && $costrow['current']==1) {
@@ -2509,9 +2510,16 @@ Class Leadorder_model extends My_Model {
                         $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                         $cidx=0;
                         foreach ($shipcost as $row) {
-                            $shipcost[$cidx]['delflag']=1;
-                            $cidx++;
+//                            $shipcost[$cidx]['delflag']=1;
+//                            $cidx++;
+                            if ($row['order_shipcost_id']>0) {
+                                $delrecords[] = [
+                                    'entity' => 'ship_rates',
+                                    'id' => $row['order_shipcost_id'],
+                                ];
+                            }
                         }
+                        $shipcost = [];
                         $newidx=count($shipcost)+1;
                         foreach ($rates as $row) {
                             $shipcost[]=array(
@@ -2547,6 +2555,7 @@ Class Leadorder_model extends My_Model {
             $leadorder['order']=$order;
             $leadorder['shipping']=$shipping;
             $leadorder['shipping_address']=$shipaddr;
+            $leadorder['delrecords'] = $delrecords;
             usersession($ordersession, $leadorder);
         }
         $leadorder['order']=$order;
@@ -3245,6 +3254,7 @@ Class Leadorder_model extends My_Model {
         $shipaddr=$leadorder['shipping_address'];
         $shipping=$leadorder['shipping'];
         $order=$leadorder['order'];
+        $delrecords = $leadorder['delrecords'];
         $shipidx=0;
         $found=0;
         foreach ($shipaddr as $row) {
@@ -3259,172 +3269,215 @@ Class Leadorder_model extends My_Model {
             $out['msg']='Shipping Addres Not Found';
             return $out;
         }
-
-        $shipaddr[$shipidx][$fldname]=$newval;
-        if ($fldname=='country_id') {
-            // Get a list of states
-            $states=$this->shipping_model->get_country_states($newval);
-            $cntdat=$this->shipping_model->get_country($newval);
-            $shipaddr[$shipidx]['out_country']=$cntdat['country_iso_code_2'];
-            $out['states']=$states;
-            // Change country - state empty
-            $shipaddr[$shipidx]['state_id']=NULL;
-            $shipaddr[$shipidx]['taxcalc']=0;
-            $shipaddr[$shipidx]['taxview']=0;
-
-        } elseif ($fldname=='state_id') {
-            if ($newval==$this->tax_state) {
-                $shipaddr[$shipidx]['taxcalc']=0;
-                $shipaddr[$shipidx]['taxview']=1;
-                if ($shipaddr[$shipidx]['tax_exempt']==0) {
-                    $shipaddr[$shipidx]['taxcalc']=1;
+        if ($fldname=='shipping_method') {
+            $shipcosts = $shipaddr[$shipidx]['shipping_costs'];
+            $found = 0;
+            $rateidx = 0;
+            foreach ($shipcosts as $shipcost) {
+                if ($shipcost['order_shipcost_id'] == $newval) {
+                    $found = 1;
+                    break;
+                } else {
+                    $rateidx++;
                 }
-            } else {
+            }
+            if ($found==1) {
+                $cidx = 0;
+                foreach ($shipcosts as $shipcost) {
+                    if ($shipcost['order_shipcost_id']==$newval) {
+                        $shipcosts[$cidx]['current'] = 1;
+                        $shipaddr[$shipidx]['shipping']=$shipcost['shipping_cost'];
+                        $shipaddr[$shipidx]['arrive_date']=$shipcost['arrive_date'];
+                    } else {
+                        $shipcosts[$cidx]['current'] = 0;
+                    }
+                    $cidx++;
+                }
+                $shipaddr[$shipidx]['shipping_costs']=$shipcosts;
+                $order['shipping'] = $this->_leadorder_shipcost($shipaddr);
+                $leadorder['order'] = $order;
+                $leadorder['shipping_address']=$shipaddr;
+                $leadorder['delrecords'] = $delrecords;
+                usersession($ordersession, $leadorder);
+                $out['result']=$this->success_result;
+                $out['shipadr']=$shipaddr[$shipidx];
+                $this->_leadorder_totals($leadorder, $ordersession);
+            }
+        } else {
+            $shipaddr[$shipidx][$fldname]=$newval;
+            if ($fldname=='country_id') {
+                // Get a list of states
+                $states=$this->shipping_model->get_country_states($newval);
+                $cntdat=$this->shipping_model->get_country($newval);
+                $shipaddr[$shipidx]['out_country']=$cntdat['country_iso_code_2'];
+                $out['states']=$states;
+                // Change country - state empty
+                $shipaddr[$shipidx]['state_id']=NULL;
                 $shipaddr[$shipidx]['taxcalc']=0;
                 $shipaddr[$shipidx]['taxview']=0;
-            }
-            $statedat=$this->shipping_model->get_state($newval);
-            $out_zip = '';
-            if (isset($statedat['state_code'])) {
-                $out_zip.=$statedat['state_code'].' ';
-            }
-            if (isset($shipaddr[$shipidx]['zip'])) {
-                $out_zip.=$shipaddr[$shipidx]['zip'];
-            }
-            $shipaddr[$shipidx]['out_zip'] = $out_zip;
-            // $statedat['state_code'].' '.$shipaddr[$shipidx]['zip'];
-        } elseif ($fldname=='zip') {
-            // Try to validate Address
-            // Validate Address
-            if ($shipaddr[$shipidx]['out_country']=='CA') {
-                $seachzip = substr($newval,0, 3);
-            } else {
-                $seachzip = $newval;
-            }
-            $this->db->select('state_id, state_code');
-            $this->db->from('ts_states');
-            $this->db->where('country_id', $shipaddr[$shipidx]['country_id']);
-            $stateselect = $this->db->get_compiled_select();
-            $this->db->reset_query();
-            //
-            $this->db->select('c.geoip_city_id, c.city_name, c.subdivision_1_iso_code as state, t.state_id, count(c.geoip_city_id) as cntcity');
-            $this->db->from('ts_geoipdata gdata');
-            $this->db->join('ts_geoip_city c','c.geoname_id=gdata.geoname_id');
-            $this->db->join('ts_countries cntr','cntr.country_iso_code_2=c.country_iso_code');
-            // $this->db->join('ts_states t','t.state_code=c.subdivision_1_iso_code','left');
-            $this->db->join("({$stateselect}) as t",'t.state_code=c.subdivision_1_iso_code','left');
-            $this->db->where('gdata.postal_code',$seachzip);
-            $this->db->where('cntr.country_id',$shipaddr[$shipidx]['country_id']);
-            $this->db->group_by('c.geoip_city_id, c.city_name, c.subdivision_1_iso_code, t.state_id');
-            $this->db->order_by('cntcity','desc');
-            $validdata = $this->db->get()->result_array();
-            if (count($validdata)>0) {
-                $validres = $validdata[0];
-                if (count($validdata)>1) {
-                    $out['multicity']=1;
-                    $shpcity = [];
-                    foreach ($validdata as $vrow) {
-                        array_push($shpcity,$vrow['city_name']);
-                    }
-                    $out['validcity']=$shpcity;
-                }
-                $shipaddr[$shipidx]['city']=$validres['city_name'];
-                if ($shipaddr[$shipidx]['out_country']=='US' || $shipaddr[$shipidx]['out_country']=='CA') {
-                    if (!empty($validres['state'])) {
-                        $shipaddr[$shipidx]['state_id']=$validres['state_id'];
-                        $shipaddr[$shipidx]['out_zip']=$validres['state'].' '.$newval;
-                        if ($shipaddr[$shipidx]['state_id']==$this->tax_state) {
-                            $shipaddr[$shipidx]['taxcalc']=0;
-                            $shipaddr[$shipidx]['taxview']=1;
-                            if ($shipaddr[$shipidx]['tax_exempt']==0) {
-                                $shipaddr[$shipidx]['taxcalc']=1;
-                            }
-                        } else {
-                            $shipaddr[$shipidx]['taxcalc']=0;
-                            $shipaddr[$shipidx]['taxview']=0;
-                        }
+
+            } elseif ($fldname=='state_id') {
+                if ($newval==$this->tax_state) {
+                    $shipaddr[$shipidx]['taxcalc']=0;
+                    $shipaddr[$shipidx]['taxview']=1;
+                    if ($shipaddr[$shipidx]['tax_exempt']==0) {
+                        $shipaddr[$shipidx]['taxcalc']=1;
                     }
                 } else {
-                    $shipaddr[$shipidx]['state_id']='';
-                    $shipaddr[$shipidx]['out_zip']=$newval;
                     $shipaddr[$shipidx]['taxcalc']=0;
                     $shipaddr[$shipidx]['taxview']=0;
                 }
-            }
-            $items=$leadorder['order_items'];
-            $qty=0;
-            foreach ($items as $row) {
-                $qty+=intval($row['item_qty']);
-            }
-            if ($qty>0) {
-                if (count($shipaddr)==1) {
-                    $shipaddr[$shipidx]['item_qty']=$qty;
+                $statedat=$this->shipping_model->get_state($newval);
+                $out_zip = '';
+                if (isset($statedat['state_code'])) {
+                    $out_zip.=$statedat['state_code'].' ';
                 }
-                // Old Shipping Method
-                $default_ship_method='';
-                if (isset($shipaddr[$shipidx]['shipping_costs'])) {
-                    $oldcosts=$shipaddr[$shipidx]['shipping_costs'];
-                    foreach ($oldcosts as $costrow) {
-                        if ($costrow['delflag']==0 && $costrow['current']==1) {
-                            $default_ship_method=$costrow['shipping_method'];
-                        }
-                    }
+                if (isset($shipaddr[$shipidx]['zip'])) {
+                    $out_zip.=$shipaddr[$shipidx]['zip'];
                 }
-                $cntres=$this->shipping_model->count_shiprates($items, $shipaddr[$shipidx], $shipping['shipdate'], $order['brand'], $default_ship_method);
-                if ($cntres['result']==$this->error_result) {
-                    $out['msg']=$cntres['msg'];
-                    return $out;
+                $shipaddr[$shipidx]['out_zip'] = $out_zip;
+                // $statedat['state_code'].' '.$shipaddr[$shipidx]['zip'];
+            } elseif ($fldname=='zip') {
+                // Try to validate Address
+                // Validate Address
+                if ($shipaddr[$shipidx]['out_country']=='CA') {
+                    $seachzip = substr($newval,0, 3);
                 } else {
-                    $leadorder['order']=$order;
-                    $rates=$cntres['ships'];
-                    $shipcost=$shipaddr[$shipidx]['shipping_costs'];
-                    $cidx=0;
-                    foreach ($shipcost as $row) {
-                        $shipcost[$cidx]['delflag']=1;
-                        $cidx++;
-                    }
-                    $newidx=count($shipcost)+1;
-                    foreach ($rates as $key=>$row) {
-                        $shipcost[]=array(
-                            'order_shipcost_id'=>$newidx*(-1),
-                            'shipping_method'=>$row['ServiceName'],
-                            'shipping_cost'=>$row['Rate'],
-                            'arrive_date'=>$row['DeliveryDate'],
-                            'current'=>$row['current'],
-                            'delflag'=>0,
-                        );
-                        if ($row['current']==1) {
-                            $shipaddr[$shipidx]['shipping']=$row['Rate'];
-                            $shipaddr[$shipidx]['arrive_date']=$row['DeliveryDate'];
-                        }
-                        $newidx++;
-                    }
-                    $shipaddr[$shipidx]['shipping_costs']=$shipcost;
-                    $shiptotal=$this->_leadorder_shipcost($shipaddr);
-                    $out['shipping']=$shiptotal;
-                    $order['shipping']=$shiptotal;
-                    $leadorder['order_items'] = $items;
+                    $seachzip = $newval;
                 }
+                $this->db->select('state_id, state_code');
+                $this->db->from('ts_states');
+                $this->db->where('country_id', $shipaddr[$shipidx]['country_id']);
+                $stateselect = $this->db->get_compiled_select();
+                $this->db->reset_query();
+                //
+                $this->db->select('c.geoip_city_id, c.city_name, c.subdivision_1_iso_code as state, t.state_id, count(c.geoip_city_id) as cntcity');
+                $this->db->from('ts_geoipdata gdata');
+                $this->db->join('ts_geoip_city c','c.geoname_id=gdata.geoname_id');
+                $this->db->join('ts_countries cntr','cntr.country_iso_code_2=c.country_iso_code');
+                // $this->db->join('ts_states t','t.state_code=c.subdivision_1_iso_code','left');
+                $this->db->join("({$stateselect}) as t",'t.state_code=c.subdivision_1_iso_code','left');
+                $this->db->where('gdata.postal_code',$seachzip);
+                $this->db->where('cntr.country_id',$shipaddr[$shipidx]['country_id']);
+                $this->db->group_by('c.geoip_city_id, c.city_name, c.subdivision_1_iso_code, t.state_id');
+                $this->db->order_by('cntcity','desc');
+                $validdata = $this->db->get()->result_array();
+                if (count($validdata)>0) {
+                    $validres = $validdata[0];
+                    if (count($validdata)>1) {
+                        $out['multicity']=1;
+                        $shpcity = [];
+                        foreach ($validdata as $vrow) {
+                            array_push($shpcity,$vrow['city_name']);
+                        }
+                        $out['validcity']=$shpcity;
+                    }
+                    $shipaddr[$shipidx]['city']=$validres['city_name'];
+                    if ($shipaddr[$shipidx]['out_country']=='US' || $shipaddr[$shipidx]['out_country']=='CA') {
+                        if (!empty($validres['state'])) {
+                            $shipaddr[$shipidx]['state_id']=$validres['state_id'];
+                            $shipaddr[$shipidx]['out_zip']=$validres['state'].' '.$newval;
+                            if ($shipaddr[$shipidx]['state_id']==$this->tax_state) {
+                                $shipaddr[$shipidx]['taxcalc']=0;
+                                $shipaddr[$shipidx]['taxview']=1;
+                                if ($shipaddr[$shipidx]['tax_exempt']==0) {
+                                    $shipaddr[$shipidx]['taxcalc']=1;
+                                }
+                            } else {
+                                $shipaddr[$shipidx]['taxcalc']=0;
+                                $shipaddr[$shipidx]['taxview']=0;
+                            }
+                        }
+                    } else {
+                        $shipaddr[$shipidx]['state_id']='';
+                        $shipaddr[$shipidx]['out_zip']=$newval;
+                        $shipaddr[$shipidx]['taxcalc']=0;
+                        $shipaddr[$shipidx]['taxview']=0;
+                    }
+                }
+                $items=$leadorder['order_items'];
+                $qty=0;
+                foreach ($items as $row) {
+                    $qty+=intval($row['item_qty']);
+                }
+                if ($qty>0) {
+                    if (count($shipaddr)==1) {
+                        $shipaddr[$shipidx]['item_qty']=$qty;
+                    }
+                    // Old Shipping Method
+                    $default_ship_method='';
+                    if (isset($shipaddr[$shipidx]['shipping_costs'])) {
+                        $oldcosts=$shipaddr[$shipidx]['shipping_costs'];
+                        foreach ($oldcosts as $costrow) {
+                            if ($costrow['delflag']==0 && $costrow['current']==1) {
+                                $default_ship_method=$costrow['shipping_method'];
+                            }
+                        }
+                    }
+                    $cntres=$this->shipping_model->count_shiprates($items, $shipaddr[$shipidx], $shipping['shipdate'], $order['brand'], $default_ship_method);
+                    if ($cntres['result']==$this->error_result) {
+                        $out['msg']=$cntres['msg'];
+                        return $out;
+                    } else {
+                        $leadorder['order']=$order;
+                        $rates=$cntres['ships'];
+                        $shipcost=$shipaddr[$shipidx]['shipping_costs'];
+                        $cidx=0;
+                        foreach ($shipcost as $row) {
+                            if ($row['order_shipcost_id']>0) {
+                                $delrecords[] = [
+                                    'entity' => 'ship_rates',
+                                    'id' => 'order_shipcost_id',
+                                ];
+                            }
+//                        $shipcost[$cidx]['delflag']=1;
+//                        $cidx++;
+                        }
+                        $shipcost = [];
+                        $newidx=count($shipcost)+1;
+                        foreach ($rates as $key=>$row) {
+                            $shipcost[]=array(
+                                'order_shipcost_id'=>$newidx*(-1),
+                                'shipping_method'=>$row['ServiceName'],
+                                'shipping_cost'=>$row['Rate'],
+                                'arrive_date'=>$row['DeliveryDate'],
+                                'current'=>$row['current'],
+                                'delflag'=>0,
+                            );
+                            if ($row['current']==1) {
+                                $shipaddr[$shipidx]['shipping']=$row['Rate'];
+                                $shipaddr[$shipidx]['arrive_date']=$row['DeliveryDate'];
+                            }
+                            $newidx++;
+                        }
+                        $shipaddr[$shipidx]['shipping_costs']=$shipcost;
+                        $shiptotal=$this->_leadorder_shipcost($shipaddr);
+                        $out['shipping']=$shiptotal;
+                        $order['shipping']=$shiptotal;
+                        $leadorder['order_items'] = $items;
+                    }
+                }
+            } elseif ($fldname=='tax_exempt') {
+                if ($newval==0) {
+                    $shipaddr[$shipidx]['taxcalc']=1;
+                } else {
+                    $shipaddr[$shipidx]['taxcalc']=0;
+                }
+            } elseif ($fldname=='shipping') {
+                $ships = 0;
+                foreach ($shipaddr as $row) {
+                    $ships += floatval($row['shipping']);
+                }
+                $order['shipping']=$ships;
             }
-        } elseif ($fldname=='tax_exempt') {
-            if ($newval==0) {
-                $shipaddr[$shipidx]['taxcalc']=1;
-            } else {
-                $shipaddr[$shipidx]['taxcalc']=0;
-            }
-        } elseif ($fldname=='shipping') {
-            $ships = 0;
-            foreach ($shipaddr as $row) {
-                $ships += floatval($row['shipping']);
-            }
-            $order['shipping']=$ships;
+            $leadorder['order'] = $order;
+            $leadorder['shipping_address']=$shipaddr;
+            $leadorder['delrecords'] = $delrecords;
+            usersession($ordersession, $leadorder);
+            $out['result']=$this->success_result;
+            $out['shipadr']=$shipaddr[$shipidx];
+            $this->_leadorder_totals($leadorder, $ordersession);
         }
-        $leadorder['order'] = $order;
-        $leadorder['shipping_address']=$shipaddr;
-        usersession($ordersession, $leadorder);
-        $out['result']=$this->success_result;
-        $out['shipadr']=$shipaddr[$shipidx];
-        $this->_leadorder_totals($leadorder, $ordersession);
         return $out;
     }
 
@@ -4688,7 +4741,7 @@ Class Leadorder_model extends My_Model {
     public function change_multishiporder_address($shipdata, $shipadr, $fldname, $newval, $brand, $shipsession) {
         $out=array('result'=>$this->error_result, 'msg'=>$this->error_message);
         $shipping_address=$shipdata['shipping_address'];
-
+        $delrecords = $shipdata['delrecords'];
         $found=0;
         $idx=0;
         foreach ($shipping_address as $srow) {
@@ -4855,10 +4908,17 @@ Class Leadorder_model extends My_Model {
                 $shipcost=$shipping_address[$idx]['shipping_costs'];
                 $cidx=0;
                 foreach ($shipcost as $row) {
-                    $shipcost[$cidx]['delflag']=1;
-                    $cidx++;
+                    if ($row['order_shipcost_id'] > 0) {
+                        $delrecords[] = [
+                            'entity' => 'ship_rates',
+                            'id' => $row['order_shipcost_id'],
+                        ];
+                    }
+//                    $shipcost[$cidx]['delflag']=1;
+//                    $cidx++;
                 }
                 $outshipcost=array();
+                $shipcost = [];
                 $newidx=count($shipcost)+1;
                 foreach ($rates as $row) {
                     $shipcost[]=array(
@@ -4906,7 +4966,7 @@ Class Leadorder_model extends My_Model {
 
         $out['result']=$this->success_result;
         $shipdata['shipping_address']=$shipping_address;
-
+        $shipdata['delrecords'] = $delrecords;
         $out['shipadr']=$shipping_address[$idx];
         usersession($shipsession, $shipdata);
         $this->_recalc_shippingaddress($shipdata, $shipsession);
@@ -6357,6 +6417,10 @@ Class Leadorder_model extends My_Model {
                     $this->db->where('artwork_proof_id', $row['id']);
                     $this->db->delete('ts_artwork_proofs');
                     break;
+                case 'ship_rates':
+                    $this->db->where('order_shipcost_id', $row['id']);
+                    $this->db->delete('ts_order_shipcosts');
+                    break;
             }
         }
         return TRUE;
@@ -6414,7 +6478,7 @@ Class Leadorder_model extends My_Model {
 
     private function _leadorder_shipping($shipping_address, $shipping, $past=0) {
         // Rebuild Arrive Date
-        $arrivedate=0;
+        $arrivedate = 0;
         foreach ($shipping_address as $srow) {
             // foreach ($srow['shipping_costs'] as $rcost) {
                 // if ($rcost['delflag']==0 && $rcost['current']==1) {

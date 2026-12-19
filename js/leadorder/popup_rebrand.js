@@ -2448,7 +2448,15 @@ function init_orderitem_manage() {
                 $(".inptpaymentdata[data-fld='sales_tax']").val(response.data.tax);
                 // Shipping
                 $(".inptpaymentdata[data-fld='shipping']").val(response.data.shipping);
-                $("input#loctimeout").val(response.data.loctime);
+                // Ship details
+                if (parseInt(response.data.shipcalc)==1) {
+                    if (parseInt(response.data.cntaddr)==1) {
+                        $("#shipaddrescostarea").empty().html(response.data.shiprates);
+                    } else {
+
+                    }
+                }
+                update_locperiod(response);
                 init_onlineleadorder_edit();
                 $("#loader").hide();
             } else {
@@ -2927,7 +2935,7 @@ function init_shipbill_manage() {
         var params=new Array();
         var shipaddr = $(this).data('address');
         params.push({name: 'shipadr', value: shipaddr});
-        params.push({name: 'fldname', value: ''});
+        params.push({name: 'fldname', value: $(this).data('fld')});
         params.push({name: 'newval', value: $(this).val()});
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
         var url="/leadordernew/change_shipadrress";
@@ -3660,6 +3668,65 @@ function init_multiaddress_ship() {
             }
         },'json');
     });
+    $("input.shiprushcost").unbind('change').change(function (){
+        var params=new Array();
+        params.push({name: 'entity', value:'shipping'});
+        params.push({name: 'fldname', value: 'rush_price'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name:'ordersession', value: $("input#ordersession").val()});
+        params.push({name:'shipsession', value: $("input#shipsession").val()});
+        var url="/leadordernew/change_multishiporder_item";
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                // $("div#multishiptotals").empty().html(response.data.total_view);
+                // Save button
+                show_multishipsave(response);
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+                init_multiaddress_ship();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    $("input.shipaddrqty").unbind('change').change(function(){
+        var shipadr=$(this).data('address');
+        var params=new Array();
+        params.push({name: 'shipadr', value: shipadr});
+        params.push({name: 'fldname', value: $(this).data('fldname')});
+        params.push({name: 'newval', value: $(this).val()})
+        params.push({name:'ordersession', value: $("input#ordersession").val()});
+        params.push({name:'shipsession', value: $("input#shipsession").val()});
+        var url="/leadordernew/change_multiship_adrress";
+        $("#loader").show();
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                $("#loader").hide();
+                $("div#multishiptotals").empty().html(response.data.total_view);
+                $("div.multishippopuparea").find("input.shiptaxvalueinpt[data-fld='shipping'][data-address='"+shipadr+"']").val(response.data.shiprate);
+                $("div.multishippopuparea").find("input.shiptaxvalueinpt[data-fld='sales_tax'][data-address='"+shipadr+"']").val(response.data.sales_tax);
+                $("div.multishippopuparea").find("input.salesarrivedate[data-address='"+shipadr+"']").val(response.data.arrivedate);
+                if (parseInt(response.data.is_calc)===1) {
+                    // $("div.multishippopuparea").find("div.ship_tax_container2[data-shipadr='"+shipadr+"']").empty().html(response.data.cost_view);
+                    $("div.multishippopuparea").find("div.shipaddrescostarea[data-address='"+shipadr+"']").empty().html(response.data.cost_view);
+                }
+                if (parseInt(response.data.taxdata)===1) {
+                    // $("div.multishippopuparea").find("div.ship_tax_cont_bl3[data-shipadr='"+shipadr+"']").empty().html(response.data.taxview);
+                    $(".multishippopuparea").find("div.infoshiptax_area[data-address='"+shipadr+"']").empty().html(response.data.taxview);
+                }
+                $("div.multishippopuparea").find("input.inptaddress_city[data-address='"+shipadr+"']").val(response.data.city);
+                $("div.multishippopuparea").find("select.shipstateselect[data-address='"+shipadr+"']").val(response.data.state_id);
+                show_multishipsave(response);
+                show_addnewaddress(response);
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+                init_multiaddress_ship();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    });
 
 
 }
@@ -3669,5 +3736,13 @@ function show_multishipsave(response) {
         $("div.manageship.save").show();
     } else {
         $("div.manageship.save").hide();
+    }
+}
+
+function show_addnewaddress(response) {
+    if (parseInt(response.data.viewadd) === 1) {
+        $("div.multishipadressadd").show();
+    } else {
+        $("div.multishipadressadd").hide();
     }
 }

@@ -1466,11 +1466,17 @@ li.select2-results__option {
     text-align: right;
     margin-right: 5px;
 }
+.multishippopuparea .multishiptotalqtylabel.error {
+    color: #ff0101;
+}
 .multishippopuparea  .multishiptotalqtyvalue {
     background-color: #FFFFFF;
     padding-right: 3px;
     text-align: right;
     width: 43px;
+}
+.multishippopuparea  .multishiptotalqtyvalue.error {
+    color: #ff0101;
 }
 .multishippopuparea .multishiptotalqtyorder {
     margin-left: 4px;
@@ -1485,6 +1491,9 @@ li.select2-results__option {
     padding-right: 3px;
     text-align: right;
     width: 60px;
+}
+.multishippopuparea .multishiptotalvalue.error {
+    color: #ff0101;
 }
 .multishippopuparea .multishiptotaltaxlabel {
     margin-left: 4px;

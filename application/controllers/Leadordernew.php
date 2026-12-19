@@ -1001,7 +1001,7 @@ class Leadordernew extends MY_Controller
 
                         $shipping=$leadorder['shipping'];
                         $shipping_address=$leadorder['shipping_address'];
-                        $mdata['shipcalc'] = 0;
+                        $mdata['shipcalc'] = $res['shipcalc'];
                         $mdata['shipdate'] = $shipping['shipdate'];
                         $mdata['rush_price'] = $shipping['rush_price'];
                         $mdata['is_shipping'] = $order['is_shipping'];
@@ -1033,7 +1033,7 @@ class Leadordernew extends MY_Controller
                             $mdata['tracking'] = $this->_prepare_tracking_content($leadorder['order_items'], $shipstatus, 1);
                         }
                         $mdata['warning']=0;
-                        if ($order['shipping']!=$oldshipcost && $oldshipcost!=0) {
+                        if ($order['shipping']!=$oldshipcost && $oldshipcost!=0 && $order['order_id']>0) {
                             $mdata['warning']=1;
                             $options = [
                                 'newship' => $order['shipping'],
@@ -1049,8 +1049,16 @@ class Leadordernew extends MY_Controller
                             // Tax
                             $mdata['tax']=empty($order['tax']) ? '' : MoneyOutput($order['tax']);
                         } else {
-                            $shipping_address = $leadorder['shipping_address'][0];
-                            $mdata['tax']=($shipping_address['tax_exempt']==1 ? '' : MoneyOutput($shipping_address['tax']));
+                            $shipaddress = $leadorder['shipping_address'][0];
+                            $mdata['tax']=($shipaddress['tax_exempt']==1 ? '' : MoneyOutput($shipaddress['tax']));
+                        }
+                        if ($mdata['shipcalc']==1) {
+                            // changed ship details
+                            if (count($shipping_address)>1) {
+
+                            } else {
+                                $mdata['shiprates'] = $this->load->view('leadordernew/shiprates_view', ['address' => $shipping_address[0]['order_shipaddr_id'],'shipcosts' => $shipping_address[0]['shipping_costs']], TRUE);
+                            }
                         }
                     }
                 }
@@ -1365,7 +1373,7 @@ class Leadordernew extends MY_Controller
                                 $options['citylist'] = $res['validcity'];
                                 $options['citychange'] = $shipaddr_id;
                             }
-                            if ($order['shipping']!=$oldshipcost && $oldshipcost!=0) {
+                            if ($order['shipping']!=$oldshipcost && $oldshipcost!=0 && $order['order_id'] > 0) {
                                 $options['oldship'] = $oldshipcost;
                                 $options['costchange'] = 1;
                             }
@@ -1652,8 +1660,109 @@ class Leadordernew extends MY_Controller
                                 $mdata['event_date']=date('M j',$shipping['event_date']);
                             }
                         }
-
                         $mdata['total_view'] = $this->template->build_shiptotals_view($shipping_address, $order_qty);
+                        $mdata['save_view'] = checksaveview($shipping_address, $order_qty);
+                        $mdata['viewadd'] = checknewshipaddres($shipping_address, $order_qty);
+                    }
+                }
+            }
+            // Calc new period for lock
+            $mdata['loctime'] = $this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
+    public function change_multiship_adrress()
+    {
+        if ($this->isAjax()) {
+            $mdata = array();
+            $error = '';
+            $postdata = $this->input->post();
+            $ordersession = (isset($postdata['ordersession']) ? $postdata['ordersession'] : 0);
+            $leadorder = usersession($ordersession);
+            if (empty($leadorder)) {
+                $error = $this->restore_orderdata_error;
+            } else {
+                // Lock Edit Record
+                $locres = $this->_lockorder($leadorder);
+                if ($locres['result'] == $this->error_result) {
+                    $leadorder = usersession($ordersession, NULL);
+                    $error = $locres['msg'];
+                    $this->ajaxResponse($mdata, $error);
+                }
+                usersession($ordersession, $leadorder);
+                $shipsession = $postdata['shipsession'];
+                $multishipping = usersession($shipsession);
+                if (empty($multishipping)) {
+                    $error = $this->restore_orderdata_error;
+                } else {
+                    $postdata = $this->input->post();
+                    $shipadr = $postdata['shipadr'];
+                    $fldname = $postdata['fldname'];
+                    $newval = $postdata['newval'];
+                    $order = $multishipping['order'];
+                    $res = $this->leadorder_model->change_multishiporder_address($multishipping, $shipadr, $fldname, $newval, $order['brand'], $shipsession);
+                    $error = $res['msg'];
+                    if ($res['result'] == $this->success_result) {
+                        $error = '';
+                        $mdata['is_calc'] = 0;
+                        $mdata['taxdata'] = 0;
+                        $multishipping = usersession($shipsession);
+                        $shipping_address = $multishipping['shipping_address'];
+                        $order_qty = $order['order_qty'];
+                        $mdata['total_view'] = $this->template->build_shiptotals_view($shipping_address, $order_qty);
+                        $adridx = 0;
+                        foreach ($shipping_address as $adrrow) {
+                            if ($adrrow['order_shipaddr_id'] == $shipadr) {
+                                break;
+                            } else {
+                                $adridx++;
+                            }
+                        }
+                        $srow = $shipping_address[$adridx];
+                        $mdata['city'] = $srow['city'];
+                        $mdata['state_id'] = $srow['state_id'];
+                        // Build Content
+                        $mdata['shiprate'] = number_format($srow['shipping'], 2);
+                        $mdata['sales_tax'] = number_format($srow['sales_tax'], 2);
+                        $mdata['arrivedate'] = (intval($srow['arrive_date']) == 0 ? '' : date('m/d/Y', $srow['arrive_date']));
+                        if (($fldname == 'item_qty' || $fldname == 'zip') && $res['shipcalc'] == 1) {
+                            $mdata['is_calc'] = 1;
+                            $shipcost = $srow['shipping_costs'];
+//                            $costoptions = array(
+//                                'shipadr' => $srow['order_shipaddr_id'],
+//                                'shipcost' => $shipcost,
+//                                'costname' => 'shippingrate' . $srow['order_shipaddr_id'],
+//                            );
+                            // $mdata['cost_view'] = $this->load->view('leadorderdetails/ship_cost_edit', $costoptions, TRUE);
+                            $mdata['cost_view'] = $this->load->view('leadordernew/shiprates_view', ['address' => $srow['order_shipaddr_id'],'shipcosts' => $shipcost], TRUE);
+                        }
+                        if ($fldname == 'shipping_method') {
+                            $mdata['shipping_cost_id'] = $res['shipcost_id'];
+                            // $mdata['shiprate']=$res['shiprate'];
+                        }
+                        if ($fldname == 'country_id') {
+                            $states = $res['state_list'];
+                            if (count($states) == 0) {
+                                $mdata['stateview'] = '&nbsp;';
+                            } else {
+                                $stateoptions = array(
+                                    // 'shipadr'=>$res['shipadr'],
+                                    'address' => $srow,
+                                    'states' => $res['state_list'],
+                                );
+                                $mdata['stateview'] = $this->load->view('leadordernew/shipaddres_states_view', $stateoptions, TRUE);
+                            }
+                        }
+//                        $shipaddr = $srow;
+//                        if ($shipaddr['taxview'] == 0) {
+//                            $taxview = $this->load->view('leadorderdetails/tax_empty_view', array(), TRUE);
+//                        } else {
+//                            $taxview = $this->load->view('leadorderdetails/tax_data_edit', $shipaddr, TRUE);
+//                        }
+                        $mdata['taxview'] = $this->load->view('leadordernew/tax_data_view',['address' => $srow], TRUE);
+                        $mdata['taxdata'] = 1;
                         $mdata['save_view'] = checksaveview($shipping_address, $order_qty);
                         $mdata['viewadd'] = checknewshipaddres($shipping_address, $order_qty);
                     }

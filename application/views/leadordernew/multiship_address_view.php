@@ -2,7 +2,7 @@
     <div class="numpp"><?=$numpp?>.</div>
     <div class="qtylabel">QTY:</div>
     <div class="qtyvalue">
-        <input type="text" <?=$edit==0 ? 'readonly="readonly"' : ''?> value="<?=$address['item_qty']?>" data-address="<?=$address['order_shipaddr_id']?>" class="shipaddrqty inpt_border"/>
+        <input type="text" <?=$edit==0 ? 'readonly="readonly"' : ''?> value="<?=$address['item_qty']?>" data-address="<?=$address['order_shipaddr_id']?>" class="shipaddrqty inpt_border" data-fldname="item_qty"/>
     </div>
     <div class="orderitemqty">of <?=$total_itemqty?></div>
 </div>
@@ -64,7 +64,7 @@
                 </div>
                 <div class="groupdates_block">
                     <div class="groupdates_title">Arives on:</div>
-                    <div class="groupdates_box" data-fld="arrive_date"><?=empty($shipping['arrive_date']) ? '' : date('M j', $shipping['arrive_date'])?></div>
+                    <div class="groupdates_box" data-fld="arrive_date" data-address="<?=$address['order_shipaddr_id']?>"><?=empty($address['arrive_date']) ? '' : date('M j', $address['arrive_date'])?></div>
                 </div>
                 <div class="groupdates_block">
                     <div class="groupdates_title">Event Date:</div>
@@ -77,9 +77,9 @@
                 <div class="infoshiptax_row">
                     <div class="infoshiptax_pricebox">
                         <?php if ($edit==0) : ?>
-                            <?=empty($shipping['arrive_date']) ? '&nbsp;' : date('m/d/Y', $shipping['arrive_date'])?>
+                            <?=empty($shipping['arrive_date']) ? '&nbsp;' : date('m/d/Y', $address['arrive_date'])?>
                         <?php else : ?>
-                            <input type="text" class="inptpaymentdata salesarrivedate" data-fld="arrive_date" value="<?=empty($shipping['arrive_date']) ? '&nbsp;' : date('m/d/Y', $shipping['arrive_date'])?>"/>
+                            <input type="text" class="inptpaymentdata salesarrivedate" data-address="<?=$address['order_shipaddr_id']?>" data-fld="arrive_date" value="<?=empty($address['arrive_date']) ? '&nbsp;' : date('m/d/Y', $address['arrive_date'])?>"/>
                         <?php endif; ?>
                     </div>
                     <div class="infoshiptax_title">Arrival Date:</div>
@@ -93,7 +93,7 @@
                         <?php endif; ?>
                     </div>
                     <div class="infoshiptax_title">Shipping:</div>
-                    <div class="infoshiptax_area" id="shipaddrescostarea" data-address="<?=$address['order_shipaddr_id']?>">
+                    <div class="infoshiptax_area shipaddrescostarea" data-address="<?=$address['order_shipaddr_id']?>">
                         <?php if ($edit==0) : ?>
                             <?php foreach ($address['shipping_costs'] as $shipping_cost) : ?>
                                 <?php if ($shipping_cost['current'] == 1) : ?>
@@ -117,7 +117,7 @@
                         <?php endif; ?>
                     </div>
                     <div class="infoshiptax_title">Sale Tax:</div>
-                    <div class="infoshiptax_area" id="shiptaxarea" data-address="<?=$address['order_shipaddr_id']?>">
+                    <div class="infoshiptax_area" data-address="<?=$address['order_shipaddr_id']?>">
                         <?php $this->load->view('leadordernew/tax_data_view',['edit' => $edit, 'address' => $address])?>
                     </div>
                 </div>
