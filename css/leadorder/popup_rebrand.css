@@ -2541,6 +2541,7 @@ span.artproofs_remove {
 .balancemanageapp {
     width: 100%;
     margin-top: 2px;
+    font-size: 11px;
 }
 .balancemanageapp div {
     height: 18px;
@@ -2584,6 +2585,7 @@ input.creditappduedate {
     width: 35px;
     height: 18px;
     margin: 0 0 0 -3px;
+    font-size: 11px;
 }
 /*Balance Due */
 .balancedueblock {
