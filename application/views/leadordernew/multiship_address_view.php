@@ -5,11 +5,16 @@
         <input type="text" <?=$edit==0 ? 'readonly="readonly"' : ''?> value="<?=$address['item_qty']?>" data-address="<?=$address['order_shipaddr_id']?>" class="shipaddrqty inpt_border" data-fldname="item_qty"/>
     </div>
     <div class="orderitemqty">of <?=$total_itemqty?></div>
+    <?php if ($edit==1) : ?>
+        <div class="shipadrtrash" data-address="<?=$address['order_shipaddr_id']?>">
+            [&mdash;]
+        </div>
+    <?php endif; ?>
 </div>
 <div class="shiptax_body">
     <div class="shiptax_bodyleft">
         <div class="shipblinddatainput">
-            <input type="checkbox" class="shipblindinpt" data-address="<?=$address['order_shipaddr_id'] ?>" <?=$edit==0 ? 'disabled="disabled"' : ''?> <?=($address['ship_blind']==1 ? 'checked="checked"' : '')?> />
+            <input type="checkbox" class="shipblindinpt" data-address="<?=$address['order_shipaddr_id'] ?>" data-fldname="ship_blind" <?=$edit==0 ? 'disabled="disabled"' : ''?> <?=($address['ship_blind']==1 ? 'checked="checked"' : '')?> />
             <span>BLIND</span>
         </div>
         <div class="inptaddress_country">
@@ -117,7 +122,7 @@
                         <?php endif; ?>
                     </div>
                     <div class="infoshiptax_title">Sale Tax:</div>
-                    <div class="infoshiptax_area" data-address="<?=$address['order_shipaddr_id']?>">
+                    <div class="infoshiptax_area shipaddrestaxarea" data-address="<?=$address['order_shipaddr_id']?>">
                         <?php $this->load->view('leadordernew/tax_data_view',['edit' => $edit, 'address' => $address])?>
                     </div>
                 </div>

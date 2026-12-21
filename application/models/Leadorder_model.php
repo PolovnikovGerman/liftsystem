@@ -1014,6 +1014,7 @@ Class Leadorder_model extends My_Model {
     public function change_order_input($leadorder, $entity, $fldname, $newval, $ordersession) {
         $out=array('result'=>$this->error_result, 'msg'=>$this->error_message);
         $data=$leadorder[$entity];
+        $delrecords = $leadorder['delrecords'];
         $this->load->model('shipping_model');
         if (array_key_exists($fldname,$data)) {
             if ($fldname=='item_id' && $entity=='order') {
@@ -1136,9 +1137,16 @@ Class Leadorder_model extends My_Model {
                             $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                             $cidx=0;
                             foreach ($shipcost as $row) {
-                                $shipcost[$cidx]['delflag']=1;
-                                $cidx++;
+                                if ($row['order_shipcost_id'] > 0) {
+                                    $delrecords[] = [
+                                        'entity' => 'ship_rates',
+                                        'id' => $row['order_shipcost_id'],
+                                    ];
+                                }
+//                                $shipcost[$cidx]['delflag']=1;
+//                                $cidx++;
                             }
+                            $shipcost = [];
                             $newidx=count($shipcost)+1;
                             foreach ($rates as $row) {
                                 $shipcost[]=array(
@@ -1261,9 +1269,16 @@ Class Leadorder_model extends My_Model {
                             $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                             $cidx=0;
                             foreach ($shipcost as $row) {
-                                $shipcost[$cidx]['delflag']=1;
-                                $cidx++;
+//                                $shipcost[$cidx]['delflag']=1;
+//                                $cidx++;
+                                if ($row['order_shipcost_id'] > 0) {
+                                    $delrecords[] = [
+                                        'entity' => 'ship_rates',
+                                        'id' => $row['order_shipcost_id'],
+                                    ];
+                                }
                             }
+                            $shipcost = [];
                             $newidx=count($shipcost)+1;
                             foreach ($rates as $row) {
                                 $shipcost[]=array(
@@ -1302,6 +1317,7 @@ Class Leadorder_model extends My_Model {
             }
             $out['result']=$this->success_result;
             $out['shipcalc'] = $newshipcalc;
+            $leadorder['delrecords'] = $delrecords;
             usersession($ordersession, $leadorder);
             // Rebuild Totals of order
             if ($leadorder['order_system']=='new') {
@@ -1318,6 +1334,7 @@ Class Leadorder_model extends My_Model {
         $out = ['result'=>$this->error_result, 'msg'=>$this->error_message];
         $cntship = $cnttotal = 0;
         $shipping=$leadorder['shipping'];
+        $delrecords = $leadorder['delrecords'];
         if ($fldname=='rush_idx') {
             $newlist = [];
             $chklist=$shipping['out_rushlist']['rush'];
@@ -1412,9 +1429,16 @@ Class Leadorder_model extends My_Model {
                         $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                         $cidx=0;
                         foreach ($shipcost as $row) {
-                            $shipcost[$cidx]['delflag']=1;
-                            $cidx++;
+                            if ($row['order_shipcost_id'] > 0) {
+                                $delrecords[] = [
+                                    'entity' => 'ship_rates',
+                                    'id' => $row['order_shipcost_id'],
+                                ];
+                            }
+//                            $shipcost[$cidx]['delflag']=1;
+//                            $cidx++;
                         }
+                        $shipcost = [];
                         $newidx=count($shipcost)+1;
                         foreach ($rates as $row) {
                             $shipcost[]=array(
@@ -1442,6 +1466,7 @@ Class Leadorder_model extends My_Model {
             $leadorder['order']=$order;
             $leadorder['shipping']=$shipping;
             $leadorder['shipping_address']=$shipaddr;
+            $leadorder['delrecords'] = $delrecords;
             usersession($ordersession, $leadorder);
         }
         if ($cnttotal==1) {
@@ -1593,6 +1618,7 @@ Class Leadorder_model extends My_Model {
         $out=array('result'=>$this->error_result, 'msg'=>$this->error_message);
         $this->load->model('prices_model');
         $order_items=$leadorder['order_items'];
+        $delrecords = $leadorder['delrecords'];
         $idx = 0;
         $found = 0;
         foreach ($order_items as $order_item) {
@@ -1898,9 +1924,16 @@ Class Leadorder_model extends My_Model {
                         $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                         $cidx=0;
                         foreach ($shipcost as $row) {
-                            $shipcost[$cidx]['delflag']=1;
-                            $cidx++;
+                            if ($row['order_shipcost_id'] > 0) {
+                                $delrecords[] = [
+                                    'entity' => 'ship_rates',
+                                    'id' => $row['order_shipcost_id'],
+                                ];
+                            }
+//                            $shipcost[$cidx]['delflag']=1;
+//                            $cidx++;
                         }
+                        $shipcost = [];
                         $newidx=count($shipcost)+1;
                         foreach ($rates as $row) {
                             $shipcost[]=array(
@@ -1936,6 +1969,7 @@ Class Leadorder_model extends My_Model {
             $leadorder['order']=$order;
             $leadorder['shipping']=$shipping;
             $leadorder['shipping_address']=$shipaddr;
+            $leadorder['delrecords'] = $delrecords;
             usersession($ordersession, $leadorder);
 
             $out['result']=$this->success_result;
@@ -2034,11 +2068,12 @@ Class Leadorder_model extends My_Model {
             $out['rush_price']=$shipping['rush_price'];
         }
         /* Params - order_items shipping, shipping_address */
-        $shpres=$this->_recalc_shipping($neworder, $shipping, $shipping_address, $order['brand']);
+        $shpres=$this->_recalc_shipping($neworder, $shipping, $shipping_address, $delrecords, $order['brand']);
 
         if ($shpres['result']==$this->success_result) {
             $shipping=$shpres['shipping'];
             $shipping_address=$shpres['shipping_address'];
+            $delrecords = $shpres['delrecords'];
         }
         if (count($neworder)==0) {
             $neworder = $this->_create_empty_orderitems();
@@ -2067,7 +2102,7 @@ Class Leadorder_model extends My_Model {
         $shipping_address=$leadorder['shipping_address'];
         $artlocations=$leadorder['artlocations'];
 
-        $deleted = $leadorder['delrecords'];
+        $delrecords = $leadorder['delrecords'];
         $found = 0;
         $idx = 0;
         foreach ($order_items as $order_item) {
@@ -2111,7 +2146,7 @@ Class Leadorder_model extends My_Model {
                         }
                     }
                     if ($order_item_id > 0) {
-                        $deleted[] = [
+                        $delrecords[] = [
                             'entity' => 'order_items',
                             'id' => $order_item_id,
                         ];
@@ -2196,16 +2231,17 @@ Class Leadorder_model extends My_Model {
                     }
 //                    $out['shipdate']=$shipping['shipdate'];
 //                    $out['rush_price']=$shipping['rush_price'];
-                    $shpres=$this->_recalc_shipping($neworditems, $shipping, $shipping_address, $order['brand']);
+                    $shpres=$this->_recalc_shipping($neworditems, $shipping, $shipping_address, $delrecords, $order['brand']);
                     if ($shpres['result']==$this->success_result) {
                         $shipping=$shpres['shipping'];
                         $shipping_address=$shpres['shipping_address'];
+                        $delrecords = $shpres['delrecords'];
                     }
                 }
                 $leadorder['shipping']=$shipping;
                 $leadorder['artlocations']=$artlocations;
                 $leadorder['order']=$order;
-                $leadorder['delrecords']=$deleted;
+                $leadorder['delrecords']=$delrecords;
                 $leadorder['shipping_address']=$shipping_address;
                 $leadorder['order_items']=$neworditems;
                 usersession($ordersession, $leadorder);
@@ -3189,7 +3225,7 @@ Class Leadorder_model extends My_Model {
                 if (!empty($shprow['zip'])) {
                     // Get Old Shipping Method
                     $default_ship_method='';
-                    if (isset($shprow['shipping_cost'])) {
+                    if (isset($shprow['shipping_costs'])) {
                         $oldcosts=$shprow['shipping_costs'];
                         foreach ($oldcosts as $costrow) {
                             if ($costrow['delflag']==0 && $costrow['current']==1) {
@@ -3208,9 +3244,16 @@ Class Leadorder_model extends My_Model {
                         $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                         $cidx=0;
                         foreach ($shipcost as $row) {
-                            $shipcost[$cidx]['delflag']=1;
-                            $cidx++;
+//                            $shipcost[$cidx]['delflag']=1;
+//                            $cidx++;
+                            if ($row['order_shipcost_id'] > 0) {
+                                $delrecords[] = [
+                                    'entity' => 'ship_rates',
+                                    'id' => $row['order_shipcost_id'],
+                                ];
+                            }
                         }
+                        $shipcost = [];
                         $newidx=count($shipcost)+1;
                         foreach ($rates as $row) {
                             $shipcost[]=array(
@@ -3246,6 +3289,7 @@ Class Leadorder_model extends My_Model {
             $leadorder['shipping'] = $shipping;
             $leadorder['shipping_address'] = $shipaddr;
             $leadorder['order_items'] = $items;
+            $leadorder['delrecords'] = $delrecords;
             // End calc
         }
         usersession($ordersession, $leadorder);
@@ -4601,6 +4645,7 @@ Class Leadorder_model extends My_Model {
     public function change_multishiporder_input($shipdata, $entity, $fldname, $newval, $shipsession) {
         $out=array('result'=>$this->error_result, 'msg'=>$this->error_message);
         $data=$shipdata[$entity];
+        $delrecords = $shipdata['delrecords'];
         if (array_key_exists($fldname,$data)) {
             $data[$fldname]=$newval;
             $shipdata[$entity]=$data;
@@ -4630,7 +4675,7 @@ Class Leadorder_model extends My_Model {
                 foreach ($shipaddr as $shprow) {
                     // Get Old Shipping Method
                     $default_ship_method='';
-                    if (isset($shprow['shipping_cost'])) {
+                    if (isset($shprow['shipping_costs'])) {
                         $oldcosts=$shprow['shipping_costs'];
                         foreach ($oldcosts as $costrow) {
                             if ($costrow['delflag']==0 && $costrow['current']==1) {
@@ -4647,9 +4692,16 @@ Class Leadorder_model extends My_Model {
                         $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                         $cidx=0;
                         foreach ($shipcost as $row) {
-                            $shipcost[$cidx]['delflag']=1;
-                            $cidx++;
+//                            $shipcost[$cidx]['delflag']=1;
+//                            $cidx++;
+                            if ($row['order_shipcost_id'] > 0) {
+                                $delrecords[] = [
+                                    'entity' => 'ship_rates',
+                                    'id' => $row['order_shipcost_id'],
+                                ];
+                            }
                         }
+                        $shipcost = [];
                         $newidx=count($shipcost)+1;
                         foreach ($rates as $row) {
                             $shipcost[]=array(
@@ -4677,6 +4729,7 @@ Class Leadorder_model extends My_Model {
                 $shipdata['order']=$order;
             }
             $out['result']=$this->success_result;
+            $shipdata['delrecords'] = $delrecords;
             usersession($shipsession, $shipdata);
             // Rebuild Totals of shipping
             $this->_recalc_shippingaddress($shipdata, $shipsession);
@@ -4905,7 +4958,7 @@ Class Leadorder_model extends My_Model {
             if (!empty($shipping_address[$idx]['zip']) && !empty($shipping_address[$idx]['item_qty'])) {
                 // Get Old Shipping Method
                 $default_ship_method='';
-                if (isset($shipping_address[$idx]['shipping_cost'])) {
+                if (isset($shipping_address[$idx]['shipping_costs'])) {
                     $oldcosts=$shipping_address[$idx]['shipping_costs'];
                     foreach ($oldcosts as $costrow) {
                         if ($costrow['delflag']==0 && $costrow['current']==1) {
@@ -8626,7 +8679,7 @@ Class Leadorder_model extends My_Model {
                     foreach ($shipaddress as $adrrow) {
                         // Get Old Shipping Method
                         $default_ship_method='';
-                        if (isset($adrrow['shipping_cost'])) {
+                        if (isset($adrrow['shipping_costs'])) {
                             $oldcosts=$adrrow['shipping_costs'];
                             foreach ($oldcosts as $costrow) {
                                 if ($costrow['delflag']==0 && $costrow['current']==1) {
@@ -9194,7 +9247,7 @@ Class Leadorder_model extends My_Model {
         return $billing;
     }
 
-    private function _recalc_shipping($order_items, $shipping, $shipping_address, $brand) {
+    private function _recalc_shipping($order_items, $shipping, $shipping_address, $delrecords, $brand) {
         $out=array('result'=>$this->error_result, 'msg'=>$this->error_message);
         if (count($order_items)==0) {
             // change shipping and address
@@ -9225,7 +9278,7 @@ Class Leadorder_model extends My_Model {
                 if (!empty($shprow['zip'])) {
                     // Get Old Shipping Method
                     $default_ship_method='';
-                    if (isset($shprow['shipping_cost'])) {
+                    if (isset($shprow['shipping_costs'])) {
                         $oldcosts=$shprow['shipping_costs'];
                         foreach ($oldcosts as $costrow) {
                             if ($costrow['delflag']==0 && $costrow['current']==1) {
@@ -9239,9 +9292,16 @@ Class Leadorder_model extends My_Model {
                         $shipcost=$shipping_address[$shipidx]['shipping_costs'];
                         $cidx=0;
                         foreach ($shipcost as $row) {
-                            $shipcost[$cidx]['delflag']=1;
-                            $cidx++;
+                            if ($row['order_shipcost_id'] > 0) {
+                                $delrecords[] = [
+                                    'entity' => 'ship_rates',
+                                    'id' => $row['order_shipcost_id'],
+                                ];
+                            }
+//                            $shipcost[$cidx]['delflag']=1;
+//                            $cidx++;
                         }
+                        $shipcost = [];
                         $newidx=count($shipcost)+1;
                         foreach ($rates as $row) {
                             $shipcost[]=array(
@@ -9274,6 +9334,7 @@ Class Leadorder_model extends My_Model {
         }
         $out['shipping']=$shipping;
         $out['shipping_address']=$shipping_address;
+        $out['delrecords'] = $delrecords;
         return $out;
     }
 
@@ -11347,6 +11408,7 @@ Class Leadorder_model extends My_Model {
         $shipping = $leadorder['shipping'];
         $order_items = $leadorder['order_items'];
         $item_id = $order['item_id'];
+        $delrecords = $leadorder['delrecords'];
         if ($order['order_blank']==1) {
             $proofdate = $newval;
         } else {
@@ -11401,7 +11463,7 @@ Class Leadorder_model extends My_Model {
             if (!empty($shprow['zip'])) {
                 // Get Old Shipping Method
                 $default_ship_method='';
-                if (isset($shprow['shipping_cost'])) {
+                if (isset($shprow['shipping_costs'])) {
                     $oldcosts=$shprow['shipping_costs'];
                     foreach ($oldcosts as $costrow) {
                         if ($costrow['delflag']==0 && $costrow['current']==1) {
@@ -11419,9 +11481,16 @@ Class Leadorder_model extends My_Model {
                     $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                     $cidx=0;
                     foreach ($shipcost as $row) {
-                        $shipcost[$cidx]['delflag']=1;
-                        $cidx++;
+//                        $shipcost[$cidx]['delflag']=1;
+//                        $cidx++;
+                        if ($row['order_shipcost_id'] > 0) {
+                            $delrecords[] = [
+                                'entity' => 'ship_rates',
+                                'id' => $row['order_shipcost_id'],
+                            ];
+                        }
                     }
+                    $shipcost = [];
                     $newidx=count($shipcost)+1;
                     foreach ($rates as $row) {
                         $shipcost[]=array(
@@ -11457,6 +11526,7 @@ Class Leadorder_model extends My_Model {
         $leadorder['order']=$order;
         $leadorder['shipping']=$shipping;
         $leadorder['shipping_address']=$shipaddr;
+        $leadorder['delrecords'] = $delrecords;
         $out['result']=$this->success_result;
         usersession($ordersession, $leadorder);
         // Rebuild Totals of order
@@ -11702,8 +11772,9 @@ Class Leadorder_model extends My_Model {
                 $shipping=$multishipping['shipping'];
                 $items=$multishipping['order_items'];
                 $order=$multishipping['order'];
+                $delrecords = $multishipping['delrecords'];
                 $default_ship_method='';
-                if (isset($shipping_address[$idx]['shipping_cost'])) {
+                if (isset($shipping_address[$idx]['shipping_costs'])) {
                     $oldcosts=$shipping_address[$idx]['shipping_costs'];
                     foreach ($oldcosts as $costrow) {
                         if ($costrow['delflag']==0 && $costrow['current']==1) {
@@ -11721,10 +11792,17 @@ Class Leadorder_model extends My_Model {
                 $shipcost=$shipping_address[$idx]['shipping_costs'];
                 $cidx=0;
                 foreach ($shipcost as $row) {
-                    $shipcost[$cidx]['delflag']=1;
-                    $cidx++;
+//                    $shipcost[$cidx]['delflag']=1;
+//                    $cidx++;
+                    if ($row['order_shipcost_id'] > 0) {
+                        $delrecords[] = [
+                            'entity' => 'ship_rates',
+                            'id' => $row['order_shipcost_id'],
+                        ];
+                    }
                 }
                 $outshipcost=array();
+                $shipcost = [];
                 $newidx=count($shipcost)+1;
                 $shiprate = 0;
                 foreach ($rates as $row) {
@@ -11756,6 +11834,7 @@ Class Leadorder_model extends My_Model {
                 $out['shipcalc']=1;
                 $shipping_address[$idx]['shipping_costs']=$shipcost;
                 $multishipping['shipping_address'] = $shipping_address;
+                $multishipping['delrecords'] = $delrecords;
             } else {
                 $out['shipcalc']=0;
             }
@@ -11768,6 +11847,7 @@ Class Leadorder_model extends My_Model {
     private function _leadorder_shipcost_recount($shipidx, $sessionid) {
         $leadorder = usersession($sessionid);
         $items=$leadorder['order_items'];
+        $delrecords = $leadorder['delrecords'];
         $qty=0;
         foreach ($items as $row) {
             $qty+=intval($row['item_qty']);
@@ -11797,9 +11877,16 @@ Class Leadorder_model extends My_Model {
                 $shipcost=$shipaddr[$shipidx]['shipping_costs'];
                 $cidx=0;
                 foreach ($shipcost as $row) {
-                    $shipcost[$cidx]['delflag']=1;
-                    $cidx++;
+//                    $shipcost[$cidx]['delflag']=1;
+//                    $cidx++;
+                    if ($row['order_shipcost_id'] > 0) {
+                        $delrecords[] = [
+                            'entity' => 'ship_rates',
+                            'id' => $row['order_shipcost_id'],
+                        ];
+                    }
                 }
+                $shipcost = [];
                 $newidx=count($shipcost)+1;
                 foreach ($rates as $key=>$row) {
                     $shipcost[]=array(
@@ -11821,6 +11908,7 @@ Class Leadorder_model extends My_Model {
                 $order['shipping']=$shiptotal;
                 $leadorder['shipping_address']=$shipaddr;
                 $leadorder['order'] = $order;
+                $leadorder['delrecords'] = $delrecords;
                 usersession($sessionid, $leadorder);
                 $this->_leadorder_totals($leadorder, $sessionid);
                 return true;
