@@ -1610,6 +1610,63 @@ function init_payment_links() {
             }
         },'json');
     });
+    // Balance management
+    $(".balancemanage_radio").unbind('change').change(function (){
+        var params=new Array();
+        params.push({name: 'entity', value:'order'});
+        params.push({name: 'fldname', value: 'balance_manage'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadordernew/change_order_commondata";
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                $("div.balancemanageapp").empty().html(response.data.appcontent);
+                if ($("input.creditappduedate").length==1) {
+                    $("input.creditappduedate").datepicker({
+                        autoclose: true
+                    });
+                }
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    $("select.creditappselectterm").unbind('change').change(function(){
+        var params=new Array();
+        params.push({name: 'entity', value:'order'});
+        params.push({name: 'fldname', value: 'balance_term'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadordernew/change_order_commondata";
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                $("input#loctimeout").val(response.data.loctime);
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    $("input.creditappduedate").unbind('change').change(function(){
+        var params=new Array();
+        params.push({name: 'entity', value:'order'});
+        params.push({name: 'fldname', value: 'credit_appdue'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadorder/change_order_commondata";
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+
 }
 
 function init_unlockcontent(paymentid) {
@@ -1701,6 +1758,11 @@ function init_onlineleadorder_edit() {
     init_shipbill_manage();
     init_payment_links();
     create_editorder_timer();
+    if ($("input.creditappduedate").length==1) {
+        $("input.creditappduedate").datepicker({
+            autoclose: true
+        });
+    }
 }
 
 function init_orderdata_change() {

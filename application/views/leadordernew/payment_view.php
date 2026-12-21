@@ -96,7 +96,7 @@
         </div>
     </div>
     <div class="balancemanage">
-        <?php $this->load->view('leadordernew/balancemanage_view', ['edit' => $edit, 'balance_term' => $order['balance_term']]) ?>
+        <?php $this->load->view('leadordernew/balancemanage_view', ['edit' => $edit, 'balance_manage' => $order['balance_manage']]) ?>
     </div>
     <div class="balancemanageapp">
         <?php $this->load->view('leadordernew/balanceapp_view', ['edit' => $edit, 'balance_term' => $order['balance_term'], 'credit_appdue' => $order['credit_appdue'], 'balance_manage' => $order['balance_manage']]) ?>

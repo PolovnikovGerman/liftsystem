@@ -1,4 +1,4 @@
-<?php if ($balance_term==3) : ?>
+<?php if ($balance_manage==3) : ?>
 <select class="creditappselectterm" <?=($edit==0 ? 'disabled="disabled"' : '')?>>
     <option value="School" <?=$balance_term=='School' ? 'selected="selected"' : '' ?>>School</option>
     <option value="Govt" <?=$balance_term=='Govt' ? 'selected="selected"' : '' ?>>Govt</option>

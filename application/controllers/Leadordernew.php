@@ -370,6 +370,11 @@ class Leadordernew extends MY_Controller
                             $mdata['freshbill'] = 1;
                             $mdata['billcompany'] = $res['billcompany'];
                         }
+                        if ($fldname=='balance_manage') {
+                            $leadorder = usersession($ordersession);
+                            $order = $leadorder['order'];
+                            $mdata['appcontent'] = $this->load->view('leadordernew/balanceapp_view', ['edit' => 1, 'balance_term' => $order['balance_term'], 'credit_appdue' => $order['credit_appdue'], 'balance_manage' => $order['balance_manage']], TRUE);
+                        }
                     }
                 }
             }
