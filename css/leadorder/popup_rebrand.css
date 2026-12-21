@@ -1526,7 +1526,11 @@ li.select2-results__option {
     font-weight: 600;
     font-style: italic;
 }
-/* .multishippopuparea  */
+.multishippopuparea  .shipadrtrash {
+    margin-left: 5px;
+    color: #ff0000;
+    cursor: pointer;
+}
 /* .multishippopuparea  */
 /* .multishippopuparea  */
 /* .multishippopuparea  */
