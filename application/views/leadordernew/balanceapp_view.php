@@ -1,3 +1,4 @@
+<?php if ($balance_term==3) : ?>
 <select class="creditappselectterm" <?=($edit==0 ? 'disabled="disabled"' : '')?>>
     <option value="School" <?=$balance_term=='School' ? 'selected="selected"' : '' ?>>School</option>
     <option value="Govt" <?=$balance_term=='Govt' ? 'selected="selected"' : '' ?>>Govt</option>
@@ -16,3 +17,6 @@
     <input type="text" class="creditappduedate" <?=($edit==0 ? 'disabled="disabled"' : '')?>
            value="<?=$credit_appdue==0 ? '' : date('m/d', $credit_appdue)?>"/>
 
+<?php else : ?>
+&nbsp;
+<?php endif; ?>

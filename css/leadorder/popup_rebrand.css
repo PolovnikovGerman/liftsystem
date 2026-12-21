@@ -57,7 +57,8 @@
     padding: 8px 10px 15px;
     border-top-left-radius: 7px;
     border-bottom-left-radius: 7px;
-    height: 753px;
+    /*height: 753px;*/
+    height: 773px;
     width: 890px;
 }
 .neworder_page_header {
@@ -277,7 +278,8 @@ input.namecustomer {
     padding: 8px 2px 0;
     border-top-right-radius: 7px;
     border-bottom-right-radius: 7px;
-    height: 753px;
+    /*height: 753px;*/
+    height: 773px;
     background: #a0a0fc;
 }
 .neworder_column3 {
@@ -320,7 +322,8 @@ input.namecustomer {
 }
 .ordblock_payment .ordblock_body {
     background: #a0a0fc;
-    height: 242px;
+    /*height: 259px; !* 242px; *!*/
+    height: 275px;
 }
 .ordblock_fullfilment_title {
     font-size: 15px;
@@ -354,7 +357,7 @@ input.namecustomer {
 
 
 .ordblock_artapproval .ordblock_body {
-    height: 377px;
+    height: 367px; /* 377px; */
 }
 .ordblock_details .ordblock_body {
     height: 647px;
@@ -626,7 +629,8 @@ a.historydetailsview {
     width: 100%;
     border: 1px solid #000;
     border-radius: 4px 4px 0 0;
-    height: 136px;
+    /*height: 136px;*/
+    height: 185px;
 }
 .table_items input, .table_items select {
     width: 100%;
@@ -776,7 +780,8 @@ li.select2-results__option {
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: none;
-    max-height: 106px;
+    /*max-height: 106px;*/
+    max-height: 159px;
 }
 .doprow {
     border-bottom: 1px solid transparent;
@@ -1532,34 +1537,7 @@ li.select2-results__option {
     cursor: pointer;
 }
 /* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
-/* .multishippopuparea  */
 /* Multiaddress shipping popup  END */
-
-
-
 .artapprvl_row {
     width: 100%;
 }
@@ -2352,7 +2330,8 @@ span.artproofs_remove {
     /*overflow: hidden;*/
     overflow-y: auto;
     /*max-height: 129px;*/
-    max-height: 100px;
+    /*max-height: 100px;*/
+    max-height: 120px;
     scrollbar-width: none;
 }
 .fulflmshipping_header {
@@ -2380,7 +2359,8 @@ span.artproofs_remove {
 .fulflmshipping_body {
     width: 100%;
     /*height: 78px;*/
-    min-height: 42px;
+    /*min-height: 42px;*/
+    min-height: 68px;
     overflow-x: auto;
     background: #fff;
     padding: 4px 5px;
@@ -2479,7 +2459,7 @@ span.artproofs_remove {
 }
 .paymentblock {
     width: 100%;
-    /*margin-top: -5px;*/
+    margin-top: -5px;
 }
 .orddtls_addmanual {
     float: right !important;
@@ -2558,6 +2538,15 @@ span.artproofs_remove {
     line-height: 18px;
     font-size: 11px;
 }
+.balancemanageapp {
+    width: 100%;
+    margin-top: 2px;
+}
+.balancemanageapp div {
+    height: 18px;
+    line-height: 18px;
+    font-size: 11px;
+}
 .balancemanage input[type=radio] {
     margin: 2px 0 0!important;
 }
@@ -2570,7 +2559,7 @@ span.artproofs_remove {
 .balancemanage_label {
     margin-right: 3px;
 }
-.balancemanage select {
+.balancemanageapp select {
     font-size: 11px;
     padding-left: 3px;
     width: 77px;
