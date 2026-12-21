@@ -3807,6 +3807,30 @@ function init_multiaddress_ship() {
             }
         },'json');
     });
+    $(".shipaddresratelist").unbind('change').change(function (){
+        var shipadr=$(this).data('address');
+        var params=new Array();
+        params.push({name: 'shipadr', value: shipadr});
+        params.push({name: 'fldname', value: $(this).data('fld')});
+        params.push({name: 'newval', value: $(this).val()})
+        params.push({name:'ordersession', value: $("input#ordersession").val()});
+        params.push({name:'shipsession', value: $("input#shipsession").val()});
+        var url="/leadordernew/change_multiship_adrress";
+        $("#loader").show();
+        $.post(url, params, function (response){
+            if (response.errors=='') {
+                show_multiship_change(response, shipadr);
+                show_multishipsave(response);
+                show_addnewaddress(response);
+                update_locperiod(response);
+                init_multiaddress_ship();
+                $("#loader").hide();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    })
     // Add new Address
     $("div.multishipadressadd").unbind('click').click(function(){
         var params=new Array();

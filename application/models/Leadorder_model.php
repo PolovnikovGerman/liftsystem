@@ -4830,7 +4830,7 @@ Class Leadorder_model extends My_Model {
             $costfound=0;
             $costidx=0;
             foreach ($shipcost as $scrow) {
-                if ($scrow['shipping_method']==$newval && $scrow['delflag']==0) {
+                if ($scrow['order_shipcost_id']==$newval && $scrow['delflag']==0) {
                     $costfound=1;
                     break;
                 } else {
@@ -4853,6 +4853,7 @@ Class Leadorder_model extends My_Model {
             // $shipping_address[$idx][''] - Tax
             $out['shipcost_id']=$shipcost[$costidx]['order_shipcost_id'];
             $out['shiprate']=$shipcost[$costidx]['shipping_cost'];
+            $out['result'] = $this->success_result;
             $shipping_address[$idx]['out_shipping_method']=$newval;
             $shipping_address[$idx]['shipping_costs']=$shipcost;
         }else {
