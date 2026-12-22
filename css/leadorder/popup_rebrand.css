@@ -360,7 +360,7 @@ input.namecustomer {
     height: 367px; /* 377px; */
 }
 .ordblock_details .ordblock_body {
-    height: 647px;
+    height: 670px;
 }
 
 
@@ -630,7 +630,7 @@ a.historydetailsview {
     border: 1px solid #000;
     border-radius: 4px 4px 0 0;
     /*height: 136px;*/
-    height: 185px;
+    height: 175px;
 }
 .table_items input, .table_items select {
     width: 100%;
@@ -781,7 +781,7 @@ li.select2-results__option {
     overflow-x: hidden;
     scrollbar-width: none;
     /*max-height: 106px;*/
-    max-height: 159px;
+    max-height: 149px;
 }
 .doprow {
     border-bottom: 1px solid transparent;
@@ -2331,7 +2331,7 @@ span.artproofs_remove {
     overflow-y: auto;
     /*max-height: 129px;*/
     /*max-height: 100px;*/
-    max-height: 120px;
+    max-height: 143px;
     scrollbar-width: none;
 }
 .fulflmshipping_header {
@@ -2360,7 +2360,7 @@ span.artproofs_remove {
     width: 100%;
     /*height: 78px;*/
     /*min-height: 42px;*/
-    min-height: 68px;
+    min-height: 50px;
     overflow-x: auto;
     background: #fff;
     padding: 4px 5px;
