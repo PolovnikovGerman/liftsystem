@@ -6,7 +6,7 @@
 <?php if (isset($locrecid)) {?>
     <input type="hidden" id="locrecid" value="<?=$locrecid?>"/>
 <?php } ?>
-<?php if ($order_id > 0) : ?>
+<?php if ($order_id > 0 && $edit==1) : ?>
 <input type="hidden" id="loctimeout" value="<?=$timeout?>"/>
 <?php endif; ?>
 <input type="hidden" id="ordermapuse" value="<?=$mapuse?>"/>

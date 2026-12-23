@@ -120,8 +120,10 @@ class Databasecenter extends MY_Controller
         $head['styles'][] = array('style' => '/css/page_view/jquery.autocompleter.css');
         $head['scripts'][] = array('src' => '/js/adminpage/jquery.fileDownload.js');
         // Order popup
-        $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
-        $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+//        $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
+//        $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+        $head['styles'][]=array('style'=>'/css/leadorder/popup_rebrand.css');
+        $head['scripts'][]=array('src' => '/js/leadorder/popup_rebrand.js');
         // Item details
         $options = [
             'title' => $head['title'],

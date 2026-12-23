@@ -563,7 +563,7 @@ function order_navigate(order) {
     params.push({name: 'brand', value: $("#leadorderbrand").val()});
     params.push({name: 'page', value: $("#currentpage").val()});
     params.push({name: 'edit', value: 0});
-    var url="/leadorder/leadorder_change_new";
+    var url="/leadordernew/leadorder_change_new";
     $.post(url, params, function(response) {
         if (response.errors=='') {
             $("#modalLeadOrder").find('div.modal-body').empty().html(response.data.content);
@@ -3418,7 +3418,7 @@ function save_leadorderdata() {
             } else {
                 // navigation_init();
                 // $("#modalLeadOrder").modal('hide');
-                var newurl="/leadorder/leadorder_change_new";
+                var newurl="/leadordernew/leadorder_change_new";
                 var newparams = new Array();
                 newparams.push({name: 'order', value: response.data.order});
                 newparams.push({name: 'page', value: callpage});
@@ -3446,7 +3446,7 @@ function edit_currentorder() {
     params.push({name: 'order', value: $("input#leadorderdataid").val()});
     params.push({name: 'page', value: $("input#currentpage").val()});
     params.push({name: 'edit', value: 1});
-    var url="/leadorder/leadorder_change_new";
+    var url="/leadordernew/leadorder_change_new";
     $("#loader").show();
     $.post(url,params, function(response){
         if (response.errors=='') {
@@ -3465,7 +3465,7 @@ function edit_currentorder() {
                     initShipOrderAutocomplete();
                 }
             }
-            if ($(".icon_file").length > 0) {
+            if ($(".shiptax_body").find(".icon_file").length > 0) {
                 var shipadr = $(".icon_file").data('address');
                 init_taxdoc_upload(shipadr);
             }
@@ -3490,10 +3490,11 @@ function timershow() {
         today = Math.floor((timeend-today)/1000);
         if (today<=0) {
             clearTimeout(timerId);
+            $("#artNextModal").modal('hide');
             // $("#modalLeadOrder").modal("hide");
             var order=$("input#leadorderdataid").val();
             var locrecid=$("input#locrecid").val();
-            var url="/leadorder/leadorder_change_new";
+            var url="/leadordernew/leadorder_change_new";
             var params=new Array();
             params.push({name: 'order', value: order});
             params.push({name: 'locrecid', value: locrecid});
@@ -3504,19 +3505,20 @@ function timershow() {
                     navigation_init();
                     alert('Your Edit Time has expired prior to saving.  Please re-do any work you meant to do.');
                     console.log('Restore content');
-                    return true;
+                    // return true;
                 } else {
                     show_error(response);
                 }
             },'json');
-        } else if (today==15) {
+        }
+        if (today==15) {
             // Call colorbox
             var params = new Array();
             params.push({name: 'ordersession', value: $("input#ordersession").val()});
             var url='/leadordernew/extend_edittime';
             $.post(url, params, function (response) {
                 if (response.errors=='') {
-                    clearTimeout(timerId);
+                    // clearTimeout(timerId);
                     $("#artNextModal").modal('hide');
                     $("#artNextModal").find('div.modal-dialog').css('width','440px');
                     $("#artNextModal").find('.modal-title').empty().html('Extend Edit Time');
@@ -3524,21 +3526,20 @@ function timershow() {
                     $("#artNextModal").modal({backdrop: 'static', keyboard: false, show: true});
                     $("#artNextModal").on('hidden.bs.modal', function (e) {
                         $(document.body).addClass('modal-open');
-                        create_editorder_timer();
+                        // create_editorder_timer();
                     })
                     init_extendtime();
                 } else {
                     show_error(response);
                 }
             },'json')
-        } else {
-            var tsec=today%60; today=Math.floor(today/60); if(tsec<10)tsec='0'+tsec;
-            var tmin=today%60; today=Math.floor(today/60); if(tmin<10)tmin='0'+tmin;
-            var timestr=tmin+":"+tsec;
-            $("div.timeroutarea").empty().html(timestr);
-            clearTimeout(timerId);
-            timerId = setTimeout('timershow()', 1000);
         }
+        var tsec=today%60; today=Math.floor(today/60); if(tsec<10)tsec='0'+tsec;
+        var tmin=today%60; today=Math.floor(today/60); if(tmin<10)tmin='0'+tmin;
+        var timestr=tmin+":"+tsec;
+        $("div.timeroutarea").empty().html(timestr);
+        clearTimeout(timerId);
+        timerId = setTimeout('timershow()', 1000);
     } else {
         clearTimeout(timerId);
     }
@@ -3602,7 +3603,7 @@ function show_shippingaddress_changes(response) {
     }
     if (parseInt(response.data.taxnew)==1) {
         $("#shiptaxarea").empty().html(response.data.taxview);
-        if ($(".icon_file").length > 0) {
+        if ($(".shiptax_body").find(".icon_file").length > 0) {
             init_taxdoc_upload(response.data.shipaddress);
         }
     }
@@ -3892,7 +3893,59 @@ function init_multiaddress_ship() {
                 show_error(response);
             }
         },'json');
-    })
+    });
+    $("input.excepttax").unbind('change').change(function() {
+        var newval = 0;
+        if ($(this).prop('checked') == true) {
+            newval = 1;
+        }
+        var shipadr=$(this).data('address');
+        var params = new Array();
+        params.push({name: 'shipadr', value: shipadr});
+        params.push({name: 'fldname', value: 'tax_exempt'});
+        params.push({name: 'newval', value: newval});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'shipsession', value: $("input#shipsession").val()});
+        var url = "/leadordernew/change_multiship_adrress";
+        $("#loader").show();
+        $.post(url, params, function (response) {
+            if (response.errors=='') {
+                show_multiship_change(response, shipadr);
+                show_multishipsave(response);
+                show_addnewaddress(response);
+                update_locperiod(response);
+                init_multiaddress_ship();
+                $("#loader").hide();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        }, 'json');
+    });
+    $("select.taxexcept_select").unbind('change').change(function(){
+        var shipadr=$(this).data('address');
+        var params=new Array();
+        params.push({name: 'shipadr', value: shipadr});
+        params.push({name: 'fldname', value: 'tax_reason'});
+        params.push({name: 'newval', value: $(this).val()});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'shipsession', value: $("input#shipsession").val()});
+        var url="/leadordernew/change_multiship_adrress";
+        $("#loader").show();
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                show_multiship_change(response, shipadr);
+                show_multishipsave(response);
+                show_addnewaddress(response);
+                update_locperiod(response);
+                init_multiaddress_ship();
+                $("#loader").hide();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+            }
+        },'json');
+    });
     // Add new Address
     $("div.multishipadressadd").unbind('click').click(function(){
         var params=new Array();
@@ -3934,6 +3987,7 @@ function init_multiaddress_ship() {
                 $.post(url, params, function(response){
                     if (response.errors=='') {
                         $("#multishipadressarea").empty().html(response.data.shipcontent);
+                        new SimpleBar(document.getElementById('multishipadressarea'), {autoHide: false});
                         $("#multishiptotals").empty().html(response.data.total_view);
                         $("div.numaddress").empty().html(response.data.numaddress)
                         show_multishipsave(response);
