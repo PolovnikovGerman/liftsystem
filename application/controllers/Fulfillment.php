@@ -145,10 +145,13 @@ class Fulfillment extends MY_Controller
         // Scroll panel
         $head['scripts'][] = array('src' => '/js/adminpage/jquery-scrollpanel.js');
         // Order popup
-        $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
-        $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+//        $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
+//        $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+        $head['styles'][]=array('style'=>'/css/leadorder/popup_rebrand.css');
+        $head['scripts'][]=array('src' => '/js/leadorder/popup_rebrand.js');
         if ($gmaps==1) {
-            $head['scripts'][]=array('src'=>'/js/leads/order_address.js');
+//            $head['scripts'][]=array('src'=>'/js/leads/order_address.js');
+            $head['scripts'][]=array('src'=>'/js/leadorder/order_address.js');
         }
         // Select 2
         $head['styles'][]=['style' => "https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css"];

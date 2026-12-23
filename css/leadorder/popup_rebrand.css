@@ -1354,6 +1354,12 @@ li.select2-results__option {
     padding-left: 3px;
     background: #ffffff;
 }
+.multishippopuparea input.excepttax {
+    float: unset;
+}
+.multishippopuparea select.taxexcept_select {
+    float: unset;
+}
 .multishippopuparea  .inpt_border {
     border: 1px solid #858585;
     width: 95%;

@@ -479,12 +479,14 @@ function delete_order(obj) {
 function edit_order(order) {
     var callpage = 'profitlist';
     var brand = $("#profitordersbrand").val();
-    var url="/leadorder/leadorder_change_new";
+    // var url="/leadorder/leadorder_change";
+    var url="/leadordernew/leadorder_change_new";
     var params = new Array();
     params.push({name: 'order', value: order});
     params.push({name: 'page', value: callpage});
     params.push({name: 'edit', value: 0});
     params.push({name: 'brand', value: brand});
+    $("#loader").show();
     $.post(url, params, function(response){
         if (response.errors=='') {
             // $("#modalLeadOrderLabel").empty().html(response.data.header);
@@ -511,6 +513,7 @@ function edit_order(order) {
                 }
                 navigation_init();
             }
+            $("#loader").hide();
         } else {
             show_error(response);
         }
@@ -539,7 +542,7 @@ function add_neworder() {
 
 function add_leadorder(brand) {
     var callpage = 'profitlist';
-    var url="/leadorder/leadorder_change_new";
+    var url="/leadordernew/leadorder_change_new";
     var params = new Array();
     params.push({name: 'order', value: 0});
     params.push({name: 'page', value: callpage});

@@ -65,8 +65,10 @@ class Orders extends MY_Controller
         $head['scripts'][] = array('src' => '/js/orders/page.js');
         $head['styles'][] = array('style' => '/css/orders/orderspage.css');
         // Order popup
-        $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
-        $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+//        $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
+//        $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+        $head['styles'][]=array('style'=>'/css/leadorder/popup_rebrand.css');
+        $head['scripts'][]=array('src' => '/js/leadorder/popup_rebrand.js');
         // Customer autocomplete
         $head['scripts'][] = array('src'=> '/js/adminpage/jquery.autocompleter.js');
         $head['styles'][] = array('style' => '/css/page_view/jquery.autocompleter.css');
@@ -74,7 +76,8 @@ class Orders extends MY_Controller
         $head['scripts'][]=array('src'=>'/js/adminpage/fileuploader.js');
         $head['styles'][]=array('style'=>'/css/page_view/fileuploader.css');
         if ($gmaps==1) {
-            $head['scripts'][]=array('src'=>'/js/leads/order_address.js');
+//            $head['scripts'][]=array('src'=>'/js/leads/order_address.js');
+            $head['scripts'][]=array('src'=>'/js/leadorder/order_address.js');
         }
         // File Download
         $head['scripts'][]=array('src'=>'/js/adminpage/jquery.fileDownload.js');

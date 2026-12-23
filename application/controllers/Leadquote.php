@@ -1642,11 +1642,14 @@ class Leadquote extends MY_Controller
                 /*Google Chart */
                 $head['scripts'][]=array('src'=>"https://www.gstatic.com/charts/loader.js");
                 // Order popup
-                $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
-                $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+//                $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
+//                $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+                $head['styles'][]=array('style'=>'/css/leadorder/popup_rebrand.css');
+                $head['scripts'][]=array('src' => '/js/leadorder/popup_rebrand.js');
                 if ($options['mapuse']==1) {
                     $head['gmaps'] = 1;
-                    $head['scripts'][]=array('src' => '/js/leads/order_address.js');
+//                    $head['scripts'][]=array('src' => '/js/leads/order_address.js');
+                    $head['scripts'][]=array('src' => '/js/leadorder/order_address.js');
                 }
                 // Uploader
                 $head['scripts'][]=array('src'=>'/js/adminpage/fileuploader.js');
@@ -1670,10 +1673,6 @@ class Leadquote extends MY_Controller
                     'brand' => $orddata['brand'],
                 ];
                 $this->load->view('leadquotes/neworder_view', $content_options);
-//                $("#artModalLabel").empty().html(response.data.header);
-//                $("#artModal").find('div.modal-body').empty().html(response.data.content);
-
-
             }
         }
     }

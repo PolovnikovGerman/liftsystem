@@ -708,7 +708,8 @@ function profit_init() {
 
 function edit_paymonitororder(order) {
     var callpage = 'paymonitor';
-    var url="/leadorder/leadorder_change";
+    // var url="/leadorder/leadorder_change";
+    var url="/leadordernew/leadorder_change_new";
     var brand = $("#paymentmonitorbrand").val();
     var params = new Array();
     params.push({name: 'order', value: order});
@@ -717,17 +718,27 @@ function edit_paymonitororder(order) {
     params.push({name: 'brand', value: brand});
     $.post(url, params, function(response){
         if (response.errors=='') {
-            $("#artModalLabel").empty().html(response.data.header);
-            $("#artModal").find('div.modal-body').empty().html(response.data.content);
-            $("#artModal").find('div.modal-dialog').css('width','1004px');
-            $("#artModal").find('div.modal-footer').html('<input type="hidden" id="root_call_page" value="'+callpage+'"/><input type="hidden" id="root_brand" value="'+brand+'"/>');
-            $("#artModal").modal({backdrop: 'static', keyboard: false, show: true});
+            // $("#artModalLabel").empty().html(response.data.header);
+            // $("#artModal").find('div.modal-body').empty().html(response.data.content);
+            // $("#artModal").find('div.modal-dialog').css('width','1004px');
+            // $("#artModal").find('div.modal-footer').html('<input type="hidden" id="root_call_page" value="'+callpage+'"/><input type="hidden" id="root_brand" value="'+brand+'"/>');
+            // $("#artModal").modal({backdrop: 'static', keyboard: false, show: true});
+            // if (parseInt(response.data.cancelorder)===1) {
+            //     $("#artModal").find('div.modal-header').addClass('cancelorder');
+            // } else {
+            //     $("#artModal").find('div.modal-header').removeClass('cancelorder');
+            // }
+            // navigation_init();
+            // New Order View
+            $("#modalLeadOrder").find('div.modal-body').empty().html(response.data.content);
+            $("#modalLeadOrder").modal({backdrop: 'static', keyboard: false, show: true});
             if (parseInt(response.data.cancelorder)===1) {
                 $("#artModal").find('div.modal-header').addClass('cancelorder');
             } else {
                 $("#artModal").find('div.modal-header').removeClass('cancelorder');
             }
             navigation_init();
+            $("#loader").hide();
         } else {
             show_error(response);
         }
