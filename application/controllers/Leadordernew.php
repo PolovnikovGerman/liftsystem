@@ -1807,7 +1807,7 @@ class Leadordernew extends MY_Controller
                                 $mdata['stateview'] = $this->load->view('leadordernew/shipaddres_states_view', $stateoptions, TRUE);
                             }
                         }
-                        $mdata['taxview'] = $this->load->view('leadordernew/tax_data_view',['address' => $srow], TRUE);
+                        $mdata['taxview'] = $this->load->view('leadordernew/tax_data_view',['address' => $srow, 'edit' => 1], TRUE);
                         $mdata['taxdata'] = 1;
                         $mdata['save_view'] = checksaveview($shipping_address, $order_qty);
                         $mdata['viewadd'] = checknewshipaddres($shipping_address, $order_qty);

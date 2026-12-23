@@ -3925,7 +3925,7 @@ function init_multiaddress_ship() {
         if (adrcnt > 1) {
             if (confirm('Delete Shipping Address?')==true) {
                 var params=new Array();
-                params.push({name: 'shipadr', value:$(this).data('shipadr')});
+                params.push({name: 'shipadr', value:$(this).data('address')});
                 params.push({name:'ordersession', value: $("input#ordersession").val()});
                 params.push({name:'shipsession', value: $("input#shipsession").val()});
                 var url="/leadordernew/remove_multiship_address";
