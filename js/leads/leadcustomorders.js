@@ -366,7 +366,8 @@ function revert_order(order_id) {
 function edit_order(order) {
     var callpage = 'profitlist';
     var brand = $("#profitordersbrand").val();
-    var url="/leadorder/leadorder_change";
+//    var url="/leadorder/leadorder_change";
+    var url="/leadordernew/leadorder_change_new"
     var params = new Array();
     params.push({name: 'order', value: order});
     params.push({name: 'page', value: callpage});
@@ -374,11 +375,32 @@ function edit_order(order) {
     params.push({name: 'brand', value: brand});
     $.post(url, params, function(response){
         if (response.errors=='') {
-            $("#artModalLabel").empty().html(response.data.header);
-            $("#artModal").find('div.modal-body').empty().html(response.data.content);
-            $("#artModal").find('div.modal-dialog').css('width','1004px');
-            $("#artModal").find('div.modal-footer').html('<input type="hidden" id="root_call_page" value="'+callpage+'"/><input type="hidden" id="root_brand" value="'+brand+'"/>');
-            $("#artModal").modal({backdrop: 'static', keyboard: false, show: true});
+            // $("#artModalLabel").empty().html(response.data.header);
+            // $("#artModal").find('div.modal-body').empty().html(response.data.content);
+            // $("#artModal").find('div.modal-dialog').css('width','1004px');
+            // $("#artModal").find('div.modal-footer').html('<input type="hidden" id="root_call_page" value="'+callpage+'"/><input type="hidden" id="root_brand" value="'+brand+'"/>');
+            // $("#artModal").modal({backdrop: 'static', keyboard: false, show: true});
+            // if (parseInt(order)==0) {
+            //     init_onlineleadorder_edit();
+            //     init_rushpast();
+            //     if (parseInt($("#ordermapuse").val())==1) {
+            //         // Init simple Shipping address
+            //         initShipOrderAutocomplete();
+            //         if ($("#billorder_line1").length > 0) {
+            //             initBillOrderAutocomplete();
+            //         }
+            //     }
+            // } else {
+            //     if (parseInt(response.data.cancelorder)===1) {
+            //         $("#artModal").find('div.modal-header').addClass('cancelorder');
+            //     } else {
+            //         $("#artModal").find('div.modal-header').removeClass('cancelorder');
+            //     }
+            //     navigation_init();
+            // }
+            // New Order View
+            $("#modalLeadOrder").find('div.modal-body').empty().html(response.data.content);
+            $("#modalLeadOrder").modal({backdrop: 'static', keyboard: false, show: true});
             if (parseInt(order)==0) {
                 init_onlineleadorder_edit();
                 init_rushpast();
@@ -397,6 +419,7 @@ function edit_order(order) {
                 }
                 navigation_init();
             }
+            $("#loader").hide();
         } else {
             show_error(response);
         }

@@ -1663,10 +1663,6 @@ class Leadquote extends MY_Controller
                     'brand' => $orddata['brand'],
                 ];
                 $this->load->view('leadquotes/neworder_view', $content_options);
-//                $("#artModalLabel").empty().html(response.data.header);
-//                $("#artModal").find('div.modal-body').empty().html(response.data.content);
-
-
             }
         }
     }
