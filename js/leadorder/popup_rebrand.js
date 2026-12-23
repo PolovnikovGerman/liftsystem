@@ -3905,6 +3905,7 @@ function init_multiaddress_ship() {
                 $("#multishipadressarea").empty().html(response.data.shipcontent);
                 $("#multishiptotals").empty().html(response.data.total_view);
                 $("div.numaddress").empty().html(response.data.numaddress)
+                new SimpleBar(document.getElementById('multishipadressarea'), {autoHide: false});
                 show_multishipsave(response);
                 show_addnewaddress(response);
                 $("#loader").hide();
