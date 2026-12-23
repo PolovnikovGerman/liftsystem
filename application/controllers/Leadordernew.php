@@ -1469,7 +1469,7 @@ class Leadordernew extends MY_Controller
                                 ];
                                 $mdata['taxview'] = $this->load->view('leadordernew/tax_data_view', $taxoptions, TRUE);
                             }
-                            $mdata['tax'] = ($shipaddr['tax_exempt']==1 ? '' : MoneyOutput($shipaddr['tax']));
+                            $mdata['tax'] = ($shipaddr['tax_exempt']==1 ? '' : MoneyOutput($shipaddr['sales_tax']));
                             $mdata['addresscopy'] = $this->shipping_model->prepare_shipaddress($shipaddr);
                             $mdata['cntcode'] = $shipaddr['out_country'];
 //                            if ($fldname=='country_id') {
