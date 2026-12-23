@@ -4940,6 +4940,7 @@ class Leadorder extends MY_Controller
                                 $taxview = $this->load->view('leadorderdetails/tax_empty_view', array(), TRUE);
                             }
                             $states = $this->shipping_model->get_country_states($country_id);
+                            $shipdocs = (isset($leadorder['shipdocs']) ? $leadorder['shipdocs'] : array());
                             $shipoptions = array(
                                 'shipping' => $shipping,
                                 'countries' => $countries,
@@ -4951,6 +4952,7 @@ class Leadorder extends MY_Controller
                                 'taxview' => $taxview,
                                 'shipaddress' => $this->shipping_model->prepare_shipaddress($shipping_address[0]),
                                 'shipcntcode' => $shipping_address[0]['out_country'],
+                                'shipdocs' => $shipdocs,
                             );
                             $shippingview = $this->load->view('leadorderdetails/single_ship_edit', $shipoptions, TRUE);
                         } else {
