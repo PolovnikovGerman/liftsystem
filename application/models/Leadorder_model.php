@@ -3944,6 +3944,8 @@ Class Leadorder_model extends My_Model {
             $shipping=array();
         }
         $order=$leadorder['order'];
+        $order_items=$leadorder['order_items'];
+        $shipping_address=$leadorder['shipping_address'];
 
         // Shipping
         if ($leadorder['order_system']=='old') {
@@ -3957,8 +3959,6 @@ Class Leadorder_model extends My_Model {
             // Revenue
             // $revenue=$base_cost+floatval($order['tax']);
         } else {
-            $order_items=$leadorder['order_items'];
-            $shipping_address=$leadorder['shipping_address'];
             // if ($past==0) {
             //    $order['shipping']=$this->_leadorder_shipcost($shipping_address);
             // }
@@ -4033,6 +4033,8 @@ Class Leadorder_model extends My_Model {
         $order['profit']=$profit;
         $leadorder['order']=$order;
         $leadorder['shipping']=$newshipping;
+        $leadorder['order_items'] = $order_items;
+        $leadorder['shipping_address'] = $shipping_address;
         usersession($ordersession, $leadorder);
     }
 
