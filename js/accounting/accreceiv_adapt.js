@@ -85,7 +85,8 @@ function init_accreceive_content() {
         var order = $(this).data('order');
         var callpage = 'accrecive';
         var brand = $("#accreceivebrand").val();
-        var url="/leadorder/leadorder_change";
+        // var url="/leadorder/leadorder_change";
+        var url="/leadordernew/leadorder_change_new";
         var params = new Array();
         params.push({name: 'order', value: order});
         params.push({name: 'page', value: callpage});
@@ -125,7 +126,8 @@ function init_accreceive_content() {
         var order = $(this).data('order');
         var callpage = 'accrecive';
         var brand = $("#accreceivebrand").val();
-        var url="/leadorder/leadorder_change";
+        // var url="/leadorder/leadorder_change";
+        var url="/leadordernew/leadorder_change_new"
         var params = new Array();
         params.push({name: 'order', value: order});
         params.push({name: 'page', value: callpage});

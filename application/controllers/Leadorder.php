@@ -5390,7 +5390,7 @@ class Leadorder extends MY_Controller
                         'subject' => $data['subject'],
                         'message' => $data['message'],
                     );
-                    $mdata['content'] = $this->load->view('leadorderdetails/invoice_preemail_view', $options, TRUE);
+                    $mdata['content'] = $this->load->view('leadordernew/invoice_sendemail_view', $options, TRUE);
                 }
             }
             $this->ajaxResponse($mdata, $error);
@@ -5409,10 +5409,8 @@ class Leadorder extends MY_Controller
             if (empty($leadorder)) {
                 $error = $this->restore_orderdata_error;
             } else {
-                $data = $this->input->post();
-
-                $res = $this->leadorder_model->send_invoicemail($data, $leadorder, $this->USR_ID, $ordersession);
-
+                // $data = $this->input->post();
+                $res = $this->leadorder_model->send_invoicemail($postdata, $leadorder, $this->USR_ID, $ordersession);
                 if ($res['result'] == $this->error_result) {
                     $error = $res['msg'];
                 }
@@ -5489,7 +5487,6 @@ class Leadorder extends MY_Controller
             $leadorder=usersession($ordersession);
             if (!empty($leadorder)) {
                 $this->load->model('leadorder_model');
-
                 $res=$this->leadorder_model->save_order($leadorder, $this->USR_ID, $ordersession);
                 $error=$res['msg'];
 

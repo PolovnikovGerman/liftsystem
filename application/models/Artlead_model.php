@@ -103,6 +103,21 @@ Class Artlead_model extends MY_Model
                 'title'=>'Rush',
             );
             $row['rushchk']=$this->load->view('leadorderdetails/artlocs/artlocation_check_view', $inptopt, TRUE);
+            // Add Source name and Vector name
+            // $row['source_title'] =
+            $row['vector_title'] = '';
+            if ($row['art_type']=='Logo') {
+                if (!empty($row['logo_src'])) {
+                    if (empty($row['source_title'])) {
+                        $slashpos = strripos($row['logo_src'], '/');
+                        $row['source_title'] = substr($row['logo_src'], $slashpos+1);
+                    }
+                }
+                if (!empty($row['logo_vectorized'])) {
+                    $slashpos = strripos($row['logo_vectorized'], '/');
+                    $row['vector_title'] = substr($row['logo_vectorized'], $slashpos+1);
+                }
+            }
             $return_array[]=$row;
         }
         return $return_array;
@@ -116,7 +131,14 @@ Class Artlead_model extends MY_Model
             return $out;
         }
         $locations=$leadorder['artlocations'];
-        $numrec=count($locations)+1;
+        $numrec = 0;
+        foreach ($locations as $location) {
+            if ($location['artwork_art_id']<$numrec) {
+                $numrec = $location['artwork_art_id'];
+            }
+        }
+        $numrec = $numrec - 1;
+        // $numrec=count($locations)+1;
         $artwork=$leadorder['artwork'];
         $fields = $this->db->list_fields('ts_artwork_arts');
         $newlocation=array();
@@ -124,10 +146,10 @@ Class Artlead_model extends MY_Model
             $newlocation[$field]='';
         }
         $newlocation['artwork_id']=$artwork['artwork_id'];
-        $newlocation['artwork_art_id']=$numrec*(-1);
+        $newlocation['artwork_art_id']=$numrec; // *(-1);
         $newlocation['art_type']=$loctype;
         $newlocation['locat_ready']=0;
-        $newlocation['art_ordnum']=$numrec;
+        $newlocation['art_ordnum']=count($locations)+1; // $numrec;
         $newlocation['artlabel']=$this->empty_out_content;
         $newlocation['redrawchk']=$newlocation['rushchk']=$newlocation['redochk']='&nbsp;';
         if ($loctype=='Logo' || $loctype=='Reference') {
@@ -161,6 +183,12 @@ Class Artlead_model extends MY_Model
                 'title'=>'Rush',
             );
             $newlocation['rushchk']=$this->load->view('leadorderdetails/artlocs/artlocation_check_view', $rushopt, TRUE);
+            if (isset($data['logosource'])) {
+                $newlocation['source_title'] = $data['logosource'];
+            } else {
+                $newlocation['source_title'] = $logopath;
+            }
+
         } elseif ($loctype=='Text') {
             $newlocation['artlabel']='Text';
         } else {
@@ -190,16 +218,28 @@ Class Artlead_model extends MY_Model
     public function remove_location($leadorder, $artwork_art_id, $ordersession) {
         $out=array('result'=>$this->error_result, 'msg'=>$this->init_msg);
         $locations=$leadorder['artlocations'];
+        $deleted = $leadorder['delrecords'];
         // Find locat
         $found=0;
         $locid=0;
+        $locnum = 1;
+        $newlocations = [];
         foreach ($locations as $row) {
             if ($row['artwork_art_id']==$artwork_art_id) {
                 $found=1;
-                $locations[$locid]['deleted']='del';
+//                $locations[$locid]['deleted']='del';
                 $this->load->model('artwork_model');
                 $this->artwork_model->_artlocation_log($row['artwork_id'], $row['artwork_art_id'], 'Delete Location');
-                break;
+                if ($artwork_art_id > 0) {
+                    $deleted[] = [
+                        'entity' => 'artlocation',
+                        'id' => $artwork_art_id,
+                    ];
+                }
+            } else {
+                $row['art_ordnum'] = $locnum;
+                $newlocations[]=$row;
+                $locnum++;
             }
             $locid++;
         }
@@ -207,16 +247,11 @@ Class Artlead_model extends MY_Model
             $out['msg']='Art Location Not Found';
             return $out;
         }
-        $leadorder['artlocations']=$locations;
+        $leadorder['artlocations']=$newlocations;
+        $leadorder['delrecords']=$deleted;
         usersession($ordersession, $leadorder);
         $out['result']=$this->success_result;
-        $outloc=array();
-        foreach ($locations as $row) {
-            if ($row['deleted']=='') {
-                $outloc[]=$row;
-            }
-        }
-        $out['artlocations']=$outloc;
+        $out['artlocations']=$newlocations;
         return $out;
     }
 
@@ -735,7 +770,7 @@ Class Artlead_model extends MY_Model
     }
 
     public function save_artproof($proofs, $artwork_id, $user_id) {
-        $out=array('result'=>$this->error_result);
+        $out = ['result' => $this->error_result];
         // Get OLD proofs
         $this->db->select('artwork_proof_id, approved, source_name');
         $this->db->from('ts_artwork_proofs');
@@ -757,37 +792,40 @@ Class Artlead_model extends MY_Model
         $fullpreload=$this->config->item('upload_path_preload');
         $numpp=1;
         foreach ($proofs as $row) {
-            if ($row['deleted']!='') {
-                if ($row['artwork_proof_id']>0) {
-                    // add data for delete
-                    $this->db->select('p.source_name, o.order_id');
-                    $this->db->from('ts_artwork_proofs p');
-                    $this->db->join('ts_artworks a','a.artwork_id=p.artwork_id');
-                    $this->db->join('ts_orders o','o.order_id=a.order_id');
-                    $this->db->where('p.artwork_proof_id', $row['artwork_proof_id']);
-                    $delres=$this->db->get()->row_array();
-                    if (isset($delres['order_id'])) {
-                        $artsyncdoc[]=array(
-                            'user_id'=>$user_id,
-                            'order_id'=>$delres['order_id'],
-                            'operation'=>'delete',
-                            'proofdoc_link'=>$delres['source_name'],
-                        );
-                    }
-                    $this->db->where('artwork_proof_id', $row['artwork_proof_id']);
-                    $this->db->delete('ts_artwork_proofs');
-                }
-            } else {
+//            if ($row['deleted']!='') {
+//                if ($row['artwork_proof_id']>0) {
+//                    // add data for delete
+//                    $this->db->select('p.source_name, o.order_id');
+//                    $this->db->from('ts_artwork_proofs p');
+//                    $this->db->join('ts_artworks a','a.artwork_id=p.artwork_id');
+//                    $this->db->join('ts_orders o','o.order_id=a.order_id');
+//                    $this->db->where('p.artwork_proof_id', $row['artwork_proof_id']);
+//                    $delres=$this->db->get()->row_array();
+//                    if (isset($delres['order_id'])) {
+//                        $artsyncdoc[]=array(
+//                            'user_id'=>$user_id,
+//                            'order_id'=>$delres['order_id'],
+//                            'operation'=>'delete',
+//                            'proofdoc_link'=>$delres['source_name'],
+//                        );
+//                    }
+//                    $this->db->where('artwork_proof_id', $row['artwork_proof_id']);
+//                    $this->db->delete('ts_artwork_proofs');
+//                }
+//            } else {
+
                 $saverow=0;
-                $docdata = extract_filename($row['src']);
                 if ($row['artwork_proof_id']<0) {
+                    $docdata = extract_filename($row['src']);
                     // Artwork Folder
                     $proofdocsrc = str_replace($shortpreload, $fullpreload, $row['src']);
                     if (file_exists($proofdocsrc)) {
                         $this->_artworkfolder($fullpath, $artwork_id);
                         // New Proof Doc
                         // $purename=  str_replace($fullpreload, '', $proofdocsrc);
-                        $purename = ($orderdata['brand']=='SR' ? 'SR' : 'BT').$orderdata['order_num'].'_proof_'.str_pad($numpp,2,'0', STR_PAD_LEFT).'.'.$docdata['ext'];
+//                        $purename = ($orderdata['brand']=='SR' ? 'SR' : 'BT').$orderdata['order_num'].'_proof_'.str_pad($numpp,2,'0', STR_PAD_LEFT).'.'.$docdata['ext'];
+                        $mtime = microtime(true);
+                        $purename = $artwork_id.'_proof_'.str_replace('.','_', $mtime).'.'.$docdata['ext'];
                         $target_file=$fullpath.$artwork_id.'/'.$purename;
                         $cpres=@copy($proofdocsrc,$target_file);
                         if ($cpres) {
@@ -796,18 +834,19 @@ Class Artlead_model extends MY_Model
                         }
                     }
                 } else {
-                    $newname = $artwork_id.'/'.($orderdata['brand']=='SR' ? 'SR' : 'BT').$orderdata['order_num'].'_proof_'.str_pad($numpp,2,'0', STR_PAD_LEFT).'.'.$docdata['ext'];
-                    if ($newname!==$row['proof_name']) {
-                        $proofdocsrc = str_replace($shrtpath, $fullpath, $row['src']);
-                        $target_file=$fullpath.$newname;
-                        $cpres=@copy($proofdocsrc,$target_file);
-                        if ($cpres) {
-                            $saverow=1;
-                            $row['src']=$shrtpath.$newname;
-                        }
-                    } else {
-                        $saverow=1;
-                    }
+                    $saverow=1;
+//                    $newname = $artwork_id.'/'.($orderdata['brand']=='SR' ? 'SR' : 'BT').$orderdata['order_num'].'_proof_'.str_pad($numpp,2,'0', STR_PAD_LEFT).'.'.$docdata['ext'];
+//                    if ($newname!==$row['proof_name']) {
+//                        $proofdocsrc = str_replace($shrtpath, $fullpath, $row['src']);
+//                        $target_file=$fullpath.$newname;
+//                        $cpres=@copy($proofdocsrc,$target_file);
+//                        if ($cpres) {
+//                            $saverow=1;
+//                            $row['src']=$shrtpath.$newname;
+//                        }
+//                    } else {
+//                        $saverow=1;
+//                    }
                 }
                 if ($saverow==1) {
                     $this->db->set('updated_user',$user_id);
@@ -850,7 +889,7 @@ Class Artlead_model extends MY_Model
                     }
                     $numpp++;
                 }
-            }
+            //}
         }
         $out['result']=$this->success_result;
         // Build ART Sync doc
@@ -911,6 +950,88 @@ Class Artlead_model extends MY_Model
         return $out;
     }
 
+    public function save_artproof_options($proofs, $artwork_id, $user_id)
+    {
+        $out = ['result' => $this->error_result];
+        $artsyncdoc=[];
+        if (isset($proofs['options']) && count($proofs['options'])>0) {
+            // Full and Short proofs
+            $fullpath=$this->config->item('artwork_proofs');
+            $shrtpath=$this->config->item('artwork_proofs_relative');
+            $shortpreload = $this->config->item('pathpreload');
+            $fullpreload=$this->config->item('upload_path_preload');
+            foreach ($proofs['options'] as $option) {
+                $docs = $option['data'];
+                foreach ($docs as $doc) {
+                    $upload = 0;
+                    if ($doc['artwork_proof_id']<0) {
+                        // New Doc
+                        $docdata = extract_filename($doc['src']);
+                        $proofdocsrc = str_replace($shortpreload, $fullpreload, $doc['src']);
+                        if (file_exists($proofdocsrc)) {
+                            $this->_artworkfolder($fullpath, $artwork_id);
+                            $mtime = microtime(true);
+                            $purename = $artwork_id.'_proof_'.str_replace('.','_', $mtime).'.'.$docdata['ext'];
+                            // $purename = ($orderdata['brand']=='SR' ? 'SR' : 'BT').$orderdata['order_num'].'_proof_'.str_pad($numpp,2,'0', STR_PAD_LEFT).'.'.$docdata['ext'];
+                            $target_file=$fullpath.$artwork_id.'/'.$purename;
+                            $cpres=@copy($proofdocsrc,$target_file);
+                            if ($cpres) {
+                                $upload = 1;
+                                $doc['src']=$shrtpath.$artwork_id.'/'.$purename;
+                            }
+                        }
+                    } else {
+                        $upload = 1;
+                    }
+                    if ($upload==1) {
+                        $this->db->set('updated_user',$user_id);
+                        $this->db->set('proof_ordnum',$doc['proof_ordnum']);
+                        if (isset($doc['src'])) {
+                            $this->db->set('proof_name',$doc['src']);
+                        }
+                        if (isset($doc['sended'])) {
+                            $this->db->set('sended',$doc['sended']);
+                        }
+                        if (isset($doc['sended_time'])) {
+                            $this->db->set('sended_time',$doc['sended_time']);
+                        }
+                        if (isset($doc['approved'])) {
+                            $this->db->set('approved',$doc['approved']);
+                        }
+                        if (isset($doc['approved_time'])) {
+                            $this->db->set('approved_time',$doc['approved_time']);
+                        }
+                        if (isset($doc['source_name'])) {
+                            $this->db->set('source_name', $doc['source_name']);
+                        }
+                        if (isset($doc['proofdoc_link']) && !empty($doc['proofdoc_link'])) {
+                            $this->db->set('proofdoc_link', $doc['proofdoc_link']);
+                        }
+                        $this->db->set('option', $option['option']);
+                        if ($doc['artwork_proof_id']<=0) {
+                            $this->db->set('artwork_id',$artwork_id);
+                            $this->db->set('created_user',$user_id);
+                            $this->db->set('created_time',date('Y-m-d H:i:s'));
+                            $this->db->insert('ts_artwork_proofs');
+                            $retval=$this->db->insert_id();
+                            $this->db->select('order_id');
+                            $this->db->from('ts_artworks');
+                            $this->db->where('artwork_id', $artwork_id);
+                            $insres=$this->db->get()->row_array();
+                        } else {
+                            $this->db->where('artwork_proof_id',$doc['artwork_proof_id']);
+                            $this->db->update('ts_artwork_proofs');
+                            $retval=$doc['artwork_proof_id'];
+                        }
+                    }
+                }
+            }
+        }
+        $out['artsyncdoc'] = $artsyncdoc;
+        $out['result']=$this->success_result;
+        return $out;
+    }
+
     private function _save_proofdoc($proofdoc, $artwork_id, $user_id) {
         $out=array('result'=>$this->error_result, 'msg'=>$this->init_msg);
 
@@ -966,6 +1087,9 @@ Class Artlead_model extends MY_Model
             }
             if (isset($proofdoc['proofdoc_link']) && !empty($proofdoc['proofdoc_link'])) {
                 $this->db->set('proofdoc_link', $proofdoc['proofdoc_link']);
+            }
+            if (isset($proofdoc['option'])) {
+                $this->db->set('option', $proofdoc['option']);
             }
             if ($proofdoc['artwork_proof_id'] <= 0) {
                 $this->db->set('artwork_id', $artwork_id);
@@ -1043,6 +1167,7 @@ Class Artlead_model extends MY_Model
                             @copy($srcname,$destname);
                             $location['logo_src']=$path_sh.$artwork_id.'/'.$purefile;
                             $location['redraw_time']=time();
+                            $location['source_title'] = $loc['source_title'];
                             if ($loc['redrawvect']==0) {
                                 // Make source vectorized
                                 $location['logo_vectorized']=$path_sh.$artwork_id.'/'.$purefile;
@@ -1541,6 +1666,61 @@ Class Artlead_model extends MY_Model
         return $out;
     }
 
+    public function save_claymodels_options($claydocs, $artwork_id, $user_id)
+    {
+        $out=['result' => $this->error_result, 'msg' => $this->init_msg];
+        // Paths
+        $fullpath=$this->config->item('clay_models');
+        $shrtpath=$this->config->item('clay_models_relative');
+        $shortpreload = $this->config->item('pathpreload');
+        $fullpreload=$this->config->item('upload_path_preload');
+        if (createPath($shrtpath)) {
+            foreach ($claydocs['options'] as $option) {
+                $docs = $option['data'];
+                foreach ($docs as $claydoc) {
+                    $rowadd = 0;
+                    if ($claydoc['artwork_clay_id'] < 0) {
+                        $claydocname = str_replace($shortpreload, '', $claydoc['clay_link']);
+                        $docdata = extract_filename($claydoc['clay_link']);
+                        $filesrc = $fullpreload.$claydocname;
+                        $mtime = microtime(true);
+                        $targname = $artwork_id.'_clay_'.str_replace('.','_', $mtime).'.'.$docdata['ext'];
+                        $filetrg = $fullpath.$targname;
+                        $cpres = @copy($filesrc, $filetrg);
+                        if ($cpres) {
+                            $rowadd=1;
+                            $claydoc['clay_link'] = $shrtpath.$targname;
+                        }
+                    } else {
+                        $rowadd = 1;
+                    }
+                    if ($rowadd==1) {
+                        $this->db->set('numpp', $claydoc['numpp']);
+                        $this->db->set('clay_link', $claydoc['clay_link']);
+                        $this->db->set('clay_source', $claydoc['clay_source']);
+                        $this->db->set('clay_send', $claydoc['clay_send']);
+                        $this->db->set('clay_sendtime', $claydoc['clay_sendtime']);
+                        $this->db->set('clay_approved', $claydoc['clay_approved']);
+                        $this->db->set('clay_approvetime', $claydoc['clay_approvetime']);
+                        $this->db->set('clay_option', $option['clay_option']);
+                        if ($claydoc['artwork_clay_id'] < 0) {
+                            $this->db->set('add_user', $user_id);
+                            $this->db->set('add_time', date('Y-m-d H:i:s'));
+                            $this->db->set('artwork_id', $artwork_id);
+                            $this->db->insert('ts_artwork_clays');
+                        } else {
+                            $this->db->where('artwork_clay_id', $claydoc['artwork_clay_id']);
+                            $this->db->set('update_user', $user_id);
+                            $this->db->update('ts_artwork_clays');
+                        }
+                    }
+                }
+            }
+            $out['result'] = $this->success_result;
+        }
+        return $out;
+    }
+
     public function get_previews($artwork_id, $order_num) {
         $this->db->select('*');
         $this->db->from('ts_artwork_previews');
@@ -1685,6 +1865,61 @@ Class Artlead_model extends MY_Model
                             $this->db->update('ts_artwork_previews');
                         }
                         $numpp++;
+                    }
+                }
+            }
+            $out['result'] = $this->success_result;
+        }
+        return $out;
+    }
+
+    public function save_previewpics_options($previewdocs, $artwork_id, $user_id)
+    {
+        $out=['result' => $this->error_result, 'msg' => $this->init_msg];
+        // Paths
+        $fullpath=$this->config->item('preview_pics');
+        $shrtpath=$this->config->item('preview_pics_relative');
+        $shortpreload = $this->config->item('pathpreload');
+        $fullpreload=$this->config->item('upload_path_preload');
+        if (createPath($shrtpath)) {
+            foreach ($previewdocs['options'] as $option) {
+                $docs = $option['data'];
+                foreach ($docs as $previewdoc) {
+                    $rowadd = 0;
+                    if ($previewdoc['artwork_preview_id'] < 0) {
+                        $previewdocname = str_replace($shortpreload, '', $previewdoc['preview_link']);
+                        $docdata = extract_filename($previewdocname);
+                        $filesrc = $fullpreload.$previewdocname;
+                        $mtime = microtime(true);
+                        $targname = $artwork_id.'_preview_'.str_replace('.','_', $mtime).'.'.$docdata['ext'];
+                        $filetrg = $fullpath.$targname;
+                        $cpres = @copy($filesrc, $filetrg);
+                        if ($cpres) {
+                            $rowadd=1;
+                            $previewdoc['preview_link'] = $shrtpath.$targname;
+                        }
+                    } else {
+                        $rowadd = 1;
+                    }
+                    if ($rowadd==1) {
+                        $this->db->set('numpp', $previewdoc['numpp']);
+                        $this->db->set('preview_link', $previewdoc['preview_link']);
+                        $this->db->set('preview_source', $previewdoc['preview_source']);
+                        $this->db->set('preview_send', $previewdoc['preview_send']);
+                        $this->db->set('preview_sendtime', $previewdoc['preview_sendtime']);
+                        $this->db->set('preview_approved', $previewdoc['preview_approved']);
+                        $this->db->set('preview_approvetime', $previewdoc['preview_approvetime']);
+                        $this->db->set('preview_option', $option['preview_option']);
+                        if ($previewdoc['artwork_preview_id'] < 0) {
+                            $this->db->set('add_user', $user_id);
+                            $this->db->set('add_time', date('Y-m-d H:i:s'));
+                            $this->db->set('artwork_id', $artwork_id);
+                            $this->db->insert('ts_artwork_previews');
+                        } else {
+                            $this->db->where('artwork_preview_id', $previewdoc['artwork_preview_id']);
+                            $this->db->set('update_user', $user_id);
+                            $this->db->update('ts_artwork_previews');
+                        }
                     }
                 }
             }
@@ -1871,6 +2106,98 @@ Class Artlead_model extends MY_Model
         }
     }
 
+    public function get_claymodelsnew($artwork_id)
+    {
+        $out = ['historical' => 0, 'options' => [], 'clays' => []];
+        $this->db->select('clay_option, count(artwork_clay_id) as cnt, max(clay_approved) as approved')->from('ts_artwork_clays')->where('artwork_id', $artwork_id)->group_by('clay_option')->having('cnt > ', 0)->order_by('clay_option','desc');
+        $options = $this->db->get()->result_array();
+        if (count($options) > 0) {
+            if ($options[0]['clay_option']==null) {
+                $out['historical'] = 1;
+                // Get Clays
+                $this->db->select('*');
+                $this->db->from('ts_artwork_clays');
+                $this->db->where('artwork_id', $artwork_id);
+                $this->db->order_by('numpp');
+                $rows = $this->db->get()->result_array();
+                $claydocs = [];
+                foreach ($rows as $row) {
+                    $newname = 'clay_'.str_pad($row['numpp'],2,'0',STR_PAD_LEFT);
+                    $row['out_proofname'] = $newname;
+                    $row['deleted'] = '';
+                    $claydocs[] = $row;
+                }
+                $out['clays'] = $claydocs;
+            } else {
+                $clayidx = 0;
+                foreach ($options as $option) {
+                    $this->db->select('*');
+                    $this->db->from('ts_artwork_clays');
+                    $this->db->where('artwork_id', $artwork_id);
+                    $this->db->where('clay_option', $option['clay_option']);
+                    $this->db->order_by('numpp');
+                    $rows = $this->db->get()->result_array();
+                    $claydocs = [];
+                    foreach ($rows as $row) {
+                        $newname = 'clay_'.str_pad($row['numpp'],2,'0',STR_PAD_LEFT);
+                        $row['out_proofname'] = $newname;
+                        $row['deleted'] = '';
+                        $claydocs[] = $row;
+                    }
+                    $options[$clayidx]['data'] = $claydocs;
+                    $clayidx++;
+                }
+                $out['options'] = $options;
+            }
+        }
+        return $out;
+    }
+
+    public function get_previewsnew($artwork_id) {
+        $out = ['historical' => 0, 'options' => [], 'previews' => []];
+        $this->db->select('preview_option, count(artwork_preview_id) as cnt, max(preview_approved) as approved')->from('ts_artwork_previews')->where('artwork_id', $artwork_id)->group_by('preview_option')->having('cnt > ', 0)->order_by('preview_option','desc');
+        $options = $this->db->get()->result_array();
+        if (count($options) > 0) {
+            if ($options[0]['preview_option']==null) {
+                $out['historical'] = 1;
+                $this->db->select('*');
+                $this->db->from('ts_artwork_previews');
+                $this->db->where('artwork_id', $artwork_id);
+                $this->db->order_by('numpp');
+                $rows = $this->db->get()->result_array();
+                $previews = [];
+                foreach ($rows as $row) {
+                    $newname = 'preview_'.str_pad($row['numpp'], 2, '0', STR_PAD_LEFT);
+                    $row['out_proofname'] = $newname;
+                    $row['deleted'] = '';
+                    $previews[] = $row;
+                }
+                $out['previews'] = $previews;
+            } else {
+                $previdx = 0;
+                foreach ($options as $option) {
+                    $this->db->select('*');
+                    $this->db->from('ts_artwork_previews');
+                    $this->db->where('artwork_id', $artwork_id);
+                    $this->db->where('preview_option', $option['preview_option']);
+                    $this->db->order_by('numpp');
+                    $rows = $this->db->get()->result_array();
+                    $previews = [];
+                    foreach ($rows as $row) {
+                        $newname = 'preview_'.str_pad($row['numpp'], 2, '0', STR_PAD_LEFT);
+                        $row['out_proofname'] = $newname;
+                        $row['deleted'] = '';
+                        $previews[] = $row;
+                    }
+                    $options[$previdx]['data'] = $previews;
+                    $previdx++;
+                }
+                $out['options'] = $options;
+            }
+        }
+        return $out;
+    }
+
     public function netpodata_export()
     {
         echo 'SECURE '.$this->config->item('netexportsecure').' URL '.$this->config->item('netpoexportdata').PHP_EOL;
@@ -1999,6 +2326,1133 @@ Class Artlead_model extends MY_Model
             }
 //        }
         return true;
+    }
+
+    public function get_fulfillment_history($order_id)
+    {
+        $this->db->select('o.*, v.vendor_name as vendorname')->from('ts_netdata_orders o')->join('vendors v','v.vendor_id=o.vendor_id','left')->where('o.order_id', $order_id)->order_by('o.po_code');
+        $orders = $this->db->get()->result_array();
+        $ordidx = 0;
+        foreach ($orders as $order) {
+            if (empty($order['vendor_id'])) {
+                $orders[$ordidx]['vendorname'] = $order['vendor_name'];
+            }
+            // Get Methods
+            $methods = $this->db->select('*')->from('ts_netdata_methods')->where('netdata_order_id', $order['netdata_order_id'])->get()->result_array();
+            // Get Items
+            $items = $this->db->select('i.*, (i.item_qty*i.item_price) as subtotal')->from('ts_netdata_items i')->where('i.netdata_order_id', $order['netdata_order_id'])->get()->result_array();
+            $orders[$ordidx]['methods'] = $methods;
+            $orders[$ordidx]['items'] = $items;
+            $ordidx++;
+        }
+        return $orders;
+    }
+
+    public function update_podata()
+    {
+        $fullpath=$this->config->item('upload_netpoart');
+        $shrtpath=$this->config->item('upload_netpoart_relative');
+        $this->db->select('*')->from('ts_netdata_orders')->where('order_num > ', 60000);
+        $orders = $this->db->get()->result_array();
+        foreach ($orders as $order) {
+            if (!empty($order['po_attach_path'])) {
+                // Check that file exist
+                if (!file_exists(str_replace($shrtpath, $fullpath, $order['po_attach_path']))) {
+                    $this->db->where('netdata_order_id', $order['netdata_order_id']);
+                    $this->db->set('po_attach_name', null);
+                    $this->db->set('po_attach_path', null);
+                    $this->db->update('ts_netdata_orders');
+                }
+            } else {
+                $newfilename = 'BLUETRACK_PO_BT'.$order['order_num'].$order['po_code'].'.pdf';
+                if (file_exists($fullpath.$newfilename)) {
+                    $this->db->where('netdata_order_id', $order['netdata_order_id']);
+                    $this->db->set('po_attach_name', $newfilename);
+                    $this->db->set('po_attach_path', $shrtpath.$newfilename);
+                    $this->db->update('ts_netdata_orders');
+                }
+            }
+        }
+    }
+
+    public function show_atproofdocnew($leadorder, $artwork_proof_id, $ordersession)
+    {
+        $out = ['result'=>$this->error_result, 'msg'=>$this->init_msg];
+        $options = $leadorder['artproofs']['options'];
+        $found=0;
+        $pidx=0;
+        foreach ($options as $option) {
+            $docs = $option['data'];
+            foreach ($docs as $doc) {
+                if ($doc['artwork_proof_id']==$artwork_proof_id) {
+                    $out['result'] = $this->success_result;
+                    $found = 1;
+                    $out['outproof'] = $doc;
+                    break;
+                }
+            }
+            if ($found>0) {
+                break;
+            }
+        }
+        if ($found==0) {
+            $out['msg']='Proof Doc Not Found';
+        } else {
+            usersession($ordersession, $leadorder);
+        }
+        return $out;
+    }
+
+    public function save_newartproofdocs($leadorder, $data, $ordersession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => $this->init_msg];
+        $artproofs = $leadorder['artproofs'];
+        $options = $artproofs['options'];
+        $found = 0;
+        $sectidx=0;
+        foreach ($options as $option) {
+            if ($option['option']==$data['section']) {
+                $found = 1;
+                break;
+            } else {
+                $sectidx++;
+            }
+        }
+        if ($found==0) {
+            $options[] = [
+                'option' => $data['section'],
+                'cnt' => 0,
+                'aprt' => 0,
+                'sendt' => 0,
+                'data' => [],
+            ];
+            $sectidx=count($options)-1;
+        }
+        // Change option
+        $options[$sectidx]['cnt']+=1;
+        // Add Data
+        $docs = $options[$sectidx]['data'];
+        $newidx = count($docs) + 1;
+        $newid = 0;
+        foreach ($docs as $doc) {
+            if ($doc['artwork_proof_id'] < $newid) {
+                $newid = $doc['artwork_proof_id'];
+            }
+        }
+        $newid=$newid-1;
+        $newdoc = [
+            'artwork_proof_id' => $newid,
+            'created_time' => date('Y-m-d H:i:s'),
+            'proof_ordnum' => $newidx,
+            'sended' => 0,
+            'sended_time' => 0,
+            'approved' => 0,
+            'approved_time' => 0,
+            'source_name' => $data['sourcename'],
+            'proofdoc_link' => '',
+            'src' => $this->config->item('pathpreload').$data['proofdoc'],
+            'option' => $data['section'],
+        ];
+        $docs[] = $newdoc;
+        $options[$sectidx]['data'] = $docs;
+        $artproofs['options'] = $options;
+        $leadorder['artproofs'] = $artproofs;
+        // Save result
+        usersession($ordersession, $leadorder);
+        $out['result'] = $this->success_result;
+        return $out;
+    }
+
+    public function remove_newproofdocs($leadorder, $data, $ordersession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'Proof Num dosn\'t exist'];
+        $artproofs = $leadorder['artproofs'];
+        $deleted = $leadorder['delrecords'];
+        $options = $artproofs['options'];
+        $historical = $artproofs['historical'];
+        $found = 0;
+        if ($historical==1) {
+            $proofs = $artproofs['proofs'];
+            $newproofs = [];
+            $numpp = 1;
+            foreach ($proofs as $proof) {
+                if ($proof['artwork_proof_id'] == $data['artproof']) {
+                    $found = 1;
+                    if ($data['artproof'] > 0) {
+                        $deleted[] = [
+                            'entity' => 'proofdocs',
+                            'id' => $proof['artwork_proof_id'],
+                        ];
+                    }
+                } else {
+                    $proof['proof_ordnum'] = $numpp;
+                    $newproofs[] = $proof;
+                    $numpp++;
+                }
+            }
+            if ($found==1) {
+                $artproofs['proofs'] = $newproofs;
+                $leadorder['artproofs'] = $artproofs;
+                $leadorder['delrecords'] = $deleted;
+                // Save result
+                usersession($ordersession, $leadorder);
+                $out['result'] = $this->success_result;
+            }
+        } else {
+            $sectidx=0;
+            foreach ($options as $option) {
+                if ($option['option']==$data['section']) {
+                    $found = 1;
+                    break;
+                } else {
+                    $sectidx++;
+                }
+            }
+            if ($found==1) {
+                $docs = $options[$sectidx]['data'];
+                $found = 0;
+                $newdocs = [];
+                $docnum = 1;
+                foreach ($docs as $doc) {
+                    if ($doc['artwork_proof_id'] == $data['artproof']) {
+                        $found = 1;
+                        if ($data['artproof'] > 0) {
+                            $deleted[] = [
+                                'entity' => 'proofdocs',
+                                'id' => $doc['artwork_proof_id'],
+                            ];
+                        }
+                    } else {
+                        $doc['proof_ordnum'] = $docnum;
+                        $newdocs[] = $doc;
+                        $docnum++;
+                    }
+                }
+                if ($found==1) {
+                    $options[$sectidx]['data'] = $newdocs;
+                    if (count($newdocs)==0) {
+                        // Rebuild options
+                        $newoptions = [];
+                        foreach ($options as $option) {
+                            if ($option['option']!=$data['section']) {
+                                $newoptions[] = $option;
+                            }
+                        }
+                        $options = $newoptions;
+                    }
+                    $artproofs['options'] = $options;
+                    $leadorder['artproofs'] = $artproofs;
+                    $leadorder['delrecords'] = $deleted;
+                    // Save result
+                    usersession($ordersession, $leadorder);
+                    $out['result'] = $this->success_result;
+                }
+            }
+        }
+        return $out;
+    }
+
+    public function newproofdocs_approve($leadorder, $data, $ordersession) {
+        $out = ['result' => $this->error_result, 'msg' => $this->init_msg];
+        $artproofs = $leadorder['artproofs'];
+        $options = $artproofs['options'];
+        $found = 0;
+        if ($artproofs['historical']==1) {
+            $proofs = $artproofs['proofs'];
+            $proofidx = 0;
+            foreach ($proofs as $proof) {
+                if ($proof['artwork_proof_id'] == $data['proofdoc']) {
+                    $found = 1;
+                    if ($data['newapprov']==1) {
+                        $proofs[$proofidx]['approved'] = 1;
+                        $proofs[$proofidx]['approved_time'] = time();
+                    } else {
+                        $proofs[$proofidx]['approved'] = 0;
+                        $proofs[$proofidx]['approved_time'] = 0;
+                    }
+                    break;
+                } else {
+                    $proofidx++;
+                }
+            }
+            if ($found==1) {
+                $out['result'] = $this->success_result;
+                $heads = $artproofs['head'];
+                $docsappr = 0;
+                $mintime = 0;
+                foreach ($proofs as $proof) {
+                    if ($proof['approved_time'] > 0) {
+                        $docsappr = 1;
+                        if ($mintime==0) {
+                            $mintime = $proof['approved_time'];
+                        } else {
+                            if ($mintime > $proof['approved_time']) {
+                                $mintime = $proof['approved_time'];
+                            }
+                        }
+                    }
+                }
+                if ($docsappr==1) {
+                    $heads['status'] = 'Approved';
+                    $heads['class'] = 'approval';
+                    $dtime = (time() - $mintime) / (24*60*60);
+                    $heads['apprtime'] = round($dtime, 0, PHP_ROUND_HALF_DOWN).'d';
+                } else {
+                    $heads['status'] = 'Not Approved';
+                    $heads['class'] = 'notapproval';
+                    $heads['apprtime'] = '';
+                }
+                $artproofs['head'] = $heads;
+                $artproofs['proofs'] = $proofs;
+                $leadorder['artproofs'] = $artproofs;
+                usersession($ordersession, $leadorder);
+                $out['heads'] = $heads;
+            }
+        } else {
+            $sectidx=0;
+            foreach ($options as $option) {
+                if ($option['option']==$data['section']) {
+                    $found = 1;
+                    break;
+                } else {
+                    $sectidx++;
+                }
+            }
+            if ($found==1) {
+                $docs = $options[$sectidx]['data'];
+                $docidx = 0;
+                foreach ($docs as $doc) {
+                    if ($data['newapprov']==1) {
+                        $docs[$docidx]['approved'] = 1;
+                        $docs[$docidx]['approved_time'] = time();
+                    } else {
+                        $docs[$docidx]['approved'] = 0;
+                        $docs[$docidx]['approved_time'] = 0;
+                    }
+                    $docidx++;
+                }
+                $options[$sectidx]['data'] = $docs;
+                if ($data['newapprov']==1) {
+                    $options[$sectidx]['aprt'] = time();
+                } else {
+                    $options[$sectidx]['aprt'] = 0;
+                }
+                $artproofs['options'] = $options;
+                $heads = $artproofs['head'];
+                $docsappr = 0;
+                $mintime = 0;
+                foreach ($options as $option) {
+                    if ($option['aprt'] > 0) {
+                        $docsappr = 1;
+                        if ($mintime==0) {
+                            $mintime = $option['aprt'];
+                        } else {
+                            if ($mintime > $option['aprt']) {
+                                $mintime = $option['aprt'];
+                            }
+                        }
+                    }
+                }
+                if ($docsappr==1) {
+                    $heads['status'] = 'Approved';
+                    $heads['class'] = 'approval';
+                    $dtime = (time() - $mintime) / (24*60*60);
+                    $heads['apprtime'] = round($dtime, 0, PHP_ROUND_HALF_DOWN).'d';
+                } else {
+                    $heads['status'] = 'Not Approved';
+                    $heads['class'] = 'notapproval';
+                    $heads['apprtime'] = '';
+                }
+                $artproofs['head'] = $heads;
+                $leadorder['artproofs'] = $artproofs;
+                $out['result'] = $this->success_result;
+                $out['heads'] = $heads;
+                usersession($ordersession, $leadorder);
+            }
+        }
+        return $out;
+    }
+
+    public function profdocsopen($leadorder, $data, $ordersession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'Documents Not Found'];
+        $artproofs = $leadorder['artproofs'];
+        $options = $artproofs['options'];
+        $sections = explode('|', $data['sections']);
+        $senddocs = [];
+        foreach ($sections as $section) {
+            if (!empty($section)) {
+                foreach ($options as $option) {
+                    if ($option['option']==$section) {
+                        $docs = $option['data'];
+                        foreach ($docs as $doc) {
+                            $senddocs[] = [
+                                'label' => $doc['source_name'],
+                                'link' => $doc['src'],
+                            ];
+                        }
+                    }
+                }
+            }
+        }
+        $tt = 1;
+        if (count($senddocs)>0) {
+            $out['result'] = $this->success_result;
+            $out['docs'] = $senddocs;
+        }
+        return $out;
+    }
+
+    public function prepare_newproofdocapproveemail($leadorder, $template, $user_id, $ordersession)
+    {
+        $out = ['result'=>$this->error_result, 'msg'=>$this->init_msg];
+        $proofdocs=$leadorder['artproofs'];
+        $order_system=$leadorder['order_system'];
+        if ($order_system=='new') {
+            $contacts=$leadorder['contacts'];
+        } else {
+            $order=$leadorder['order'];
+            $contacts=array(
+                array(
+                    'contact_name'=>$order['customer_name'],
+                    'contact_emal'=>$order['customer_email'],
+                    'contact_art'=>1,
+                )
+            );
+        }
+
+        $order=$leadorder['order'];
+        $artwork=$leadorder['artwork'];
+        $found=0;
+//        foreach ($proofdocs as $row) {
+//            if ($row['deleted']=='' && $row['senddoc']==1) {
+//                $found++;
+//            }
+//        }
+//        if ($found==0) {
+//            $out['msg']='Check Proofs for Sending';
+//            return $out;
+//        }
+        // Analise contacts
+        $emails=array();
+        foreach ($contacts as $row) {
+            if ($row['contact_art']==1 && valid_email_address($row['contact_emal'])) {
+                $emails[]=array(
+                    'contact_name'=>$row['contact_name'],
+                    'contact_emal'=>$row['contact_emal'],
+                );
+            }
+        }
+        if (count($emails)==0) {
+            $out['msg']='Mark Contact email for Proof Docs Notification';
+            return $out;
+        }
+        $tomail='';
+        foreach ($emails as $row) {
+            $tomail.=$row['contact_emal'].',';
+        }
+        $out['customer_email']=substr($tomail,0,-1);
+        $this->load->model('user_model');
+        $this->load->model('email_model');
+        $userdat = $this->user_model->get_user_data($user_id);
+        $user_name = $userdat['user_name'];
+        $this->load->model('email_model');
+        $mail_template = $this->email_model->get_emailtemplate_byname($template);
+        if ($leadorder['order']['brand']=='SR') {
+            $msgdat = "SR" . $order['order_num'];
+        } else {
+            $msgdat = "BT" . $order['order_num'];
+        }
+        $doc_type = 'Order';
+        $itemname = $order['order_items'];
+        $message = $mail_template['email_template_body'];
+        $message = str_replace('<<customer_name>>', $order['customer_name'], $message);
+        $message = str_replace('<<item_name>>', $itemname, $message);
+        $message = str_replace('<<user_name>>', $user_name, $message);
+        $message = str_replace('<<document_type>>', $doc_type, $message);
+        $subj = str_replace('<<order_number>>', $msgdat, $mail_template['email_template_subject']);
+        $subj = str_replace('<<document_type>>', $doc_type, $subj);
+        $subj = str_replace('<<item_name>>', $itemname, $subj);
+        $out['result']=$this->success_result;
+        $out['artwork_id']=$artwork['artwork_id'];
+        $out['subject']=$subj;
+        $out['message']=$message;
+        usersession($ordersession, $leadorder);
+        return $out;
+    }
+
+    public function send_newartproofmail($data, $leadorder, $user_id, $ordersession)
+    {
+        $out=array('result'=>$this->error_result, 'msg'=>$this->init_msg);
+        $artproofs = $leadorder['artproofs'];
+        $this->load->model('artproof_model');
+        $artwork=$leadorder['artwork'];
+        $artwork_id=$artwork['artwork_id'];
+        if ($artwork_id < 0) {
+            $out['msg']='Please, save order before send Proof Docs';
+            return $out;
+        }
+        $this->load->model('user_model');
+        $this->load->model('artwork_model');
+        $sections = [];
+        $proofdocs = [];
+        if (intval($data['historical'])==1) {
+            $proofdocs = explode('|', $data['proofdocs']);
+        } else {
+            $sections = explode('|', $data['sections']);
+        }
+        /* Check Data */
+        if (empty($data['from'])) {
+            $out['msg']='Enter Sender Email';
+            return $out;
+        }
+        if (empty($data['customer'])) {
+            $out['msg']='Enter Customer Email';
+            return $out;
+        }
+        if (empty($data['subject'])) {
+            $out['msg']='Enter Message Subject';
+            return $out;
+        }
+        if (empty($data['message'])) {
+            $out['msg']='Enter Message Body';
+            return $out;
+        }
+        $toarray = explode(',', $data['customer']);
+        foreach ($toarray as $row) {
+            if (!valid_email_address(trim($row))) {
+                $out['msg'] = $row . ' Is not Valid';
+                return $out;
+            }
+        }
+        if (!empty($data['cc'])) {
+            $ccarray = explode(',', $data['cc']);
+            foreach ($ccarray as $row) {
+                if (!valid_email_address(trim($row))) {
+                    $out['msg'] = 'BCC Email Address ' . $row . ' Is not Valid';
+                    return $out;
+                }
+            }
+        }
+        $attachments = array();
+        $attachlink = array();
+        $proofurl = $this->config->item('newprooflnk');
+        if (intval($data['historical'])==1) {
+            $proofs = $artproofs['proofs'];
+            foreach ($proofdocs as $proofdoc) {
+                foreach ($proofs as $proof) {
+                    if ($proof['artwork_proof_id']==$proofdoc) {
+                        $proof['sended']=1;
+                        $proof['sended_time']=time();
+                        $proof['proofdoc_link']=(empty($proof['proofdoc_link']) ? uniq_link(20) : $proof['proofdoc_link']);
+                        $res=$this->_save_optionproofdoc($proof, $artwork_id, $user_id);
+                        $srcpath = ($proof['artwork_proof_id'] > 0 ? $proof['proof_name'] : $proof['src']);
+                        if ($res['result']==$this->error_result) {
+                            $this->artproof_model->add_proofdoc_log($artwork_id, $user_id, $srcpath, $proof['source_name'], 'Lost Upload');
+                        } else {
+                            // if ($proof['senddoc']==1) {
+                            $this->artproof_model->add_proofdoc_log($artwork_id, $user_id, $srcpath, $proof['source_name'], 'Send Proof');
+                            array_push($attachlink, $proof['proofdoc_link']);
+                            $attachsrc = $proof['proofdoc_link'];
+                            $attachments[] = $proofurl . $attachsrc;
+//                            } else {
+//                                $this->artproof_model->add_proofdoc_log($artwork_id, $user_id, $row['src'], $row['source_name'], 'Save Proof');
+//                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            $options = $artproofs['options'];
+            foreach ($sections as $section) {
+                foreach ($options as $option) {
+                    if ($option['option']==$section) {
+                        $docs = $option['data'];
+                        foreach ($docs as $row) {
+                            $row['sended']=1;
+                            $row['sended_time']=time();
+                            $row['proofdoc_link']=(empty($row['proofdoc_link']) ? uniq_link(20) : $row['proofdoc_link']);
+                            $res=$this->_save_optionproofdoc($row, $artwork_id, $user_id);
+                            $srcpath = ($row['artwork_proof_id']>0 ? $row['proof_name'] : $row['src']);
+                            if ($res['result']==$this->error_result) {
+                                $this->artproof_model->add_proofdoc_log($artwork_id, $user_id, $srcpath, $row['source_name'], 'Lost Upload');
+                            } else {
+//                                if ($row['senddoc']==1) {
+                                    $this->artproof_model->add_proofdoc_log($artwork_id, $user_id, $srcpath, $row['source_name'], 'Send Proof');
+                                    array_push($attachlink, $row['proofdoc_link']);
+                                    $attachsrc = $row['proofdoc_link'];
+                                    $attachments[] = $proofurl . $attachsrc;
+//                                } else {
+//                                    $this->artproof_model->add_proofdoc_log($artwork_id, $user_id, $row['src'], $row['source_name'], 'Save Proof');
+//                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        // Send message
+        $this->load->library('email');
+        $brand = $leadorder['order']['brand'];
+        $sendsmtp = intval($brand=='SR' ? $this->config->item('arttasksr_smtp') : $this->config->item('arttasksb_smtp'));
+        if ($sendsmtp==1) {
+            if ($brand=='SR') {
+                $config = [
+                    'protocol'=>'smtp',
+                    'smtp_host' => $this->config->item('sr_smtp_host'),
+                    'smtp_port' => $this->config->item('sr_smtp_port'),
+                    'smtp_crypto' => $this->config->item('sr_smtp_crypto'),
+                    'smtp_user' => $this->config->item('arttasksr_user'),
+                    'smtp_pass' => $this->config->item('arttasksr_pass'),
+                    'charset'=>'utf-8',
+                    'mailtype'=>'text',
+                    'wordwrap'=>TRUE,
+                    'newline' => "\r\n",
+                ];
+            } else {
+                $config = [
+                    'protocol'=>'smtp',
+                    'smtp_host' => $this->config->item('sb_smtp_host'),
+                    'smtp_port' => $this->config->item('sb_smtp_port'),
+                    'smtp_crypto' => $this->config->item('sb_smtp_crypto'),
+                    'smtp_user' => $this->config->item('arttasksb_user'),
+                    'smtp_pass' => $this->config->item('arttasksb_pass'),
+                    'charset'=>'utf-8',
+                    'mailtype'=>'text',
+                    'wordwrap'=>TRUE,
+                    'newline' => "\r\n",
+                ];
+            }
+        } else {
+            $config = $this->config->item('email_setup');
+            $config['mailtype'] = 'text';
+        }
+        $this->email->initialize($config);
+        if ($sendsmtp==1) {
+            $this->email->from($config['smtp_user']);
+        } else {
+            $this->email->from($data['from']);
+        }
+
+        $this->email->to($data['customer']);
+        if ($data['cc'] != '') {
+            $cc = $data['cc'];
+            $this->email->cc($cc);
+        }
+        $this->email->subject($data['subject']);
+
+        if (count($attachments) == 1) {
+            $message = 'Below you will find a link to your art proof.  Please click on the link to view it:' . PHP_EOL;
+            $message.='' . PHP_EOL;
+            $message.=$attachments[0];
+        } else {
+            $message = 'Below you will find links to your art proofs.  Please click on each link to view the different pages:' . PHP_EOL;
+            $message.='' . PHP_EOL;
+            foreach ($attachments as $row) {
+                $message.=$row . PHP_EOL;
+            }
+        }
+
+        // $smessage = str_replace('<<links>>', $message, $data['message']);
+        $smessage = str_replace('&lt;<links>>', $message, $data['message']);
+
+        $this->email->message($smessage);
+
+        $histmsg = 'Art proof sent - ';
+        $histmsg.='' . count($attachments) . ' attachments';
+        $details = '';
+        foreach ($attachments as $row) {
+            $details.=$row . '<br/>' . PHP_EOL;
+        }
+        $mailres=$this->email->send();
+
+        $this->email->clear(TRUE);
+        $logoptions = array(
+            'from' => $data['from'],
+            'to' => $data['customer'],
+            'subject' => $data['subject'],
+            'message' => $data['message'],
+            'user_id' => $user_id,
+        );
+        if (!empty($data['cc'])) {
+            $logoptions['cc'] = $data['cc'];
+        }
+        if (count($attachments) > 0) {
+            $logoptions['attachments'] = $attachments;
+        }
+        $this->load->model('email_model');
+        $this->email_model->logsendmail($logoptions);
+
+        // $proofdat = $this->artwork_model->get_artproofs($artwork_id);
+        $proofdat = $this->artwork_model->get_artwork_proofnew($artwork_id);
+        $leadorder['artproofs']=$proofdat;
+        usersession($ordersession, $leadorder);
+        $out['outproof'] = $proofdat;
+        $out['artwork'] = $artwork_id;
+        $out['result'] = $this->success_result;
+        return $out;
+    }
+
+    private function _save_optionproofdoc($proofdoc, $artwork_id, $user_id)
+    {
+        $out = ['result'=>$this->error_result, 'msg'=>$this->init_msg];
+        $fullpath=$this->config->item('artwork_proofs');
+        $shrtpath=$this->config->item('artwork_proofs_relative');
+        $fullpreload=$this->config->item('upload_path_preload');
+        $shrtpereload = $this->config->item('pathpreload');
+        $saverow = 0;
+
+        if ($proofdoc['artwork_proof_id'] < 0) {
+            // Artwork Folder
+            $proofdocsrc = $fullpreload. str_replace([$shrtpereload, $fullpreload], '', $proofdoc['src']);
+            if (file_exists($proofdocsrc)) {
+                $this->_artworkfolder($fullpath, $artwork_id);
+                // New Proof Doc
+                $purename = str_replace([$fullpreload, $shrtpereload], '', $proofdoc['src']);
+                $target_file = $fullpath . $artwork_id . '/' . $purename;
+                $cpres = @copy($proofdocsrc, $target_file);
+                if ($cpres) {
+                    $saverow = 1;
+                    $proofdoc['src'] = $shrtpath . $artwork_id . '/' . $purename;
+                }
+            }
+        } else {
+            $saverow = 1;
+        }
+        if ($saverow == 1) {
+            $this->db->set('updated_user', $user_id);
+            if (isset($proofdoc['src'])) {
+                $this->db->set('proof_name', $proofdoc['src']);
+            }
+            if (isset($proofdoc['sended'])) {
+                $this->db->set('sended', $proofdoc['sended']);
+            }
+            if (isset($proofdoc['sended_time'])) {
+                $this->db->set('sended_time', $proofdoc['sended_time']);
+            }
+            if (isset($proofdoc['approved'])) {
+                $this->db->set('approved', $proofdoc['approved']);
+            }
+            if (isset($proofdoc['approved_time'])) {
+                $this->db->set('approved_time', $proofdoc['approved_time']);
+            }
+            if (isset($proofdoc['source_name'])) {
+                $this->db->set('source_name', $proofdoc['source_name']);
+            }
+            if (isset($proofdoc['proofdoc_link']) && !empty($proofdoc['proofdoc_link'])) {
+                $this->db->set('proofdoc_link', $proofdoc['proofdoc_link']);
+            }
+            if (isset($proofdoc['option'])) {
+                $this->db->set('option', $proofdoc['option']);
+            }
+            if ($proofdoc['artwork_proof_id'] <= 0) {
+                $this->db->set('artwork_id', $artwork_id);
+                $this->db->set('created_user', $user_id);
+                $this->db->set('created_time', date('Y-m-d H:i:s'));
+                $this->db->insert('ts_artwork_proofs');
+                $retval = $this->db->insert_id();
+            } else {
+                $this->db->where('artwork_proof_id', $proofdoc['artwork_proof_id']);
+                $this->db->update('ts_artwork_proofs');
+                $retval = $proofdoc['artwork_proof_id'];
+            }
+            $out['result']=$this->success_result;
+            $out['artwork_proof_id']=$retval;
+        }
+        return $out;
+    }
+
+    public function save_newartclaydocs($leadorder, $data, $ordersession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => $this->init_msg];
+        $claydocs = $leadorder['claydocs'];
+        $options = $claydocs['options'];
+        $found = 0;
+        $sectidx=0;
+        foreach ($options as $option) {
+            if ($option['clay_option']==$data['section']) {
+                $found = 1;
+                break;
+            } else {
+                $sectidx++;
+            }
+        }
+        if ($found==0) {
+            $options[] = [
+                'clay_option' => $data['section'],
+                'cnt' => 0,
+                'approved' => 0,
+                'send' => 0,
+                'data' => [],
+            ];
+            $sectidx=count($options)-1;
+        }
+        // Change option
+        $options[$sectidx]['cnt']+=1;
+        // Add Data
+        $docs = $options[$sectidx]['data'];
+        $newidx = count($docs) + 1;
+        $newid = 0;
+        foreach ($docs as $doc) {
+            if ($doc['artwork_clay_id'] < $newid) {
+                $newid = $doc['artwork_clay_id'];
+            }
+        }
+        $newid=$newid-1;
+        $newdoc = [
+            'artwork_clay_id' => $newid,
+            'created_time' => date('Y-m-d H:i:s'),
+            'numpp' => $newidx,
+            'clay_send' => 0,
+            'clay_sendtime' => 0,
+            'clay_approved' => 0,
+            'clay_approvetime' => 0,
+            'clay_source' => $data['sourcename'],
+            'clay_link' => $data['claydoc'],
+            'clay_option' => $data['section'],
+        ];
+        $docs[] = $newdoc;
+        $options[$sectidx]['data'] = $docs;
+        $claydocs['options'] = $options;
+        $leadorder['claydocs'] = $claydocs;
+        // Save result
+        usersession($ordersession, $leadorder);
+        $out['result'] = $this->success_result;
+        return $out;
+    }
+
+    public function remove_newclaydocs($leadorder, $data, $ordersession) {
+        $out = ['result' => $this->error_result, 'msg' => 'Clay Model Not Found'];
+        $claydocs = $leadorder['claydocs'];
+        $deleted = $leadorder['delrecords'];
+        $historical = $claydocs['historical'];
+        $find = 0;
+        if ($historical==1) {
+            $clays = $claydocs['clays'];
+            $newdocs = [];
+            $numpp = 1;
+            foreach ($clays as $clay) {
+                if ($clay['artwork_clay_id'] == $data['claydoc']) {
+                    $find = 1;
+                    if ($clay['artwork_clay_id'] > 0) {
+                        $deleted[] = [
+                            'entity' => 'claydocs',
+                            'id' => $clay['artwork_clay_id'],
+                        ];
+                    }
+                } else {
+                    $clay['numpp'] = $numpp;
+                    $numpp++;
+                    $newdocs[] = $clay;
+                }
+            }
+            if ($find == 1) {
+                $out['result'] = $this->success_result;
+                $claydocs['clays'] = $newdocs;
+                $leadorder['claydocs'] = $claydocs;
+                usersession($ordersession, $leadorder);
+            }
+        } else {
+            $claydatas = $claydocs['options'];
+            $optidx = 0;
+            foreach ($claydatas as $claydoc) {
+                if ($claydoc['clay_option']==$data['section']) {
+                    $find = 1;
+                    break;
+                } else {
+                    $optidx++;
+                }
+            }
+            if ($find==1) {
+                $docs = $claydatas[$optidx]['data'];
+                $newdocs = [];
+                $numpp = 1;
+                $found = 0;
+                foreach ($docs as $doc) {
+                    if ($doc['artwork_clay_id'] == $data['claydoc']) {
+                        $found = 1;
+                        if ($data['claydoc'] > 0) {
+                            $deleted[] = [
+                                'entity' => 'claydocs',
+                                'id' => $data['claydoc'],
+                            ];
+                        }
+                    } else {
+                        $doc['numpp'] = $numpp;
+                        $newdocs[] = $doc;
+                        $numpp++;
+                    }
+                }
+                if ($found==1) {
+                    $out['result'] = $this->success_result;
+                    $claydatas[$optidx]['data'] = $newdocs;
+                    if (count($newdocs)==0) {
+                        // Hide option
+                        $newoptions = [];
+                        foreach ($claydatas as $claydoc) {
+                            if ($claydoc['clay_option']!=$data['section']) {
+                                $newoptions[] = $claydoc;
+                            }
+                        }
+                        $claydatas = $newoptions;
+                    }
+                    $claydocs['options'] = $claydatas;
+                    $leadorder['claydocs'] = $claydocs;
+                    $leadorder['delrecords'] = $deleted;
+                    usersession($ordersession, $leadorder);
+                }
+            }
+        }
+        return $out;
+    }
+
+    public function approve_newclaydocs($leadorder, $data, $ordersession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'Clay Model Not Found'];
+        $claydata = $leadorder['claydocs'];
+        $historical = $claydata['historical'];
+        $found = 0;
+        if ($historical==1) {
+            $clays = $claydata['clays'];
+            $clayidx = 0;
+            foreach ($clays as $clay) {
+                if ($clay['artwork_clay_id']==$data['claydoc']) {
+                    $found = 1;
+                    if ($data['newappr']==1) {
+                        $clays[$clayidx]['clay_approved'] = 1;
+                        $clays[$clayidx]['clay_approvetime'] = time();
+                    } else {
+                        $clays[$clayidx]['clay_approved'] = 0;
+                        $clays[$clayidx]['clay_approvetime'] = 0;
+                    }
+                    break;
+                } else {
+                    $clayidx++;
+                }
+            }
+            if ($found==1) {
+                $claydata['clays'] = $clays;
+                $leadorder['claydocs'] = $claydata;
+                $out['result'] = $this->success_result;
+                usersession($ordersession, $leadorder);
+            }
+        } else {
+            $claydocs = $claydata['options'];
+            $optidx = 0;
+            foreach ($claydocs as $claydoc) {
+                if ($claydoc['clay_option']==$data['section']) {
+                    $found = 1;
+                    $claydocs[$optidx]['approved'] = ($data['newappr']==1 ? 1 : 0);
+                    $docidx = 0;
+                    $docs = $claydocs[$optidx]['data'];
+                    foreach ($docs as $doc) {
+                        $docs[$docidx]['clay_approved'] = ($data['newappr']==1 ? 1 : 0);
+                        $docs[$docidx]['clay_approvetime'] = ($data['newappr']==1 ? time() : 0);
+                        $docidx++;
+                    }
+                    $claydocs[$optidx]['data'] = $docs;
+                }
+                $optidx++;
+            }
+            if ($found==1) {
+                $out['result'] = $this->success_result;
+                $claydata['options'] = $claydocs;
+                $leadorder['claydocs'] = $claydata;
+                usersession($ordersession, $leadorder);
+            }
+        }
+        return $out;
+    }
+
+    public function save_newpreviewdocs($leadorder, $data , $ordersession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'Option Not Found'];
+        $previedat = $leadorder['previewdocs'];
+        $previews = $previedat['options'];
+        $found = 0;
+        $optidx = 0;
+        foreach ($previews as $preview) {
+            if ($preview['preview_option']==$data['section']) {
+                $found = 1;
+                break;
+            } else {
+                $optidx++;
+            }
+        }
+        if ($found==0) {
+            $previews[] = [
+                'preview_option' => $data['section'],
+                'cnt' => 0,
+                'approved' => 0,
+                'data' => [],
+            ];
+            $optidx = count($previews)-1;
+        }
+        $out['result'] = $this->success_result;
+        $newid = 0;
+        $docs = $previews[$optidx]['data'];
+        foreach ($docs as $doc) {
+            if ($doc['artwork_preview_id'] < $newid ) {
+                $newid = $doc['artwork_preview_id'];
+            }
+        }
+        $newid-=1;
+        $docs[] = [
+            'artwork_preview_id' => $newid,
+            'numpp' => count($docs)+1,
+            'preview_link' => $data['previewdoc'], // $this->config->item('pathpreload').
+            'preview_source' => $data['sourcename'],
+            'preview_send' => 0,
+            'preview_sendtime' => 0,
+            'preview_approved' => 0,
+            'preview_approvetime' => 0,
+            'preview_option' => $data['section'],
+        ];
+        $previews[$optidx]['data'] = $docs;
+        $previedat['options'] = $previews;
+        $leadorder['previewdocs'] = $previedat;
+        usersession($ordersession, $leadorder);
+        return $out;
+    }
+
+    public function remove_newpreviewdocs($leadorder, $data, $ordersession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'Option Not Found'];
+        $previedat = $leadorder['previewdocs'];
+        $found = 0;
+        $deleted = $leadorder['delrecords'];
+        $historical = $previedat['historical'];
+        if ($historical==0) {
+            $previews = $previedat['options'];
+            $optidx = 0;
+            foreach ($previews as $preview) {
+                if ($preview['preview_option']==$data['section']) {
+                    $found = 1;
+                    break;
+                } else {
+                    $optidx++;
+                }
+            }
+            if ($found==1) {
+                $out['msg'] = 'Priveiew Picture Not found';
+                $docs = $previews[$optidx]['data'];
+                $found = 0;
+                $newdocs = [];
+                $numpp = 1;
+                foreach ($docs as $doc) {
+                    if ($doc['artwork_preview_id']==$data['previewdoc']) {
+                        $found = 1;
+                        if ($data['previewdoc'] > 0) {
+                            $deleted[] = [
+                                'entity' => 'previews',
+                                'id' => $data['previewdoc'],
+                            ];
+                        }
+                    } else {
+                        $doc['numpp'] = $numpp;
+                        $newdocs[] = $doc;
+                        $numpp++;
+                    }
+                }
+                if ($found==1) {
+                    $out['result'] = $this->success_result;
+                    $previews[$optidx]['data']=$newdocs;
+                    if (count($newdocs)==0) {
+                        // Remove option
+                        $newoptions = [];
+                        foreach ($previews as $preview) {
+                            if ($preview['preview_option']!=$data['section']) {
+                                $newoptions[] = $preview;
+                            }
+                        }
+                        $previews = $newoptions;
+                    }
+                    $previedat['options'] = $previews;
+                    $leadorder['previewdocs'] = $previedat;
+                    $leadorder['delrecords'] = $deleted;
+                    usersession($ordersession, $leadorder);
+                }
+            }
+        } else {
+            $previews = $previedat['previews'];
+            $numpp = 1;
+            $newdocs = [];
+            foreach ($previews as $preview) {
+                if ($preview['artwork_preview_id']==$data['previewdoc']) {
+                    if ($preview['artwork_preview_id']>0) {
+                        $deleted[] = [
+                            'entity' => 'previews',
+                            'id' => $preview['artwork_preview_id'],
+                        ];
+                        $found = 1;
+                    }
+                } else {
+                    $preview['numpp'] = $numpp;
+                    $newdocs[] = $preview;
+                    $numpp++;
+                }
+            }
+            if ($found==1) {
+                $out['result'] = $this->success_result;
+                $previedat['previews'] = $newdocs;
+                $leadorder['previewdocs'] = $previedat;
+                $leadorder['delrecords'] = $deleted;
+                usersession($ordersession, $leadorder);
+            }
+        }
+        return $out;
+    }
+
+    public function approve_newpreviews($leadorder, $data, $ordersession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'Clay Model Not Found'];
+        $previedat = $leadorder['previewdocs'];
+        $found = 0;
+        $historical = $previedat['historical'];
+        if ($historical==1) {
+            $previews = $previedat['previews'];
+            $previewidx = 0;
+            foreach ($previews as $preview) {
+                if ($preview['artwork_preview_id']==$data['preview']) {
+                    $previews[$previewidx]['preview_approved'] = ($data['newapprove']==1 ? 1 : 0);
+                    $previews[$previewidx]['preview_approvetime'] = ($data['newapprove']==1 ? time() : 0);
+                    $found = 1;
+                    break;
+                }
+                $previewidx++;
+            }
+            if ($found==1) {
+                $out['result'] = $this->success_result;
+                $previedat['previews'] = $previews;
+                $leadorder['previewdocs'] = $previedat;
+                usersession($ordersession, $leadorder);
+            }
+        } else {
+            $previews = $previedat['options'];
+            $optidx = 0;
+            foreach ($previews as $preview) {
+                if ($preview['preview_option']==$data['section']) {
+                    $found = 1;
+                    $previews[$optidx]['approved'] = ($data['newapprove']==1 ? 1 : 0);
+                    $docidx = 0;
+                    $docs = $previews[$optidx]['data'];
+                    foreach ($docs as $doc) {
+                        $docs[$docidx]['preview_approved'] = ($data['newapprove']==1 ? 1 : 0);
+                        $docs[$docidx]['preview_approvetime'] = ($data['newapprove']==1 ? time() : 0);
+                        $docidx++;
+                    }
+                    $previews[$optidx]['data'] = $docs;
+                }
+                $optidx++;
+            }
+            if ($found==1) {
+                $out['result'] = $this->success_result;
+                $previedat['options'] = $previews;
+                $leadorder['previewdocs'] = $previedat;
+                usersession($ordersession, $leadorder);
+            }
+        }
+        return $out;
     }
 
 }

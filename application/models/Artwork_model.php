@@ -450,7 +450,7 @@ Class Artwork_model extends MY_Model
                 }
             }
             $row['history_head']=($row['user_name']=='' ? 'System' : $row['user_name']).','.date('m/d/y g:i:s a',$create_time);
-            $row['out_date']=date('D - M d, Y',$create_time);
+            $row['out_date']=date('m/d/y',$create_time); // date('D - M d, Y',$create_time);
             if (!empty($row['user_leadname'])) {
                 $row['out_subdate']=date('g:i a',$create_time).' - '.$row['user_leadname'];
             } elseif (!empty($row['user_name'])) {
@@ -1631,6 +1631,9 @@ Class Artwork_model extends MY_Model
             }
             if ($fl_upd==1) {
                 if ($loc['artwork_art_id']==0) {
+                    if (isset($loc['source_title']) && !empty($loc['source_title'])) {
+                        $this->db->set('source_title', $loc['source_title']);
+                    }
                     $this->db->insert('ts_artwork_arts');
                     $retval=$this->db->insert_id();
                 } else {
@@ -4673,5 +4676,93 @@ Class Artwork_model extends MY_Model
     public function get_lead_email($email_id)
     {
         return $this->db->select('*')->from('ts_lead_emails')->where('email_id', $email_id)->get()->row_array();
+    }
+
+    public function update_proof_options()
+    {
+        $year = date('Y')-1;
+        $datebgn = $year.'-'.date('m-d');
+        $starttime = strtotime($datebgn);
+
+        $this->db->select('o.order_id, o.order_num, a.artwork_id, count(p.artwork_proof_id) as cnt');
+        $this->db->from('ts_artwork_proofs p');
+        $this->db->join('ts_artworks a','a.artwork_id=p.artwork_id');
+        $this->db->join('ts_orders o','o.order_id=a.order_id');
+        $this->db->where('o.order_date >=', $starttime);
+        $this->db->group_by('o.order_id, o.order_num, a.artwork_id');
+        $this->db->having('cnt > 0');
+        $orders = $this->db->get()->result_array();
+        foreach ($orders as $order) {
+            $proofs = $this->db->select('artwork_proof_id, source_name')->from('ts_artwork_proofs')->where('artwork_id', $order['artwork_id'])->get()->result_array();
+            foreach ($proofs as $proof) {
+                $file = $proof['source_name'];
+                $option = 'A';
+                if (!empty($file)) {
+                    $optposit = stripos(strtoupper($file), '_OPT');
+                    if ($optposit===false) {
+                    } else {
+                        $option = strtoupper(substr($file, $optposit+4, 1));
+                    }
+                }
+                $this->db->where('artwork_proof_id', $proof['artwork_proof_id']);
+                $this->db->set('option', $option);
+                $this->db->update('ts_artwork_proofs');
+            }
+            $options = $this->db->select('option, count(*) as cnt')->from('ts_artwork_proofs')->where('artwork_id', $order['artwork_id'])->group_by('option')->get()->result_array();
+            $historical = 0;
+            foreach ($options as $option) {
+                $dats = $this->db->select('approved, count(*) as cnt')->from('ts_artwork_proofs')->where(['artwork_id' => $order['artwork_id'], 'option' => $option['option']])->group_by('approved')->get()->result_array();
+                if (count($dats) > 1) {
+                    $historical = 1;
+                    break;
+                }
+            }
+            if ($historical==1) {
+                $this->db->where('artwork_id', $order['artwork_id']);
+                $this->db->set('option', NULL);
+                $this->db->update('ts_artwork_proofs');
+                echo 'Order '.$order['order_num'].' Historical '.PHP_EOL;
+            }
+        }
+        echo 'Proof Options entered '.PHP_EOL;
+    }
+
+    public function get_artwork_proofnew($artwork_id)
+    {
+        $out = ['head'=>[], 'options' => [], 'proofs' => [], 'historical' => 0];
+        $head = [
+            'status' => 'Not Approved',
+            'class' => 'notapproval',
+            'apprtime' => '',
+        ];
+        $proofhead = $this->db->select('count(artwork_proof_id) as cnt, max(approved_time) as aprtime')->from('ts_artwork_proofs')->where('artwork_id', $artwork_id)->get()->row_array();
+        if ($proofhead['cnt'] > 0) {
+            if ($proofhead['aprtime'] > 0) {
+                $aprdays = ceil((time()-$proofhead['aprtime'])/(24*60*60));
+                $head = [
+                    'status' => 'Approved',
+                    'class' => 'approval',
+                    'apprtime' => $aprdays.'d',
+                ];
+            }
+            // Get Options
+            $this->db->select('option, count(*) as cnt, max(approved_time) as aprt, max(sended_time) as sendt')->from('ts_artwork_proofs')->where('artwork_id', $artwork_id)->group_by('option')->order_by('option','desc');
+            $options = $this->db->get()->result_array();
+            if ($options[0]['option']==null) {
+                $out['historical'] = 1;
+                $proofs = $this->db->select('*')->from('ts_artwork_proofs')->where(['artwork_id' => $artwork_id])->get()->result_array();
+                $out['proofs'] = $proofs;
+            } else {
+                $optidx = 0;
+                foreach ($options as $option) {
+                    $proofs = $this->db->select('*')->from('ts_artwork_proofs')->where(['artwork_id' => $artwork_id, 'option' => $option['option']])->get()->result_array();
+                    $options[$optidx]['data'] = $proofs;
+                    $optidx++;
+                }
+                $out['options'] = $options;
+            }
+        }
+        $out['head'] = $head;
+        return $out;
     }
 }

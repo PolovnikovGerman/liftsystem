@@ -174,10 +174,13 @@ class Leads extends My_Controller {
         // Scroll panel
         $head['scripts'][] = array('src' => '/js/adminpage/jquery-scrollpanel.js');
         // Order popup
-        $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
-        $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+//        $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
+//        $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+        $head['styles'][]=array('style'=>'/css/leadorder/popup_rebrand.css');
+        $head['scripts'][]=array('src' => '/js/leadorder/popup_rebrand.js');
         if ($gmaps==1) {
-            $head['scripts'][] = array('src' => '/js/leads/order_address.js');
+//            $head['scripts'][] = array('src' => '/js/leads/order_address.js');
+            $head['scripts'][] = array('src' => '/js/leadorder/order_address.js');
         }
         // Interests Popups
         $head['styles'][] = ['style' => '/css/leads/interest_modal.css'];

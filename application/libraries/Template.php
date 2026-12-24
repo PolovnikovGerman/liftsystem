@@ -1035,4 +1035,374 @@ class Template
         }
         return $content;
     }
+
+    public function _prepare_newleadorder_view($res, $user_id, $user_role='manager', $user_payment=0, $edit=0)
+    {
+        $data = [];
+        $this->CI->load->model('user_model');
+        $this->CI->load->model('shipping_model');
+        $this->CI->load->model('leadorder_model');
+        // User Data
+        $usrdat=$this->CI->user_model->get_user_data($user_id);
+        $data['usrdat'] = [
+            'user_role' => $user_role,
+            'user_id' => $user_id,
+            'user_payment' => $user_payment,
+        ];
+        // Messages
+        $message = $res['message'];
+        $message['edit']=$edit;
+        $data['messages_view']=$this->CI->load->view('leadordernew/message_view', $message, TRUE);
+        // Contacts
+        $contacts = $this->CI->load->view('leadordernew/contact_detail_view', ['contacts'=>$res['contacts'], $edit => $edit], TRUE);
+        $data['contacts'] = $contacts;
+        $data['order'] = $res['order'];
+        // Prepare shipping view
+        if (count($res['shipping_address'])<2) {
+            // 1 shipping address
+            // if ($edit==0) {
+                // View
+            $shipaddres = $res['shipping_address'][0];
+            $country_id = $shipaddres['country_id'];
+            // States
+            $states=$this->CI->shipping_model->get_country_states($country_id);
+            $shipdocview = $this->CI->load->view('leadordernew/shipdocs_data_view', ['shipdocs' => $res['shipdocs'], 'edit' => $edit], TRUE);
+            $taxoptions = [
+                'address' => $shipaddres,
+                'edit' => $edit,
+            ];
+            $taxview = $this->CI->load->view('leadordernew/tax_data_view', $taxoptions, TRUE);
+            $rushlist = [];
+            if (isset($res['shipping']['out_rushlist']['rush'])) {
+                $rushlist = $res['shipping']['out_rushlist']['rush'];
+            }
+            $shipoptions = [
+                'address' => $shipaddres,
+                'shipaddress' => $this->CI->shipping_model->prepare_shipaddress($shipaddres),
+                'countries' => $res['countries'],
+                'states' => $states,
+                'shipping' => $res['shipping'],
+                'shipdocs' => $shipdocview,
+                'order' => $res['order'],
+                'edit' => $edit,
+                'taxview' => $taxview,
+                'rushlists' => $rushlist,
+                'rush_idx' => $res['shipping']['rush_idx'],
+            ];
+            $shiptaxview = $this->CI->load->view('leadordernew/shipaddres_single_view', $shipoptions, TRUE);
+        } else {
+            // Multiship
+            $shipoptions = [
+                'addresses' => $res['shipping_address'],
+                'shipping' => $res['shipping'],
+                'shipdocs' => $res['shipdocs'],
+                'order' => $res['order'],
+                'edit' => $edit,
+            ];
+            $shiptaxview = $this->CI->load->view('leadordernew/shipaddres_multiple_view', $shipoptions, TRUE);;
+        }
+        $data['shiptaxview'] = $shiptaxview;
+        $data['shipping'] = $res['shipping'];
+        // Items & colors
+        $items = $res['order_items'];
+        if ($edit==0) {
+            $data['itemsview'] = $this->CI->load->view('leadordernew/items_data_view', ['items' => $items], TRUE);
+        } else {
+            $data['itemsview'] = $this->CI->load->view('leadordernew/items_data_edit', ['items' => $items, 'itemslist' => $res['itemslist']], TRUE);
+        }
+        // Art section
+        if ($res['order']['brand']=='SR') {
+            $data['empty_url'] = $this->CI->config->item('sr_empty_template');
+            $data['empty_title'] = $this->CI->config->item('sr_empty_title');
+        } else {
+            $data['empty_url'] = $this->CI->config->item('sb_empty_template');
+            $data['empty_title'] = $this->CI->config->item('sb_empty_title');
+        }
+        // Art locations
+        $data['artlocatview'] = $this->CI->load->view('leadordernew/artlocations_view', ['artlocations' => $res['artlocations'], 'edit' => $edit], TRUE);
+        $res['artwork']['weborder'] = $res['order']['weborder'];
+        $artcolors = $artfonts = '';
+        if ($res['order']['weborder']) {
+            foreach ($res['artlocations'] as $location) {
+                if (!empty($location['art_color1'])) {
+                    $artcolors.=($location['art_color1']=='Choose for me' ? '' : $location['art_color1'].' ');
+                }
+                if (!empty($location['art_color2'])) {
+                    $artcolors.=($location['art_color2']=='Choose for me' ? '' : $location['art_color2'].' ');
+                    // $artcolors.=$location['art_color2'].' ';
+                }
+                if (!empty($location['font'])) {
+                    $artfonts.=$location['font'].' ';
+                }
+            }
+        }
+        $res['artwork']['artcolors'] = $artcolors;
+        $res['artwork']['artfonts'] = $artfonts;
+        $data['artwork'] = $res['artwork'];
+        // Billing, Payments, CC
+        $billing = $res['order_billing'];
+        $country_id = $billing['country_id'];
+        $states=$this->CI->shipping_model->get_country_states($country_id);
+        $checkoutlink = ($res['order']['brand']=='SR' ? $this->CI->config->item('srcheckoutlink') : $this->CI->config->item('btcheckoutlink')).$res['order']['checkout_link'];
+
+        $payoptions = [
+            'billing' => $billing,
+            'countries' => $res['countries'],
+            'states' => $states,
+            'charges' => $res['charges'],
+            'payments' => $res['payments'],
+            'order' => $res['order'],
+            'edit' => $edit,
+            'billingaddress' => $this->CI->shipping_model->prepare_billaddress($billing),
+            'checkoutlink' => $checkoutlink,
+//            'finuser' => $user['finuser'],
+            'payment_user' => $user_payment,
+            'billsame' => 0,
+        ];
+        if ($edit==1 && $res['order']['order_id']<=0 && $res['order']['brand']!='SR') {
+            $payoptions['billsame'] = 1;
+        }
+        $data['paymentsview'] = $this->CI->load->view('leadordernew/payment_view', $payoptions, TRUE);
+        // Fullfilment
+        if (empty($res['order']['order_cog'])) {
+            $data['profitview'] = $this->CI->load->view('leadordernew/profit_project_view', ['order' => $res['order']], TRUE);
+        } else {
+            $data['profitview'] = $this->CI->load->view('leadordernew/profit_view', ['order' => $res['order']], TRUE);
+        }
+        $artwork = $res['artwork']['artwork_id'];
+        // Clay Models && Preview
+        $clayoptions = [
+            'artwork' => $artwork,
+            'edit' => $edit,
+            'clayhistory' => $res['claydocs']['historical'],
+            'previewhistory' => $res['previewdocs']['historical'],
+        ];
+        if ($res['claydocs']['historical']==0) {
+            $clayoptions['claydocs'] = $res['claydocs']['options'];
+        } else {
+            $clayoptions['claydocs'] = $res['claydocs']['clays'];
+        }
+        if ($res['previewdocs']['historical']==0) {
+            $clayoptions['previews'] = $res['previewdocs']['options'];
+        } else {
+            $clayoptions['previews'] = $res['previewdocs']['previews'];
+        }
+        $data['clayprevview'] = $this->CI->load->view('leadordernew/claypreview_tabs_view', $clayoptions, TRUE);
+        // Trackings
+        $shipstatus=$this->CI->leadorder_model->_leadorderview_shipping_status($res);
+        $data['trackingview'] = $this->_prepare_tracking_content($res['order_items'], $shipstatus, $edit);
+        // Proofs
+        $proofoptions = [
+            'artwork' => $artwork,
+            'edit' => $edit
+        ];
+        if ($res['proofdocs']['historical']==1) {
+            $proofoptions['proofs'] = $res['proofdocs']['proofs'];
+            $proofdocs_view  = $this->CI->load->view('leadordernew/proofdocs_historical_view', $proofoptions, TRUE);
+        } else {
+            $proofoptions['proofs'] = $res['proofdocs'];
+            $proofdocs_view  = $this->CI->load->view('leadordernew/proofdocs_list_view',  $proofoptions, TRUE);
+        }
+        $data['proofsview'] = $this->CI->load->view('leadordernew/proofs_view', ['prooflist' => $proofdocs_view, 'proofs' => $res['proofdocs'],  'artwork' => $artwork, 'edit' => $edit], TRUE);
+        $nethistory = '&nbsp;';
+        if (count($res['nethistory']) > 0) {
+            $nethistory = $this->CI->load->view('leadordernew/fullfilm_history_view', ['orders' => $res['nethistory']], TRUE);
+        }
+        $data['fullfilm_history'] = $nethistory;
+        return $data;
+    }
+
+    public function _prepare_tracking_content($order_items, $shipstatus, $edit)
+    {
+        // $trackcontent = '<div class="fulflm_shipping empty">&nbsp</div>';
+        $trackcontent = '&nbsp;';
+        $numcolors = 0;
+        foreach ($order_items as $order_item) {
+            $numcolors+=count($order_item['items']);
+        }
+        $services = [];
+        $services[] = ['key' => 'UPS', 'value' => 'UPS'];
+        $services[] = ['key' => 'FedEx', 'value' => 'FedEx'];
+        $services[] = ['key' => 'DHL', 'value' => 'DHL'];
+        $services[] = ['key' => 'USPS', 'value' => 'USPS'];
+        $services[] = ['key' => 'Van', 'value' => 'Van'];
+        $services[] = ['key' => 'Pickup', 'value' => 'Pickup'];
+        $services[] = ['key' => 'Courier', 'value' => 'Courier'];
+        $services[] = ['key' => 'Other', 'value' => 'Other'];
+        if ($numcolors==1) {
+            $orderitem = $order_items[0];
+            $itemdata = $orderitem['items'][0];
+            if (!empty($itemdata['item_qty'])) {
+                if ($orderitem['item_id'] > 0) {
+                    $itemname = $orderitem['item_name'] . (empty($itemdata['item_color']) ? '' : ' - ' . $itemdata['item_color']);
+                } else {
+                    $itemname = $itemdata['item_description'];
+                }
+                $shipoptions = [
+                    'shipdate' => $shipstatus['order_status'],
+                    'item' => $itemname, // $orderitem['item_name'].(empty($itemdata['item_color']) ? '' : ' - '.$itemdata['item_color']),
+                    'qty' => $itemdata['item_qty'],
+                    'order_item' => $orderitem['order_item_id'],
+                    'item_color' => $itemdata['item_id'],
+                ];
+                $tracktotal = 0;
+                if (!empty($itemdata['trackings'])) {
+                    foreach ($itemdata['trackings'] as $tracking) {
+                        $tracktotal += $tracking['qty'];
+                    }
+                }
+                $resttrack = intval($itemdata['item_qty']) - intval($tracktotal);
+                $shipoptions['remind'] = $resttrack;
+                $shipoptions['completed'] = ($resttrack > 0 ? 0 : 1);
+                $shipoptions['shipped'] = intval($tracktotal);
+                $shipoptions['edit'] = $edit;
+                $trackbody = '';
+                if (!empty($itemdata['trackings'])) {
+                    $tbodyoptions = [
+                        'trackings' => $itemdata['trackings'],
+                        'completed' => ($resttrack > 0 ? 0 : 1),
+                        'order_item' => $orderitem['order_item_id'],
+                        'item_color' => $itemdata['item_id'],
+                        'shipped' => $tracktotal,
+                        'services' => $services,
+                        'edit' => $edit,
+                    ];
+                    $trackbody = $this->CI->load->view('leadordernew/tracking_data_view', $tbodyoptions, TRUE);
+                }
+                $shipoptions['trackbody'] = $trackbody;
+                $trackcontent = $this->CI->load->view('leadordernew/tracking_view', $shipoptions, TRUE);
+            }
+        } elseif ($numcolors > 1) {
+            // Multi Items Track
+            $totalitems = 0;
+            $tracktotal = 0;
+            foreach ($order_items as $order_item) {
+                $totalitems+=$order_item['item_qty'];
+                $itemcolors = $order_item['items'];
+                foreach ($itemcolors as $itemcolor) {
+                    foreach ($itemcolor['trackings'] as $tracking) {
+                        $tracktotal+=$tracking['qty'];
+                    }
+                }
+            }
+            $remains = $totalitems - $tracktotal;
+            $allcompleted = 1;
+            if ($remains > 0) {
+                $allcompleted = 0;
+            }
+            $footeroptions = [
+                'completed' => $allcompleted,
+                'remind' => $remains,
+                'shipdate' => $shipstatus['order_status'],
+            ];
+            $trackcontent = '';
+            $numpp = 0;
+            foreach ($order_items as $order_item) {
+                $items = $order_item['items'];
+                foreach ($items as $item) {
+                    if (!empty($item['item_qty'])) {
+                        if ($order_item['item_id'] > 0) {
+                            $itemname = $order_item['item_name'] . (empty($item['item_color']) ? '' : ' - ' . $item['item_color']);
+                        } else {
+                            $itemname = $item['item_description'];
+                        }
+                        $shipoptions = [
+                            'shipdate' => $shipstatus['order_status'],
+                            'item' => $itemname, // $orderitem['item_name'].(empty($itemdata['item_color']) ? '' : ' - '.$itemdata['item_color']),
+                            'qty' => $item['item_qty'],
+                            'order_item' => $order_item['order_item_id'],
+                            'item_color' => $item['item_id'],
+                        ];
+                        $tracktotal = 0;
+                        if (!empty($item['trackings'])) {
+                            foreach ($item['trackings'] as $tracking) {
+                                $tracktotal += $tracking['qty'];
+                            }
+                        }
+                        $resttrack = intval($item['item_qty']) - intval($tracktotal);
+                        $shipoptions['remind'] = $resttrack;
+                        $shipoptions['completed'] = ($resttrack > 0 ? 0 : 1);
+                        $shipoptions['shipped'] = intval($tracktotal);
+                        $shipoptions['edit'] = $edit;
+                        $trackbody = '';
+                        if (!empty($item['trackings'])) {
+                            $tbodyoptions = [
+                                'trackings' => $item['trackings'],
+                                'completed' => ($resttrack > 0 ? 0 : 1),
+                                'order_item' => $order_item['order_item_id'],
+                                'item_color' => $item['item_id'],
+                                'shipped' => $tracktotal,
+                                'services' => $services,
+                                'edit' => $edit,
+                            ];
+                            $trackbody = $this->CI->load->view('leadordernew/tracking_data_view', $tbodyoptions, TRUE);
+                        }
+                        $shipoptions['trackbody'] = $trackbody;
+                        if ($numpp > 0) {
+                            $trackcontent.='<div class="fulflmshipping_track_separator">&nbsp;</div>';
+                        }
+                        $trackcontent.=$this->CI->load->view('leadordernew/multitracking_view', $shipoptions, TRUE);
+                        $numpp++;
+                    }
+                }
+            }
+            // Add total footer
+            $trackcontent.=$this->CI->load->view('leadordernew/multitracking_footer_view', $footeroptions, TRUE);
+        }
+        return $trackcontent;
+    }
+
+    public function build_shippadress_view($addresses, $shipping, $order_qty, $countries, $edit)
+    {
+        $this->CI->load->model('shipping_model');
+        $numpp=1;
+        $shipaddrview='';
+        foreach ($addresses as $address) {
+            $cntdat = $this->CI->shipping_model->get_country($address['country_id']);
+            $states=$this->CI->shipping_model->get_country_states($address['country_id']);
+            $shipoptions = [
+                'shipping'=>$shipping,
+                'countries'=>$countries,
+                'states'=>$states,
+                'address'=>$address,
+                // 'shipcostview'=>$cost_view,
+                // 'taxview'=>$taxview,
+                'numpp'=>$numpp,
+                'total_itemqty'=>$order_qty,
+                'shipcntcode' => $cntdat['country_iso_code_2'],
+                'edit'=>$edit,
+                'shipaddress' => $this->CI->shipping_model->prepare_shipaddress($address)
+            ];
+            $shipaddrview.=$this->CI->load->view('leadordernew/multiship_address_view', $shipoptions, TRUE);
+            $numpp++;
+        }
+        if ($edit==1) {
+            $shipaddrview.=$this->CI->load->view('leadordernew/multiship_address_add',[], TRUE);
+        }
+        return $shipaddrview;
+    }
+
+    public function build_shiptotals_view($shipping_address, $order_qty)
+    {
+        $totalqty = $totalship = $totaltax = 0;
+        foreach ($shipping_address as $srow) {
+            $totalqty+=$srow['item_qty'];
+            $totalship+=$srow['shipping'];
+            $totaltax+=$srow['sales_tax'];
+        }
+        $totalclass='';
+        if ($totalqty!=$order_qty) {
+            $totalclass='error';
+        }
+        $options=array(
+            'order_qty'=>$order_qty,
+            'totalclass'=>$totalclass,
+            'totalqty'=>$totalqty,
+            'totalship'=>(empty($totalship) ? '&nbsp;' : MoneyOutput($totalship)),
+            'totaltax'=>(empty($totaltax) ? '&nbsp;' : MoneyOutput($totaltax)),
+        );
+        $total_view=$this->CI->load->view('leadordernew/multishipping_total_view',$options, TRUE);
+        return $total_view;
+
+    }
 }
