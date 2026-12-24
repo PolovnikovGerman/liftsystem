@@ -18,7 +18,7 @@
                         <option value="<?=$country['country_id']?>" <?=$country['country_id']==$billing['country_id'] ? 'selected="selected"' : ''?>><?=$country['country_name']?></option>
                     <?php endforeach; ?>
                 </select>
-                <input type="hidden" id="billordercntcode" value="<?=$billing['out_country']?>"/>
+                <input type="hidden" id="billordercntcode" value="<?=isset($billing['out_country']) ? $billing['out_country'] : 'US'?>"/>
             </div>
             <div class="billaddress_box">
                 <div class="copyaddress" data-addresstype="billing" data-address="<?=$billing['order_billing_id'] ?>"><i class="fa fa-clone" aria-hidden="true"></i></div>
@@ -92,7 +92,7 @@
             <div class="orddtls_addmanual">+ add manual payment / refund</div>
         <?php endif; ?>
         <div class="paymentbox" id="leadorderpaymentbox">
-            <?php $this->load->view('leadordernew/payment_charges_view', ['charges' => $charges, 'payment_user' => $payment_user,  'edit' => $edit]); ?>
+            <?php $this->load->view('leadordernew/payment_charges_view', ['charges' => $charges, 'payment_user' => $payment_user, 'order_id'=>$order['order_id'],  'edit' => $edit]); ?>
         </div>
     </div>
     <div class="balancemanage">
