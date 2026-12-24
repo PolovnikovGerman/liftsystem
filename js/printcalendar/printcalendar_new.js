@@ -1055,10 +1055,8 @@ function show_printschedule_order(order, brand) {
             // navigation_init();
             $("#modalLeadOrder").find('div.modal-body').empty().html(response.data.content);
             $("#modalLeadOrder").modal({backdrop: 'static', keyboard: false, show: true});
-            const timerId = setTimeout(() => {
-                $(".btnsbox").css('visibility','visible');
-                $(".btnsbox-btnedit").css('visibility','visible');
-            }, 2000);
+            $(".btnsbox").css('visibility','hidden');
+            $(".btnsbox-btnedit").css('visibility','hidden');
             navigation_init();
             // Hide Edit and Navigation
             $("#loader").hide();
@@ -1068,10 +1066,6 @@ function show_printschedule_order(order, brand) {
     },'json');
 }
 
-function calendarHideOrderNavigation() {
-    $(".btnsbox").css('visibility','visible');
-    $(".btnsbox-btnedit").css('visibility','visible');
-}
 function show_approveddocs(order) {
     var url="/printcalendar/order_showapprove";
     var params = new Array();

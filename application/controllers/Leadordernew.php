@@ -2109,6 +2109,7 @@ class Leadordernew extends MY_Controller
                         $mdata['rushview'] = $rushview;
 
                         $shippingview = '';
+                        $this->load->model('shipping_model');
                         if (count($shipping_address) == 1) {
                             $shipaddres = $shipping_address[0];
                             $country_id = $shipaddres['country_id'];
@@ -2117,7 +2118,7 @@ class Leadordernew extends MY_Controller
                             $taxview = $this->load->view('leadordernew/tax_data_view', ['address' => $shipaddres, 'edit' => 1], TRUE);
                             $shipoptions = [
                                 'address' => $shipaddres,
-                                'shipaddress' => $this->CI->shipping_model->prepare_shipaddress($shipaddres),
+                                'shipaddress' => $this->shipping_model->prepare_shipaddress($shipaddres),
                                 'countries' => $countries,
                                 'states' => $states,
                                 'shipping' => $order['shipping'],

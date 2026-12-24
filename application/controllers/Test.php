@@ -5399,4 +5399,147 @@ class Test extends CI_Controller
         }
     }
 
+    public function testquoteorder()
+    {
+        $quote_id = 19421;
+        $this->load->model('leadquote_model');
+        $res = $this->leadquote_model->addneworder($quote_id, 7);
+        $error = $res['msg'];
+        if ($res['result']==1) {
+            $error = '';
+            // Prepare content
+            $orddata = $res['order'];
+            $locking = '';
+
+            $leadsession = 'leadorder' . uniq_link(15);
+            if ($res['order_system_type'] == 'old') {
+                $leadorder = array(
+                    'order' => $orddata,
+                    'payments' => $res['payments'],
+                    'artwork' => $res['artwork'],
+                    'artlocations' => $res['artlocations'],
+                    'artproofs' => $res['proofdocs'],
+                    'claydocs' => $res['claydocs'],
+                    'previewdocs' => $res['previewdocs'],
+                    'message' => $res['message'],
+                    'order_system' => $res['order_system_type'],
+                    'locrecid' => $locking,
+                );
+            } else {
+                $leadorder = array(
+                    'order' => $orddata,
+                    'payments' => $res['payments'],
+                    'artwork' => $res['artwork'],
+                    'artlocations' => $res['artlocations'],
+                    'proofdocs' => $res['proofdocs'],
+                    'message' => $res['message'],
+                    'contacts' => $res['contacts'],
+                    'order_items' => $res['order_items'],
+                    'order_system' => $res['order_system_type'],
+                    'shipping' => $res['shipping'],
+                    'shipping_address' => $res['shipping_address'],
+                    'shipdocs' => $res['shipdocs'],
+                    'nethistory' => $res['nethistory'],
+                    'order_billing' => $res['order_billing'],
+                    'charges' => $res['charges'],
+                    'claydocs' => $res['claydocs'],
+                    'previewdocs' => $res['previewdocs'],
+                    'delrecords' => array(),
+                    'locrecid' => $locking,
+                );
+                if (!empty($res['item_error'])) {
+                    $leadorder['item_error'] = $res['item_error'];
+                    $leadorder['item_error_msg'] = $res['item_error_msg'];
+                }
+            }
+            usersession($leadsession, $leadorder);
+            $leadorder = usersession($leadsession);
+            if (!empty($leadorder)) {
+                // Prepare New Order view
+                $edit = 1;
+                $orddata = $leadorder['order'];
+                $head_options = [
+                    // 'order_head' => $this->load->view('leadorderdetails/head_order_view', $orddata,TRUE),
+                    'callpage' => 'newquoteorder',
+                    'leadsession' => $leadsession,
+                    'prvorder' => 0,
+                    'nxtorder' => 0,
+                    'order_id' => $orddata['order_id'],
+                    'brand' => $orddata['brand'],
+                    'customer' => $orddata['customer_name'],
+                    'order_num' => $orddata['order_num'],
+                    'order_date' => $orddata['order_date'],
+                    'order_confirm' => $orddata['order_confirmation'],
+                    'edit' => $edit,
+                    'mapuse' => empty($this->config->item('google_map_key')) ? 0 : 1,
+                ];
+                $head_options['unlocked'] = 0;
+                $header = $this->load->view('leadordernew/header_view', $head_options, true);
+                $this->load->model('shipping_model');
+                $cnt_options = array(
+                    'orderby' => 'sort, country_name',
+                );
+                $leadorder['countries'] = $this->shipping_model->get_countries_list($cnt_options);
+                // Add items list
+                $this->load->model('orders_model');
+                $dboptions = array(
+                    'exclude' => array(-4, -5, -2),
+                    'brand' => ($orddata['brand'] == 'SR') ? 'SR' : 'BT',
+                );
+                $leadorder['itemslist'] = $this->orders_model->get_item_list($dboptions);
+                // Billing, proof docs
+                // $leadorder['order_system_type'] = $leadorder['order_system'];
+                // $leadorder['order_billing'] = $leadorder['billing'];
+                // $leadorder['proofdocs'] = $leadorder['artproofs'];
+
+                $data = $this->template->_prepare_newleadorder_view($leadorder, 7, 'masteradmin', 1, $edit);
+                $data['header'] = $header;
+                // $content = $this->load->view('leadquotes/quoteorder_view', $data, true);
+                $content = $this->load->view('leadordernew/page_view', $data, true);
+
+                // Prepare separate page head
+                $head = [];
+                // Utils
+                $head['styles'][] = array('style' => '/css/page_view/pagination_shop.css');
+                $head['scripts'][] = array('src' => '/js/adminpage/jquery.mypagination.js');
+                // DatePicker
+                $head['scripts'][] = array('src' => 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js');
+                $head['styles'][] = array('style' => 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css');
+                /*Google Chart */
+                $head['scripts'][] = array('src' => "https://www.gstatic.com/charts/loader.js");
+                // Order popup
+//                $head['styles'][]=array('style'=>'/css/leadorder/popup.css');
+//                $head['scripts'][]=array('src'=>'/js/leads/leadorderpopup.js');
+                $head['styles'][] = array('style' => '/css/leadorder/popup_rebrand.css');
+                $head['scripts'][] = array('src' => '/js/leadorder/popup_rebrand.js');
+                if ($head_options['mapuse'] == 1) {
+                    $head['gmaps'] = 1;
+//                    $head['scripts'][]=array('src' => '/js/leads/order_address.js');
+                    $head['scripts'][] = array('src' => '/js/leadorder/order_address.js');
+                }
+                // Uploader
+                $head['scripts'][] = array('src' => '/js/adminpage/fileuploader.js');
+                $head['styles'][] = array('style' => '/css/page_view/fileuploader.css');
+                // File Download
+                $head['scripts'][] = array('src' => '/js/adminpage/jquery.fileDownload.js');
+                // Datepicker
+                $head['scripts'][] = array('src' => 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/js/bootstrap-datepicker.min.js');
+                $head['styles'][] = array('style' => 'https://cdnjs.cloudflare.com/ajax/libs/bootstrap-datepicker/1.9.0/css/bootstrap-datepicker.min.css');
+                // Select 2
+                $head['styles'][] = ['style' => "https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css"];
+                $head['scripts'][] = ['src' => "https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"];
+                // Start edit
+                $head['scripts'][] = ['src' => '/js/leads/initnewquoteorder.js'];
+                $head['title'] = 'Quoute Order';
+                $content_options = [
+                    'head_view' => $this->load->view('page_modern/head_view', $head, TRUE),
+                    'brandclass' => ($orddata['brand'] == 'SR' ? 'relievers' : ($orddata['brand'] == 'SG' ? '' : 'stressballs')),
+                    'content_view' => $content,
+                    'header' => $header,
+                    'brand' => $orddata['brand'],
+                ];
+                $this->load->view('leadquotes/neworder_view', $content_options);
+            }
+        }
+    }
 }
