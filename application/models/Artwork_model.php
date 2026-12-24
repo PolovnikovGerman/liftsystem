@@ -4680,7 +4680,7 @@ Class Artwork_model extends MY_Model
 
     public function update_proof_options()
     {
-        $year = date('Y')-1;
+        $year = date('Y')-3;
         $datebgn = $year.'-'.date('m-d');
         $starttime = strtotime($datebgn);
 
