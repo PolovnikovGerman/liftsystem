@@ -9,6 +9,9 @@
         <?php if ($charge['payment_save']==1 && $payment_user==1) : ?>
             <div class="paymentcard_lock" data-payid="<?=$charge['order_payment_id']?>"><i class="fa fa-lock" aria-hidden="true"></i></div>
         <?php endif; ?>
+        <?php if ($order_id > 0 && $edit==1) : ?>
+        <div class="paymentcard_charge <?=$charge['payment_save']==0 ? 'active' : ''?>" data-charge="<?=$charge['order_payment_id'] ?>">Pay</div>
+        <?php endif; ?>
     </div>
 <?php endforeach; ?>
 <?php if ($edit==1) : ?>

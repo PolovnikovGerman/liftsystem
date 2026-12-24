@@ -1486,6 +1486,32 @@ function init_payment_links() {
             }
         },'json');
     });
+    // Charge order
+    $(".paymentcard_charge").unbind('click').click(function (){
+        // var paymentid = $(this).data('charge');
+        var params=new Array();
+        params.push({name: 'order_payment_id', value: $(this).data('charge')});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'callpage', value: $("input#currentpage")});
+        params.push({name: 'brand', value: $("input#leadorderbrand")});
+        var url="/leadordernew/leadorder_paycharge";
+        $("#loader").show();
+        $.post(url, params, function(response){
+            if (response.errors=='') {
+                $("#modalLeadOrder").find('div.modal-body').empty().html(response.data.content);
+                // $("#modalLeadOrder").modal({backdrop: 'static', keyboard: false, show: true});
+                clearTimeout(timerId);
+                $("#loader").hide();
+                init_onlineleadorder_edit();
+            } else {
+                $("#loader").hide();
+                show_error(response);
+                // $(".chargeinput[data-charge='"+charge_id+"'][data-field='cardnum']").val('');
+                // $(".chargeinput[data-charge='"+charge_id+"'][data-field='cardcode']").val('');
+            }
+        },'json');
+
+    })
     $(".paymnt_viewdeclined").unbind('click').click(function (){
         var params=new Array();
         params.push({name: 'order_id', value: $(this).data('order')});
@@ -1509,6 +1535,7 @@ function init_payment_links() {
         var url="/leadordernew/add_leadorder_charge";
         $.post(url,params, function(response){
             $(".paymentbox").empty().html(response.data.content);
+            $(".paymentcard_charge[data-charge='"+response.data.charge+"']").show();
             update_locperiod(response);
             init_onlineleadorder_edit();
         },'json');
@@ -1686,6 +1713,7 @@ function init_unlockcontent(paymentid) {
                     $("input.paymentcard_cvc[data-charge='"+paymentid+"']").val(resposne.data.cardcode);
                     $("#unlockContentModal").modal('hide');
                     $(".paymentcard_lock[data-payid='"+paymentid+"']").hide();
+                    $(".paymentcard_charge[data-charge='"+paymentid+"']").show();
                     // $(".pay_method_buttonsend[data-charge='"+paymentid+"']").show();
                     // $(".pay_method_button[data-charge='"+paymentid+"']").find('input.autopaycharge').prop('checked',true);
                     // $(".pay_method_button[data-charge='"+paymentid+"']").show();

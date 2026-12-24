@@ -92,7 +92,7 @@
             <div class="orddtls_addmanual">+ add manual payment / refund</div>
         <?php endif; ?>
         <div class="paymentbox" id="leadorderpaymentbox">
-            <?php $this->load->view('leadordernew/payment_charges_view', ['charges' => $charges, 'payment_user' => $payment_user,  'edit' => $edit]); ?>
+            <?php $this->load->view('leadordernew/payment_charges_view', ['charges' => $charges, 'payment_user' => $payment_user, 'order_id'=>$order['order_id'],  'edit' => $edit]); ?>
         </div>
     </div>
     <div class="balancemanage">
