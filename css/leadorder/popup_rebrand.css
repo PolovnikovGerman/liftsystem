@@ -2506,11 +2506,12 @@ span.artproofs_remove {
     text-align: right;
 }
 .paymentcard_number {
-    width: 135px;
+    /*width: 135px;*/
+    width: 130px;
 }
 .paymentcard_date,
 .paymentcard_month {
-    width: 22px;
+    width: 18px;
 }
 .paymentcard_cvc {
     /*width: 24px;*/
@@ -2529,6 +2530,19 @@ span.artproofs_remove {
     margin-left: 2px;
     margin-top: -1px;
     cursor: pointer;
+}
+.paymentcard_charge {
+    height: 15px;
+    line-height: 15px;
+    font-size: 11px;
+    background: #c2c4c3;
+    padding: 0 5px;
+    border-radius: 3px;
+    cursor: pointer;
+    display: none;
+}
+.paymentcard_charge.active {
+    display: block;
 }
 .btn_addcard {
     font-size: 11px;
