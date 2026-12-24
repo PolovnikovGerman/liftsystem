@@ -2481,6 +2481,8 @@ span.artproofs_remove {
     background: #fff;
     border: 2px solid #000;
     padding: 4px 5px;
+    overflow-y: auto;
+    scrollbar-width: none;
 }
 .paymentbox_card {
     width: 100%;

@@ -2,28 +2,28 @@
 <html>
 <head>
     <?=$head_view?>
+    <style>
+        #modalLeadOrder {
+            width: 1226px;
+            float: left;
+            margin: 20px;
+        }
+        #modalLeadOrder div {
+            float: left;
+        }
+        .projprof {
+            background-color: #001072;
+            color: #ffffff!important;
+        }
+        .neworder_close {
+            display: none!important;
+        }
+    </style>
 </head>
 <body>
-<!--<container class="container-fluid pl-0 pr-0">-->
-<!--    <div class="maincontent --><?php //=$brandclass?><!--">-->
-<!--        <div class="maincontent_view --><?php //=$brandclass?><!--">-->
-    <div id="artModal">
-            <div class="modal-content" style="top: 0;">
-                <div class="modal-header">
-<!--                    <div class="leadorderclose"><img src="/img/leadquote/close_quote_btn.png"></div>-->
-                    <h4 class="modal-title" id="artModalLabel"><?=$header?></h4>
-                </div>
-                <div class="modal-body" style="float: left;"><?=$content_view?></div>
-                <div class="modal-footer">
-                    <input type="hidden" id="root_call_page" value="newquoteorder"/><input type="hidden" id="root_brand" value="<?=$brand?>"/>
-                </div>
-            </div>
+    <div id="modalLeadOrder">
+        <?=$content_view?>
     </div>
-    <!--        </div>-->
-<!--    </div>-->
-<!--</container>-->
-<!--<footer></footer>-->
-<!-- loader -->
 <div style="position: fixed; height: 100%; width: 100%; top: 0; left: 0; background: url(/img/page_view/overlay.png); text-align: center; z-index: 1100; display: none;" id="loader">
     <div style="width:100%;z-index: 15;" id="loaderimg">
         <div style="float: none; width:100%;z-index: 100;margin-top: 356px;">
@@ -74,6 +74,18 @@
                     <div class="prpopup-contant"></div>
                 </div>
             </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="modalMultishipOrder" tabindex="-1" role="dialog" aria-labelledby="modalMultishipOrderLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">×</span></button>
+                <h4 class="modal-title" id="modalMultishipOrderLabel">Multiple Shipping Address Details</h4>
+            </div>
+            <div class="modal-body" style="float: left;"></div>
+            <div class="modal-footer"></div>
         </div>
     </div>
 </div>

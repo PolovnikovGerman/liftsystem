@@ -3347,10 +3347,28 @@ class Leadquote_model extends MY_Model
                     $out['payments'] = [];
                     $out['artwork'] = $orderres['artwork'];
                     $out['artlocations'] = [];
-                    $out['proofdocs'] = [];
-                    $out['claydocs'] = [];
-                    $out['previewdocs'] = [];
+                    $out['proofdocs'] = [
+                        'head' => [
+                            'status' => 'Not Approved',
+                            'class' => 'notapproval',
+                            'apprtime' => '',
+                        ],
+                        'options' => [],
+                        'proofs' => [],
+                        'historical' => 0,
+                    ];
+                    $out['claydocs'] = [
+                        'historical' => 0,
+                        'options' => [],
+                        'clays' => [],
+                    ];
+                    $out['previewdocs'] = [
+                        'historical' => 0,
+                        'options' => [],
+                        'previews' => [],
+                    ];
                     $out['shipdocs'] = [];
+                    $out['nethistory'] = [];
                     $this->load->model('user_model');
                     $usrdata=$this->user_model->get_user_data($user_id);
                     if (!empty($usrdata['user_leadname'])) {
@@ -3450,6 +3468,13 @@ class Leadquote_model extends MY_Model
         $data['discount_val'] = $quote['discount_value'];
         $data['revenue'] = $quote['quote_total'];
         $data['tax'] = $quote['sales_tax'];
+        // $data['profit_project'] =
+        $data['profit_class']='projprof';
+        // Build completed & project
+        // $profitproj = $this->leadorder_model->get_profitproj_order($order_id);
+        $data['profit_project'] = $this->config->item('default_profit');
+        $data['profit'] = round($quote['quote_total']*$this->config->item('default_profit')/100);
+
         // Contacts
         $this->load->model('leads_model');
         $lcontacts = $this->leads_model->get_lead_contacts($lead['lead_id']);
@@ -3859,6 +3884,11 @@ class Leadquote_model extends MY_Model
                 $billstate = $stateres['data']['state_id'];
             }
         }
+        $billcountry = '';
+        if (!empty($quote['billing_country'])) {
+            $cntres = $this->shipping_model->get_country($quote['billing_country']);
+            $billcountry = $cntres['country_iso_code_2'];
+        }
 
         $billing = [
             'order_billing_id' => -1,
@@ -3872,6 +3902,7 @@ class Leadquote_model extends MY_Model
             'state_id' => $billstate,
             'zip' => $quote['billing_zip'],
             'country_id' => $quote['billing_country'],
+            'out_country' => $billcountry,
         ];
         $out['order_billing'] = $billing;
         // Artwork

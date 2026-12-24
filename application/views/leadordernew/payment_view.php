@@ -91,7 +91,7 @@
         <?php if ($edit==1) : ?>
             <div class="orddtls_addmanual">+ add manual payment / refund</div>
         <?php endif; ?>
-        <div class="paymentbox">
+        <div class="paymentbox" id="leadorderpaymentbox">
             <?php $this->load->view('leadordernew/payment_charges_view', ['charges' => $charges, 'payment_user' => $payment_user,  'edit' => $edit]); ?>
         </div>
     </div>

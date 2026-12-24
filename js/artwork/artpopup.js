@@ -33,7 +33,7 @@ function order_artstage(order_id, callpage, brand) {
             // New Order View
             $("#modalLeadOrder").find('div.modal-body').empty().html(response.data.content);
             $("#modalLeadOrder").modal({backdrop: 'static', keyboard: false, show: true});
-            if (parseInt(order)==0) {
+            if (parseInt(order_id)==0) {
                 init_onlineleadorder_edit();
                 init_rushpast();
                 if (parseInt($("#ordermapuse").val())==1) {

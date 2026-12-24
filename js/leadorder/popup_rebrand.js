@@ -195,6 +195,9 @@ function init_leadorderparts_scrolls() {
     if ($("#previewpicshistoryview").length > 0) {
         new SimpleBar(document.getElementById('previewpicshistoryview'), {autoHide: false});
     }
+    if ($("#leadorderpaymentbox").length > 0) {
+        new SimpleBar(document.getElementById('leadorderpaymentbox'), {autoHide: false})
+    }
 }
 
 // Switch Clay / Preview Tabs
