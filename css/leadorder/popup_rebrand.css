@@ -2471,7 +2471,7 @@ span.artproofs_remove {
 }
 .copytrackcode {
     position: relative;
-    top: 0;
+    top: -14px;
     left: -13px;
     width: 13px;
     height: 14px;
@@ -2481,6 +2481,7 @@ span.artproofs_remove {
     text-align: center;
     line-height: 13px;
     cursor: pointer;
+    float: right!important;
 }
 .fulflmship_inptcarrier {
     width: 58px;
