@@ -4228,4 +4228,46 @@ class Leadordernew extends MY_Controller
         }
         show_404();
     }
+
+    public function newmsgupdate()
+    {
+        if ($this->isAjax()) {
+            $error='';
+            $mdata=array();
+            $postdata=$this->input->post();
+            $ordersession=(isset($postdata['ordersession']) ? $postdata['ordersession'] : 0);
+            $leadorder=usersession($ordersession);
+            if (empty($leadorder)) {
+                $error=$this->restore_orderdata_error;
+            } else {
+                // Lock Edit Record
+                $locres=$this->_lockorder($leadorder);
+                if ($locres['result']==$this->error_result) {
+                    $leadorder=usersession($ordersession, NULL);
+                    $error=$locres['msg'];
+                    $this->ajaxResponse($mdata, $error);
+                }
+
+                $newmsg=$this->input->post('newmsg');
+                $error='Enter New Update Message';
+                if (!empty($newmsg)) {
+                    $dbupdate=(isset($postdata['updarebd']) ? $postdata['updarebd'] : 0);
+                    $res=$this->leadorder_model->histore_msgupdate($leadorder, $newmsg, $this->USR_ID, $this->USER_REPLICA, $dbupdate, $ordersession);
+                    $error=$res['msg'];
+                    if ($res['result']==$this->success_result) {
+                        $error='';
+                        $leadorder=usersession($ordersession);
+                        $data=array(
+                            'history'=>$leadorder['message']['history'],
+                        );
+                        $mdata['content']=$this->load->view('leadordernew/update_history_view', $data, TRUE);
+                    }
+                }
+            }
+            // Calc new period for lock
+            $mdata['loctime'] = $this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
 }

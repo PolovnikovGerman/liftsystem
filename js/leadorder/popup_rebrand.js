@@ -1871,19 +1871,23 @@ function init_orderdata_change() {
         },'json');
     });
     $(".btn_update").unbind('click').click(function(){
+        var msg=$('textarea[data-field="update"]').val();
+        var url="/leadordernew/newmsgupdate";
         var params=new Array();
-        params.push({name: 'entity', value: 'message'});
-        params.push({name: 'fldname', value: 'update'});
-        params.push({name: 'newval', value: $('textarea[data-field="update"]').val()});
+        params.push({name: 'newmsg', value: msg});
+        params.push({name: 'updarebd', value: 1});
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
-        var url="/leadordernew/change_order_commondata";
-        $.post(url, params, function(response) {
+        $.post(url,params, function(response){
             if (response.errors=='') {
+                $("#orddtls_historybox").empty().html(response.data.content);
+                $("textarea[data-field='update']").val('');
                 update_locperiod(response);
+                init_onlineleadorder_edit();
             } else {
                 show_error(response);
             }
         },'json');
+
     });
     $(".orderfindata").unbind('change').change(function() {
         var fldname=$(this).data('field');
