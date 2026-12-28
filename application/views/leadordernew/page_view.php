@@ -1,5 +1,5 @@
 <div class="neworder_body">
-    <div class="neworder_left">
+    <div class="neworder_left <?=$brand=='SR' ? 'relievers' : ''?>">
         <div id="neworder_header" class="neworder_page_header">
             <?=$header?>
         </div>
@@ -248,14 +248,14 @@
                 </div>
             </div>
             <div class="ord_block ordblock_payment">
-                <div class="ordblock_tab">Payment</div>
-                <div class="ordblock_body">
+                <div class="ordblock_tab <?=$brand=='SR' ? 'relievers' : ''?>">Payment</div>
+                <div class="ordblock_body <?=$brand=='SR' ? 'relievers' : ''?>">
                     <?=$paymentsview?>
                 </div>
             </div>
         </div>
     </div>
-    <div class="neworder_right">
+    <div class="neworder_right <?=$brand=='SR' ? 'relievers' : ''?>">
         <div class="neworder_close">
             <span aria-hidden="true">×</span>
         </div>

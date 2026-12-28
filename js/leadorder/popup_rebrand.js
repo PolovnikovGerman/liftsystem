@@ -101,6 +101,30 @@ function navigation_init() {
             }
         },'json');
     });
+    // Duplicate order
+    $(".duplicateorder").unbind('click').click(function () {
+        if ($(this).hasClass("unactive")) {
+        } else {
+            var params=new Array();
+            params.push({name: 'ordersession', value: $("input#ordersession").val()});
+            params.push({name: 'current_page', value: $("#currentpage").val()});
+            var url="/leadordernew/leadorder_dublicate";
+            $("#loader").show();
+            $.post(url,params,function(response){
+                if (response.errors=='') {
+                    // $("#pop_content").empty().html(response.data.content);
+                    $("#modalLeadOrder").find('div.modal-body').empty().html(response.data.content);
+                    clearTimeout(timerId);
+                    init_onlineleadorder_edit();
+                    init_rushpast();
+                    $("#loader").hide();
+                } else {
+                    $("#loader").hide();
+                    show_error(response);
+                }
+            },'json');
+        }
+    });
     // Edit order
     $(".btnsbox-btnedit").unbind('click').click(function () {
         edit_currentorder();
@@ -1846,20 +1870,24 @@ function init_orderdata_change() {
             }
         },'json');
     });
-    $(".btn-update").unbind('click').click(function(){
+    $(".btn_update").unbind('click').click(function(){
+        var msg=$('textarea[data-field="update"]').val();
+        var url="/leadordernew/newmsgupdate";
         var params=new Array();
-        params.push({name: 'entity', value: 'message'});
-        params.push({name: 'fldname', value: 'update'});
-        params.push({name: 'newval', value: $('textarea[data-field="update"]').val()});
+        params.push({name: 'newmsg', value: msg});
+        params.push({name: 'updarebd', value: 1});
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
-        var url="/leadordernew/change_order_commondata";
-        $.post(url, params, function(response) {
+        $.post(url,params, function(response){
             if (response.errors=='') {
+                $("#orddtls_historybox").empty().html(response.data.content);
+                $("textarea[data-field='update']").val('');
                 update_locperiod(response);
+                init_onlineleadorder_edit();
             } else {
                 show_error(response);
             }
         },'json');
+
     });
     $(".orderfindata").unbind('change').change(function() {
         var fldname=$(this).data('field');
