@@ -5545,8 +5545,8 @@ class Test extends CI_Controller
 
     public function paymentsyear_report()
     {
-        $d_bgn = strtotime('2025-01-01');
-        $d_end = strtotime('2026-01-01');
+        $d_bgn = strtotime('2026-01-01');
+        $d_end = strtotime('2027-01-01');
         $this->load->model('batches_model');
         $payments = $this->batches_model->paymentsyear_report($d_bgn, $d_end);
         $this->load->model('exportexcell_model');
