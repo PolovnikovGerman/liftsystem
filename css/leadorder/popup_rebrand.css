@@ -61,6 +61,9 @@
     height: 773px;
     width: 890px;
 }
+.neworder_left.relievers {
+    background: #FEF200;
+}
 .neworder_page_header {
     width: 100%;
 }
@@ -99,6 +102,9 @@
     color: #fff;
     margin-right: 7px;
 }
+.neworder_left.relievers .namecustomer_title {
+    color: #000000;
+}
 .namecustomer_box {
     /* width: 220px; */
     height: 24px;
@@ -111,6 +117,9 @@
     padding-right: 15px;
     color: #000;
     background: #fff;
+}
+.neworder_left.relievers .namecustomer_box {
+    border-color: #000000;
 }
 input.namecustomer {
     height: 24px;
@@ -282,6 +291,10 @@ input.namecustomer {
     height: 773px;
     background: #a0a0fc;
 }
+.neworder_right.relievers {
+    background: #FFFCCC;
+    border-left: 1px solid #000;
+}
 .neworder_column3 {
     margin-right: 0;
     width: 100%;
@@ -320,10 +333,17 @@ input.namecustomer {
     background: #a0a0fc;
     border-bottom: 1px solid #a0a0fc;
 }
+.ordblock_payment .ordblock_tab.relievers {
+    background: #FFFCCC;
+    border-bottom: 1px solid #FFFCCC;
+}
 .ordblock_payment .ordblock_body {
     background: #a0a0fc;
     /*height: 259px; !* 242px; *!*/
     height: 275px;
+}
+.ordblock_payment .ordblock_body.relievers {
+    background: #FFFCCC;
 }
 .ordblock_fullfilment_title {
     font-size: 15px;
@@ -2104,6 +2124,40 @@ span.artproofs_remove {
     line-height: 24px;
     height: 24px;
 }
+.fulflm_profit.white {
+    background-color: #ffffff;
+    color: #000000;
+}
+.fulflm_profit.projprof {
+    background-color: #001072;
+    color: #ffffff!important;
+}
+.fulflm_profit.green {
+    background-color: #00e947!important;
+    color: #000000 !important;
+}
+.fulflm_profit.red {
+    background-color: #ff0000!important;
+    color: #ffffff!important;
+}
+.fulflm_profit.black {
+    background-color: #000000!important;
+    color: #ffffff!important;
+}
+.fulflm_profit.orange {
+    background-color: #ea8a0e!important;
+    color: #000000 !important;
+}
+.fulflm_profit.cancelprof {
+    background: #919191!important;
+    color: #000000;
+}
+.fulflm_profit.moroon {
+    background-color: #6d0303!important;
+    color: #ffffff!important;
+}
+.fulflm_profit.green .fulflmprofit_price, .fulflm_profit.green .fulflmprofit_interest,
+.fulflm_profit.orange .fulflmprofit_price, .fulflm_profit.orange .fulflmprofit_interes
 .fulflm_claymodels {
     width: 100%;
     border: 1px solid #000;
@@ -2333,11 +2387,8 @@ span.artproofs_remove {
     border: 1px solid #000;
     border-radius: 4px;
     margin-top: 10px;
-    /*overflow: hidden;*/
     overflow-y: auto;
-    /*max-height: 129px;*/
-    /*max-height: 100px;*/
-    max-height: 143px;
+    max-height: 124px;
     scrollbar-width: none;
 }
 .fulflmshipping_header {

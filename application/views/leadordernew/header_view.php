@@ -23,7 +23,7 @@
         <div class="btnsbox">
             <div class="btnsbox-button prevorder <?=!empty($prvorder) ? '' : 'unactive'?>" data-order="<?=$prvorder?>"><span><i class="fa fa-caret-left" aria-hidden="true"></i></span>prev</div>
             <div class="btnsbox-button nxtorder <?=!empty($nxtorder) ? '' : 'unactive'?>" data-order="<?=$nxtorder?>">next <span><i class="fa fa-caret-right" aria-hidden="true"></i></span></div>
-            <div class="btnsbox-button unactive duplicateorder" data-order="<?=$order_id?>">duplicate <span><i class="fa fa-caret-up" aria-hidden="true"></i></span></div>
+            <div class="btnsbox-button unactive duplicateorder" data-order="<?=$order_id?>"><?=$brand=='SR' ? 'copy customer' : 'duplicate'?><span><i class="fa fa-caret-up" aria-hidden="true"></i></span></div>
             <div class="btnsbox-button sendpdf <?=$edit==0 ? '' : 'unactive'?>">send</div>
             <div class="btnsbox-button viewpdf <?=$edit==0 ? '' : 'unactive'?>">pdf</div>
         </div>

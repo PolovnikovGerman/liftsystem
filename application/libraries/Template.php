@@ -1378,6 +1378,7 @@ class Template
             'user_id' => $user_id,
             'user_payment' => $user_payment,
         ];
+        $data['brand'] = $res['order']['brand'];
         // Messages
         $message = $res['message'];
         $message['edit']=$edit;
