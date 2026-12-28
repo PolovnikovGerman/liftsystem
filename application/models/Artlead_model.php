@@ -2378,11 +2378,27 @@ Class Artlead_model extends MY_Model
     public function show_atproofdocnew($leadorder, $artwork_proof_id, $ordersession)
     {
         $out = ['result'=>$this->error_result, 'msg'=>$this->init_msg];
-        $options = $leadorder['artproofs']['options'];
+        $artproofs = $leadorder['artproofs'];
         $found=0;
-        $pidx=0;
-        foreach ($options as $option) {
-            $docs = $option['data'];
+        if ($artproofs['historical']==0) {
+            $options = $leadorder['artproofs']['options'];
+            $pidx=0;
+            foreach ($options as $option) {
+                $docs = $option['data'];
+                foreach ($docs as $doc) {
+                    if ($doc['artwork_proof_id']==$artwork_proof_id) {
+                        $out['result'] = $this->success_result;
+                        $found = 1;
+                        $out['outproof'] = $doc;
+                        break;
+                    }
+                }
+                if ($found>0) {
+                    break;
+                }
+            }
+        } else {
+            $docs = $artproofs['proofs'];
             foreach ($docs as $doc) {
                 if ($doc['artwork_proof_id']==$artwork_proof_id) {
                     $out['result'] = $this->success_result;
@@ -2390,9 +2406,6 @@ Class Artlead_model extends MY_Model
                     $out['outproof'] = $doc;
                     break;
                 }
-            }
-            if ($found>0) {
-                break;
             }
         }
         if ($found==0) {
