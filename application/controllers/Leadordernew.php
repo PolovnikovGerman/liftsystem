@@ -94,6 +94,7 @@ class Leadordernew extends MY_Controller
                         'leadsession' => $leadsession,
                         'prvorder' => 0,
                         'nxtorder' => 0,
+                        'copyorder' => 0,
                         'order_id' => $orddata['order_id'],
                         'brand' => $brand,
                         'customer' => $orddata['customer_name'],
@@ -165,6 +166,7 @@ class Leadordernew extends MY_Controller
 
                     }
                     $head_options['mapuse'] = empty($this->config->item('google_map_key')) ? 0 : 1;
+                    $head_options['copyorder'] = $brand=='SR' ? 1 : 0;
                     $header = $this->load->view('leadordernew/header_view', $head_options, true);
                     $mdata['cancelorder'] = $orddata['is_canceled'];
                 }
@@ -4111,5 +4113,161 @@ class Leadordernew extends MY_Controller
             $trackcontent.=$this->load->view('leadordernew/multitracking_footer_view', $footeroptions, TRUE);
         }
         return $trackcontent;
+    }
+
+    public function leadorder_dublicate()
+    {
+        if ($this->isAjax()) {
+            $mdata=array();
+            $postdata=$this->input->post();
+            $ordersession=(isset($postdata['ordersession']) ? $postdata['ordersession'] : 0);
+            $leadorder=usersession($ordersession);
+            if (empty($leadorder)) {
+                $error=$this->restore_orderdata_error;
+            } else {
+                $this->load->model('leadorder_model');
+                $res=$this->leadorder_model->dublicate_order($leadorder, $this->USR_ID);
+                $error=$res['msg'];
+                if ($res['result']==$this->success_result) {
+                    $error = '';
+                    $callpage = ifset($postdata,'current_page', 'orders');
+                    $orddata = $res['order'];
+                    $this->load->model('orders_model');
+                    $dboptions=array(
+                        'exclude'=>array(-4, -5, -2),
+                        'brand' => ($orddata['brand']=='SR') ? 'SR' : 'BT',
+                    );
+                    $res['itemslist']=$this->orders_model->get_item_list($dboptions);
+                    $res['proofdocs'] = [
+                        'head' => [
+                            'status' => 'Not Approved',
+                            'class' => 'notapproval',
+                            'apprtime' => '',
+                        ],
+                        'options' => [],
+                        'proofs' => [],
+                        'historical' => 0,
+                    ];
+                    $res['previewdocs'] = [
+                        'historical' => 0,
+                        'options' => [],
+                        'previews' => [],
+                    ];
+                    $res['claydocs'] = [
+                        'historical' => 0,
+                        'options' => [],
+                        'clays' => [],
+                    ];
+                    $res['nethistory'] = [];
+                    $mdata['cancelorder'] = $res['order']['is_canceled'];
+                    $leadsession='leadorder'.uniq_link(15);
+                    // Generate new session
+                    $options = [];
+                    $options['current_page'] = $callpage;
+                    $options['leadsession'] = $leadsession;
+                    $options['mapuse'] = empty($this->config->item('google_map_key')) ? 0 : 1;
+                    $head_options = [
+                        'callpage' => $callpage,
+                        'leadsession' => $leadsession,
+                        'prvorder' => 0,
+                        'nxtorder' => 0,
+                        'copyorder' => 0,
+                        'order_id' => $orddata['order_id'],
+                        'brand' => $orddata['brand'],
+                        'customer' => $orddata['customer_name'],
+                        'order_num' => $orddata['order_num'],
+                        'order_date' => $orddata['order_date'],
+                        'order_confirm' => $orddata['order_confirmation'],
+                        'edit' => 1,
+                        'mapuse' => empty($this->config->item('google_map_key')) ? 0 : 1,
+                    ];
+                    $head_options['unlocked']=0;
+                    $header = $this->load->view('leadordernew/header_view', $head_options, true);
+                    $locking='';
+                    $data=$this->template->_prepare_newleadorder_view($res, $this->USR_ID, $this->USR_ROLE, $this->USER_PAYMENT, 1);
+                    $data['header'] = $header;
+                    $content = $this->load->view('leadordernew/page_view', $data, true);
+                    $mdata['content'] = $content;
+                    if ($res['order_system_type']=='old') {
+                        $leadorder=array(
+                            'order'=>$orddata,
+                            'payments'=>$res['payments'],
+                            'artwork'=>$res['artwork'],
+                            'artlocations'=>$res['artlocations'],
+                            'artproofs'=>$res['proofdocs'],
+                            'message'=>$res['message'],
+                            'order_system'=>$res['order_system_type'],
+                            'locrecid'=>$locking,
+                        );
+                    } else {
+                        $leadorder=array(
+                            'order'=>$orddata,
+                            'payments'=>$res['payments'],
+                            'artwork'=>$res['artwork'],
+                            'artlocations'=>$res['artlocations'],
+                            'artproofs'=>$res['proofdocs'],
+                            'message'=>$res['message'],
+                            'contacts'=>$res['contacts'],
+                            'order_items'=>$res['order_items'],
+                            'order_system'=>$res['order_system_type'],
+                            'shipping'=>$res['shipping'],
+                            'shipping_address'=>$res['shipping_address'],
+                            'billing'=>$res['order_billing'],
+                            'charges'=>$res['charges'],
+                            'claydocs' => [],
+                            'previewdocs' => [],
+                            'shipdocs' => [],
+                            'delrecords'=>[],
+                            'locrecid'=>$locking,
+                        );
+                    }
+                    usersession($leadsession, $leadorder);
+                }
+            }
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
+    public function newmsgupdate()
+    {
+        if ($this->isAjax()) {
+            $error='';
+            $mdata=array();
+            $postdata=$this->input->post();
+            $ordersession=(isset($postdata['ordersession']) ? $postdata['ordersession'] : 0);
+            $leadorder=usersession($ordersession);
+            if (empty($leadorder)) {
+                $error=$this->restore_orderdata_error;
+            } else {
+                // Lock Edit Record
+                $locres=$this->_lockorder($leadorder);
+                if ($locres['result']==$this->error_result) {
+                    $leadorder=usersession($ordersession, NULL);
+                    $error=$locres['msg'];
+                    $this->ajaxResponse($mdata, $error);
+                }
+
+                $newmsg=$this->input->post('newmsg');
+                $error='Enter New Update Message';
+                if (!empty($newmsg)) {
+                    $dbupdate=(isset($postdata['updarebd']) ? $postdata['updarebd'] : 0);
+                    $res=$this->leadorder_model->histore_msgupdate($leadorder, $newmsg, $this->USR_ID, $this->USER_REPLICA, $dbupdate, $ordersession);
+                    $error=$res['msg'];
+                    if ($res['result']==$this->success_result) {
+                        $error='';
+                        $leadorder=usersession($ordersession);
+                        $data=array(
+                            'history'=>$leadorder['message']['history'],
+                        );
+                        $mdata['content']=$this->load->view('leadordernew/update_history_view', $data, TRUE);
+                    }
+                }
+            }
+            // Calc new period for lock
+            $mdata['loctime'] = $this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
     }
 }
