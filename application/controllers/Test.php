@@ -5550,7 +5550,7 @@ class Test extends CI_Controller
         $this->load->model('batches_model');
         $payments = $this->batches_model->paymentsyear_report($d_bgn, $d_end);
         $this->load->model('exportexcell_model');
-        $res = $this->exportexcell_model->paymentsyear_report($payments, date('Y', $d_bgn));
+        $res = $this->exportexcell_model->paymentsyear_report($payments, date('Y', $d_end));
         echo 'Report '.$res.' ready'.PHP_EOL;
     }
 }
