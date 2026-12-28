@@ -101,6 +101,30 @@ function navigation_init() {
             }
         },'json');
     });
+    // Duplicate order
+    $(".duplicateorder").unbind('click').click(function () {
+        if ($(this).hasClass("unactive")) {
+        } else {
+            var params=new Array();
+            params.push({name: 'ordersession', value: $("input#ordersession").val()});
+            params.push({name: 'current_page', value: $("#currentpage").val()});
+            var url="/leadordernew/leadorder_dublicate";
+            $("#loader").show();
+            $.post(url,params,function(response){
+                if (response.errors=='') {
+                    // $("#pop_content").empty().html(response.data.content);
+                    $("#modalLeadOrder").find('div.modal-body').empty().html(response.data.content);
+                    clearTimeout(timerId);
+                    init_onlineleadorder_edit();
+                    init_rushpast();
+                    $("#loader").hide();
+                } else {
+                    $("#loader").hide();
+                    show_error(response);
+                }
+            },'json');
+        }
+    });
     // Edit order
     $(".btnsbox-btnedit").unbind('click').click(function () {
         edit_currentorder();
