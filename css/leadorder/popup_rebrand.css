@@ -2104,6 +2104,40 @@ span.artproofs_remove {
     line-height: 24px;
     height: 24px;
 }
+.fulflm_profit.white {
+    background-color: #ffffff;
+    color: #000000;
+}
+.fulflm_profit.projprof {
+    background-color: #001072;
+    color: #ffffff!important;
+}
+.fulflm_profit.green {
+    background-color: #00e947!important;
+    color: #000000 !important;
+}
+.fulflm_profit.red {
+    background-color: #ff0000!important;
+    color: #ffffff!important;
+}
+.fulflm_profit.black {
+    background-color: #000000!important;
+    color: #ffffff!important;
+}
+.fulflm_profit.orange {
+    background-color: #ea8a0e!important;
+    color: #000000 !important;
+}
+.fulflm_profit.cancelprof {
+    background: #919191!important;
+    color: #000000;
+}
+.fulflm_profit.moroon {
+    background-color: #6d0303!important;
+    color: #ffffff!important;
+}
+.fulflm_profit.green .fulflmprofit_price, .fulflm_profit.green .fulflmprofit_interest,
+.fulflm_profit.orange .fulflmprofit_price, .fulflm_profit.orange .fulflmprofit_interes
 .fulflm_claymodels {
     width: 100%;
     border: 1px solid #000;
