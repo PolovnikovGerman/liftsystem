@@ -1714,4 +1714,33 @@ class Batches_model extends My_Model
         }
         return $out;
     }
+
+    public function paymentsyear_report($d_bgn, $d_end)
+    {
+        $this->db->select('b.*, o.order_num, o.brand, o.customer_name')->from('ts_order_batches b')->join('ts_orders o','o.order_id=b.order_id')->where('b.batch_date >=', $d_bgn)->where('b.batch_date < ', $d_end);
+        $this->db->order_by('b.batch_date');
+        $batches = $this->db->get()->result_array();
+        $payments = [];
+        foreach ($batches as $batch) {
+            $paymenth = $batch['batch_type'];
+            if ($batch['batch_type']=='ACH' || $batch['batch_type']=='Wire') {
+                $paymenth = 'ACH / Wire';
+            } elseif ($batch['batch_type']=='Manual CC') {
+                $paymenth = 'Other';
+            } elseif ($batch['batch_type']=='Amex') {
+                $paymenth = 'American Express';
+            }
+            $ref = ($batch['brand']=='SR' ? 'SR' : 'BT').'00-'.$batch['order_num'];
+            $payr = [
+                'date' => date('m/d/y', $batch['batch_date']),
+                'customer' => $batch['customer_name'],
+                'amount' => $batch['batch_amount'],
+                'payment_method' => $paymenth,
+                'payment_type' => $batch['batch_amount'] > 0 ? 'Payment' : 'Refund',
+                'reference' => $ref,
+            ];
+            $payments[] = $payr;
+        }
+        return $payments;
+    }
 }
