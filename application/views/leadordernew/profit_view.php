@@ -1,4 +1,6 @@
-<div class="fulflm_profit <?=$order['profit_class']?>">
-    <div class="fulflmprofit_price"><?=MoneyOutput($order['profit'])?></div>
-    <div class="fulflmprofit_interest"><?=$order['profit_perc']?>%</div>
+<div class="fulflm_profit <?=$profit_class?>">
+    <div class="fulflmprofit_price">
+        <?=$profit_view=='points' ? $profit : MoneyOutput($profit)?>
+    </div>
+    <div class="fulflmprofit_interest"><?=round($profit_perc,1)?>%</div>
 </div>
