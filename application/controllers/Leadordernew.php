@@ -50,6 +50,7 @@ class Leadordernew extends MY_Controller
                 // Get Order Data
                 $res=$this->leadorder_model->get_leadorder($order, $this->USR_ID, $brand);
                 if ($res['result']==$this->success_result) {
+                    $brand = $res['order']['brand'];
                 }
                 $edit = ifset($postdata, 'edit', 0);
             }
@@ -123,6 +124,7 @@ class Leadordernew extends MY_Controller
                         'order_date' => $orddata['order_date'],
                         'order_confirm' => $orddata['order_confirmation'],
                         'edit' => $edit,
+                        'copyorder' => $brand=='SR' ? 1 : 0,
                     ];
                     $engade_res=$this->engaded_model->check_engade(array('entity'=>'ts_orders','entity_id'=>$order));
                     $res['unlocked']=$engade_res['result'];
@@ -145,6 +147,7 @@ class Leadordernew extends MY_Controller
                         $locking='';
                     } else {
                         $head_options['prvorder'] = $head_options['nxtorder'] = 0;
+                        $head_options['copyorder'] = 0;
                         $lockoptions=array(
                             'entity'=>'ts_orders',
                             'entity_id'=>$order,
@@ -166,7 +169,6 @@ class Leadordernew extends MY_Controller
 
                     }
                     $head_options['mapuse'] = empty($this->config->item('google_map_key')) ? 0 : 1;
-                    $head_options['copyorder'] = $brand=='SR' ? 1 : 0;
                     $header = $this->load->view('leadordernew/header_view', $head_options, true);
                     $mdata['cancelorder'] = $orddata['is_canceled'];
                 }
