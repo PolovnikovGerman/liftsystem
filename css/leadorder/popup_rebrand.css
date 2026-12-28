@@ -1,6 +1,6 @@
 #modalLeadOrder .modal-dialog {
     width: 1228px;
-    height: 755px;
+    height: 775px;
     border: 1px solid #000;
     border-radius: 7px;
 }
@@ -274,7 +274,7 @@ input.namecustomer {
     width: 334px;
 }
 .neworder_right {
-    width: 336px;
+    width: 332px; /* 336px; */
     padding: 8px 2px 0;
     border-top-right-radius: 7px;
     border-bottom-right-radius: 7px;
