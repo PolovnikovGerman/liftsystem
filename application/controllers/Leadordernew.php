@@ -3952,10 +3952,23 @@ class Leadordernew extends MY_Controller
     }
 
     private function _profit_data_view($order, $edit_mode=1) {
+        $profoptions = [
+            'profit' => $order['profit'],
+            'profit_class' => $order['profit_class'],
+            'profit_view' => 'money',
+            'profit_perc' => $order['profit_perc'],
+        ];
+        $this->load->model('user_model');
+        $usrdat = $this->user_model->get_user_data($this->USR_ID);
+        if (ifset($usrdat, 'profit_view', 'points')=='Points') {
+            $profoptions['profit']=round(floatval($order['profit'])*$this->config->item('profitpts'),0).' pts';
+            $profoptions['profit_view']='points';
+        }
         if (empty($order['order_cog'])) {
-            $content = $this->load->view('leadordernew/profit_project_view', ['order' => $order], TRUE);
+            $profoptions['profit_perc'] = $order['profit_project'];
+            $content = $this->load->view('leadordernew/profit_project_view', $profoptions, TRUE);
         } else {
-            $content = $this->load->view('leadordernew/profit_view', ['order' =>  $order], TRUE);
+            $content = $this->load->view('leadordernew/profit_view', $profoptions, TRUE);
         }
         return $content;
     }

@@ -1493,10 +1493,21 @@ class Template
         }
         $data['paymentsview'] = $this->CI->load->view('leadordernew/payment_view', $payoptions, TRUE);
         // Fullfilment
+        $profoptions = [
+            'profit' => $res['order']['profit'],
+            'profit_class' => $res['order']['profit_class'],
+            'profit_view' => 'money',
+            'profit_perc' => $res['order']['profit_perc'],
+        ];
+        if ($usrdat['profit_view']=='Points') {
+            $profoptions['profit']=round(floatval($res['order']['profit'])*$this->CI->config->item('profitpts'),0).' pts';
+            $profoptions['profit_view']='points';
+        }
         if (empty($res['order']['order_cog'])) {
-            $data['profitview'] = $this->CI->load->view('leadordernew/profit_project_view', ['order' => $res['order']], TRUE);
+            $profoptions['profit_perc'] = $res['order']['profit_project'];
+            $data['profitview'] = $this->CI->load->view('leadordernew/profit_project_view', $profoptions, TRUE);
         } else {
-            $data['profitview'] = $this->CI->load->view('leadordernew/profit_view', ['order' => $res['order']], TRUE);
+            $data['profitview'] = $this->CI->load->view('leadordernew/profit_view', $profoptions, TRUE);
         }
         $artwork = $res['artwork']['artwork_id'];
         // Clay Models && Preview
