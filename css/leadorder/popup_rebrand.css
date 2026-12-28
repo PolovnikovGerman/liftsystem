@@ -502,6 +502,7 @@ input.namecustomer {
     color: #fff;
     text-align: center;
     margin-top: 3px;
+    cursor: pointer;
 }
 .orddtls_history {
     width: 213px;
