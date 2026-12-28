@@ -3146,7 +3146,7 @@ function init_shipbill_manage() {
                     init_multiaddress_ship();
                     // init_onlineleadorder_edit();
                     if (parseInt($("#ordermapuse").val())==1) {
-                        //initMapMultiship();
+                        initMapMultiship();
                     }
                 } else {
                     show_error(response);
@@ -3173,7 +3173,7 @@ function init_shipbill_manage() {
                 init_multiaddress_ship();
                 // init_onlineleadorder_edit();
                 if (parseInt($("#ordermapuse").val())==1) {
-                    // initMapMultiship();
+                    initMapMultiship();
                 }
             } else {
                 show_error(response);
@@ -3996,7 +3996,7 @@ function init_multiaddress_ship() {
                 update_locperiod(response);
                 init_multiaddress_ship();
                 if (parseInt($("#ordermapuse").val())==1) {
-                    // initMapMultiship();
+                    initMapMultiship();
                 }
             } else {
                 $("#loader").hide();

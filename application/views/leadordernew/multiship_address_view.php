@@ -25,7 +25,7 @@
                     <option value="<?= $country['country_id'] ?>" <?= $country['country_id'] == $address['country_id'] ? 'selected' : '' ?>><?= $country['country_name'] ?></option>
                 <?php endforeach; ?>
             </select>
-            <input type="hidden" id="shipordercntcode_<?=$address['order_shipaddr_id']?>" name="shipordercntcode" value="<?=$address['out_country']?>"/>
+            <input type="hidden" id="multishipcntcode<?=$address['order_shipaddr_id']?>" name="shipordercntcode" value="<?=$address['out_country']?>"/>
         </div>
         <div class="shipaddress_box">
             <div class="copyaddress" data-addresstype="shipping" data-address="<?=$address['order_shipaddr_id'] ?>"><i class="fa fa-clone" aria-hidden="true"></i></div>
@@ -36,8 +36,8 @@
             <input class="inpt_addressarea inptaddress_company" type="text" name="shipcompany" <?=$edit==0 ? 'readonly="readonly"' : ''?>
                    placeholder="Company" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="ship_company"
                    value="<?= $address['ship_company'] ?>"/>
-            <input class="inpt_addressarea inptaddress_addressline" type="text" name="shipaddr1" <?=$edit==0 ? 'readonly="readonly"' : ''?>
-                   placeholder="Address Line 1" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="ship_address1"
+            <input class="inpt_addressarea multiaddresline inptaddress_addressline" type="text" name="shipaddr1" <?=$edit==0 ? 'readonly="readonly"' : ''?>
+                   placeholder="Address Line 1" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="ship_address1" id="multishipadr<?=$address['order_shipaddr_id']?>"
                    value="<?= $address['ship_address1'] ?>"/>
             <input class="inpt_addressarea inptaddress_addressline" type="text" name="shipaddr2" <?=$edit==0 ? 'readonly="readonly"' : ''?>
                    placeholder="Address Line 2" data-address="<?= $address['order_shipaddr_id'] ?>" data-fld="ship_address2"
