@@ -1870,7 +1870,7 @@ function init_orderdata_change() {
             }
         },'json');
     });
-    $(".btn-update").unbind('click').click(function(){
+    $(".btn_update").unbind('click').click(function(){
         var params=new Array();
         params.push({name: 'entity', value: 'message'});
         params.push({name: 'fldname', value: 'update'});
