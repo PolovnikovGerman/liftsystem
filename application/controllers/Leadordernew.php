@@ -1878,18 +1878,17 @@ class Leadordernew extends MY_Controller
                             $mdata['shipstate'] = 1;
                             $stateoptions=array(
                                 // 'shipadr'=>$res['shipadr'],
-                                'shipadr'=>$srow,
-                                'states'=>$res['states'],
+                                'address' => $srow,
+                                'states' => $res['states'],
                             );
-                            $mdata['stateview']=$this->load->view('leadorderdetails/shipping_state_select', $stateoptions, TRUE);
+                            $mdata['stateview']=$this->load->view('leadordernew/shipaddres_states_view', $stateoptions, TRUE);
                         }
                         $shipaddr=$srow;
-                        if ($shipaddr['taxview']==0) {
-                            $taxview=$this->load->view('leadorderdetails/tax_empty_view', array(), TRUE);
-                        } else {
-                            $taxview=$this->load->view('leadorderdetails/tax_data_edit', $shipaddr, TRUE);
-                        }
-                        $mdata['taxview']=$taxview;
+                        $taxoptions = [
+                            'address' => $shipaddr,
+                            'edit' => 1,
+                        ];
+                        $mdata['taxview'] = $this->load->view('leadordernew/tax_data_view', $taxoptions, TRUE);
                         $mdata['taxdata']=1;
                         $mdata['save_view']=checksaveview($shipping_address, $order_qty);
                         $mdata['viewadd'] = checknewshipaddres($shipping_address, $order_qty);

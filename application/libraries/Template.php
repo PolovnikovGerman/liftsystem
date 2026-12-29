@@ -1398,9 +1398,9 @@ class Template
     {
         $totalqty = $totalship = $totaltax = 0;
         foreach ($shipping_address as $srow) {
-            $totalqty+=$srow['item_qty'];
-            $totalship+=$srow['shipping'];
-            $totaltax+=$srow['sales_tax'];
+            $totalqty+=intval($srow['item_qty']);
+            $totalship+=floatval($srow['shipping']);
+            $totaltax+=floatval($srow['sales_tax']);
         }
         $totalclass='';
         if ($totalqty!=$order_qty) {
