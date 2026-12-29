@@ -2908,6 +2908,12 @@ class Leadordernew extends MY_Controller
                 }
                 $artwork = $leadorder['artwork'];
                 usersession($ordersession, $leadorder);
+                $newdocsess = 'docupload'.uniq_link(12);
+                usersession($newdocsess, [
+                    'artwork' => $artwork['artwork_id'],
+                    'arttype' => $postdata['arttype'],
+                    'docs' => [],
+                ]);
                 $error='';
                 $title = '';
                 if ($postdata['arttype']=='proofdocs') {
@@ -2917,7 +2923,120 @@ class Leadordernew extends MY_Controller
                 } elseif ($postdata['arttype']=='previewpics') {
                     $title = 'Add New Preview Pictures';
                 }
-                $mdata['content'] = $this->load->view('leadordernew/artdocs_upload_view',['title' => $title, 'artwork' => $artwork['artwork_id']], TRUE);
+                $mdata['content'] = $this->load->view('leadordernew/artdocs_upload_view',['title' => $title, 'artwork' => $artwork['artwork_id'],'session' => $newdocsess], TRUE);
+            }
+            $mdata['loctime']=$this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
+    public function saveproofdocpreload()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $ordersession = ifset($postdata, 'ordersession','unkn');
+            $leadorder = usersession($ordersession);
+            if (empty($leadorder)) {
+                $error=$this->restore_orderdata_error;
+            } else {
+                usersession($ordersession, $leadorder);
+                $docsession = ifset($postdata, 'docsession', 'unkn');
+                $docdata = usersession($docsession);
+                if (empty($docdata)) {
+                    $error=$this->restore_orderdata_error;
+                } else {
+                    $proofdoc=$postdata['proofdoc'];
+                    $sourcename = $postdata['sourcename'];
+                    $res = $this->leadorder_model->saveproofdocpreload($docdata, $sourcename, $proofdoc, $docsession);
+                    $error = $res['msg'];
+                    if ($res['result']==$this->success_result) {
+                        $error = '';
+                        $docs = $res['docs'];
+                        $arttype = $res['arttype'];
+                        if ($arttype=='proofdocs') {
+                            $title = 'Assign New Proof Document';
+                        } elseif ($arttype=='claymodels') {
+                            $title = 'Assign New Clay Model';
+                        } elseif ($arttype=='previewpics') {
+                            $title = 'Assign New Preview Pictures';
+                        }
+                        $mdata['content'] = $this->load->view('leadordernew/artdocs_preupload_view',['title' => $title, 'docs' => $docs,'session' => $docsession], TRUE);
+                    }
+                }
+            }
+            $mdata['loctime']=$this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
+    public function sortdocupload()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $ordersession = ifset($postdata, 'ordersession','unkn');
+            $leadorder = usersession($ordersession);
+            if (empty($leadorder)) {
+                $error=$this->restore_orderdata_error;
+            } else {
+                usersession($ordersession, $leadorder);
+                $docsession = ifset($postdata, 'docsession', 'unkn');
+                $docdata = usersession($docsession);
+                if (empty($docdata)) {
+                    $error=$this->restore_orderdata_error;
+                } else {
+                    $doc_id = $postdata['doc_id'];
+                    $doc_option = $postdata['doc_option'];
+                    $res = $this->leadorder_model->sortdocupload($docdata, $doc_id, $doc_option, $docsession);
+                    $error = $res['msg'];
+                    if ($res['result']==$this->success_result) {
+                        $error = '';
+                    }
+                }
+            }
+            $mdata['loctime']=$this->_leadorder_locktime();
+            $this->ajaxResponse($mdata, $error);
+        }
+        show_404();
+    }
+
+    public function saveartdocpreload()
+    {
+        if ($this->isAjax()) {
+            $mdata = [];
+            $postdata = $this->input->post();
+            $ordersession = ifset($postdata, 'ordersession','unkn');
+            $leadorder = usersession($ordersession);
+            if (empty($leadorder)) {
+                $error=$this->restore_orderdata_error;
+            } else {
+                usersession($ordersession, $leadorder);
+                $docsession = ifset($postdata, 'docsession', 'unkn');
+                $docdata = usersession($docsession);
+                if (empty($docdata)) {
+                    $error=$this->restore_orderdata_error;
+                } else {
+                    $res = $this->leadorder_model->saveartdocpreload($docdata, $ordersession, $docsession);
+                    $error = $res['msg'];
+                    if ($res['result']==$this->success_result) {
+                        $error = '';
+                        $leadorder = usersession($ordersession);
+                        $mdata['arttype'] = $res['arttype'];
+                        if ($res['arttype']=='proofdocs') {
+                            $artproofs = $leadorder['artproofs'];
+                            $artwork = $leadorder['artwork'];
+                            $options = [
+                                'proofs' => $artproofs,
+                                'artwork' => $artwork['artwork_id'],
+                                'edit' => 1,
+                            ];
+                            $mdata['content'] = $this->load->view('leadordernew/proofdocs_list_view', $options, TRUE);
+                        }
+                    }
+                }
             }
             $mdata['loctime']=$this->_leadorder_locktime();
             $this->ajaxResponse($mdata, $error);
