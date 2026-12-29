@@ -2080,6 +2080,36 @@ span.artproofs_remove {
     border-radius: 7px;
     text-align: center;
 }
+/* Preload */
+.preloaddocname {
+    font-size: 12px;
+    height: 16px;
+    line-height: 16px;
+    margin-bottom: 2px;
+    width: 220px;
+}
+.preloaddocoption {
+    margin-left: 5px;
+    height: 16px;
+    line-height: 16px;
+    width: 68px;
+}
+.preloaddocoption select {
+    font-size: 11px;
+    width: 95%;
+}
+.preloaddocsave {
+    float: right!important;
+    margin-right: 5px;
+    margin-top: 7px;
+    padding: 3px 12px;
+    background: #074a21;
+    background: linear-gradient(to top, #074a21, #038136);
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
 .fulflm_row {
     width: 100%;
 }
@@ -2157,8 +2187,8 @@ span.artproofs_remove {
     background-color: #6d0303!important;
     color: #ffffff!important;
 }
-.fulflm_profit.green .fulflmprofit_price, .fulflm_profit.green .fulflmprofit_interest,
-.fulflm_profit.orange .fulflmprofit_price, .fulflm_profit.orange .fulflmprofit_interes
+/*.fulflm_profit.green .fulflmprofit_price, .fulflm_profit.green .fulflmprofit_interest,*/
+/*.fulflm_profit.orange .fulflmprofit_price, .fulflm_profit.orange .fulflmprofit_interes,*/
 .fulflm_claymodels {
     width: 100%;
     border: 1px solid #000;
@@ -2471,7 +2501,7 @@ span.artproofs_remove {
 }
 .copytrackcode {
     position: relative;
-    top: 0;
+    top: -14px;
     left: -13px;
     width: 13px;
     height: 14px;
@@ -2481,6 +2511,7 @@ span.artproofs_remove {
     text-align: center;
     line-height: 13px;
     cursor: pointer;
+    float: right!important;
 }
 .fulflmship_inptcarrier {
     width: 58px;

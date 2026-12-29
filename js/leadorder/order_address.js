@@ -198,9 +198,13 @@ function initMapMultiship() {
     var shipcnt;
     for (var i = 0; i < inputs.length; i++) {
         var adrid = inputs[i].id;
+        console.log('Input ID '+adrid);
         var cntid = adrid.replace('multishipadr','');
+        console.log('Address ID '+adrid);
         var codefld = '#multishipcntcode'+cntid;
+        console.log('Country ID '+codefld);
         shipcnt = $(codefld).val();
+        console.log('Country ID '+codefld+' Code '+shipcnt+'!');
         if (shipcnt == '') {
             shipcnt = ["us", "ca"];
         }
@@ -216,7 +220,7 @@ function initMapMultiship() {
 }
 
 function fillIn() {
-    console.log(this.inputId);
+    console.log('Update Address '+this.inputId);
     var place = this.getPlace();
     placeMultishipParse(place, this.inputId);
 }
@@ -281,7 +285,7 @@ function updateMultiAddress(adresid, address1, city, state, postcode, country) {
     $("#loader").show();
     $.post(url, params, function (response) {
         if (response.errors=='') {
-            $("input[data-shipadr='"+shipadr+"'][data-fldname='ship_address1']").val(response.data.address_1);
+            $("input[data-address='"+shipadr+"'][data-fldname='ship_address1']").val(response.data.address_1);
             $("select.shipcountryselect[data-shipadr='"+shipadr+"']").val(response.data.country);
             $("input.ship_tax_input1[data-shipadr='"+shipadr+"']").val(response.data.city);
             $("input.ship_tax_input2[data-shipadr='"+shipadr+"']").val(response.data.zip);

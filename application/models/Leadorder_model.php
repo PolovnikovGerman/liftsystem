@@ -3485,7 +3485,7 @@ Class Leadorder_model extends My_Model {
                             if ($row['order_shipcost_id']>0) {
                                 $delrecords[] = [
                                     'entity' => 'ship_rates',
-                                    'id' => 'order_shipcost_id',
+                                    'id' => $row['order_shipcost_id'],
                                 ];
                             }
 //                        $shipcost[$cidx]['delflag']=1;
@@ -14050,6 +14050,114 @@ Class Leadorder_model extends My_Model {
         $pdf->Output('F', $file_out);
         return TRUE;
 
+    }
+
+    // Save preloaded Proofs docs
+    public function saveproofdocpreload($docdata, $sourcename, $proofdoc, $docsession)
+    {
+        $out = ['result'=> $this->error_result, 'msg' => 'Unvalid parameter'];
+        if (!empty($sourcename) && !empty($proofdoc)) {
+            $docs = $docdata['docs'];
+            // Section
+            $option = 'A';
+            $optposit = stripos(strtoupper($sourcename), '_OPT');
+            if ($optposit===false) {
+            } else {
+                $option = strtoupper(substr($sourcename, $optposit+4, 1));
+            }
+            $idx = count($docs)+1;
+            $docs[] = [
+                'artwork_doc_id' => $idx*(-1),
+                'artwork_id' => $docdata['artwork'],
+                'doc_name' => $proofdoc,
+                'doc_source' => $sourcename,
+                'doc_option' => $option,
+            ];
+            $docdata['docs'] = $docs;
+            usersession($docsession, $docdata);
+            $out['result'] = $this->success_result;
+            $out['docs'] = $docs;
+            $out['arttype'] = $docdata['arttype'];
+        }
+        return $out;
+    }
+
+    public function sortdocupload($docdata, $doc_id, $doc_option, $docsession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'Document not Found'];
+        $docs = $docdata['docs'];
+        $found = 0;
+        $idx = 0;
+        foreach ($docs as $doc) {
+            if ($doc['artwork_doc_id']==$doc_id) {
+                $docs[$idx]['doc_option'] = $doc_option;
+                $found = 1;
+                break;
+            }
+            $idx++;
+        }
+        if ($found==1) {
+            $out['result'] = $this->success_result;
+            $docdata['docs'] = $docs;
+            usersession($docsession, $docdata);
+        }
+        return $out;
+    }
+
+    public function saveartdocpreload($docdata, $ordersession, $docsession)
+    {
+        $out = ['result' => $this->error_result, 'msg' => 'Document not Found'];
+        $docs = $docdata['docs'];
+        $artwork = $docdata['artwork'];
+        $arttype = $docdata['arttype'];
+        $errors = 0;
+        $this->load->model('artlead_model');
+        if ($arttype=='proofdocs') {
+            foreach ($docs as $doc) {
+                $postdata = [
+                    'sourcename' => $doc['doc_source'],
+                    'proofdoc' => $doc['doc_name'],
+                    'section' => $doc['doc_option'],
+                ];
+                $leadorder = usersession($ordersession);
+                $res=$this->artlead_model->save_newartproofdocs($leadorder, $postdata, $ordersession);
+                if ($res['result']==$this->error_result) {
+                    $errors=1;
+                }
+            }
+        } elseif ($arttype=='claymodels') {
+            foreach ($docs as $doc) {
+                $postdata = [
+                    'sourcename' => $doc['doc_source'],
+                    'claydoc' => $doc['doc_name'],
+                    'section' => $doc['doc_option'],
+                ];
+                $leadorder = usersession($ordersession);
+                $res=$this->artlead_model->save_newartclaydocs($leadorder, $postdata, $ordersession);
+                if ($res['result']==$this->error_result) {
+                    $errors=1;
+                }
+            }
+        } elseif ($arttype=='previewpics') {
+            foreach ($docs as $doc) {
+                $postdata = [
+                    'sourcename' => $doc['doc_source'],
+                    'previewdoc' => $doc['doc_name'],
+                    'section' => $doc['doc_option'],
+                ];
+                $leadorder = usersession($ordersession);
+                $res=$this->artlead_model->save_newpreviewdocs($leadorder, $postdata , $ordersession);
+                if ($res['result']==$this->error_result) {
+                    $errors=1;
+                }
+            }
+        }
+        if ($errors==0) {
+            $out['result'] = $this->success_result;
+            $out['arttype'] = $arttype;
+            usersession($docsession, NULL);
+        }
+        return $out;
     }
 }
 /* End of file leadorder_model.php */

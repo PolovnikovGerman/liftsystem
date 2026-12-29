@@ -1193,4 +1193,36 @@ class Exportexcell_model extends CI_Model
         return $filename;
     }
 
+    public function paymentsyear_report($payments, $year)
+    {
+        ini_set("memory_limit",-1);
+        $namesheet = 'Payments Report - '.$year;
+        $spreadsheet = new Spreadsheet(); // instantiate Spreadsheet
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle($namesheet);
+
+        $sheet->setCellValue('A1','Date');
+        $sheet->setCellValue('B1','Customer');
+        $sheet->setCellValue('C1','Amount');
+        $sheet->setCellValue('D1','Payment Method');
+        $sheet->setCellValue('E1','Payment Type');
+        $sheet->setCellValue('F1','Ref #');
+        $j=2;
+        foreach ($payments as $payment) {
+            $sheet->setCellValue('A'.$j, $payment['date']);
+            $sheet->setCellValue('B'.$j, $payment['customer']);
+            $sheet->setCellValue('C'.$j, $payment['amount']);
+            $sheet->setCellValue('D'.$j, $payment['payment_method']);
+            $sheet->setCellValue('E'.$j, $payment['payment_type']);
+            $sheet->setCellValue('F'.$j, $payment['reference']);
+            $j++;
+        }
+        $writer = new Xlsx($spreadsheet); // instantiate Xlsx
+        $report_name = 'payments_report_'.$year.'.xlsx';
+        $filename = $this->config->item('upload_path_preload') . $report_name;
+        $writer->save($filename);    // download file
+        return $filename;
+
+    }
+
 }

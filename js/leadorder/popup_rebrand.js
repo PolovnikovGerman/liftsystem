@@ -268,7 +268,7 @@ function init_claypreview_tabs() {
                 $(".proofdocsupload_container").empty().html(response.data.content);
                 $(".proofdocsuploads").show();
                 init_claymodel_upload();
-                $("input#loctimeout").val(response.data.loctime);
+                update_locperiod(response)
                 init_onlineleadorder_edit();
             } else {
                 show_error(response);
@@ -517,18 +517,17 @@ function init_previewpics_upload() {
         onComplete: function(id, fileName, responseJSON){
             if (responseJSON.success==true) {
                 $(".qq-upload-list").hide();
-                var url='/leadordernew/savepreviewupload';
+                var url='/leadordernew/saveproofdocpreload';
                 var params=new Array();
                 params.push({name: 'ordersession', value: $("input#ordersession").val()});
-                params.push({name: 'previewdoc', value: responseJSON.filename});
-                params.push({name: 'sourcename', value: fileName}); // responseJSON.srcname
-                params.push({name: 'section', value: $(".uploaddocsection").val()});
+                params.push({name: 'proofdoc', value: responseJSON.filename});
+                params.push({name: 'sourcename', value: fileName});
+                params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
                 $.post(url, params, function (response) {
                     if (response.errors=='') {
-                        $("#previewdocsviewarea").empty().html(response.data.content);
-                        $(".proofdocsuploads").hide();
-                        $("input#loctimeout").val(response.data.loctime);
-                        init_onlineleadorder_edit();
+                        $(".proofdocsupload_container").empty().html(response.data.content);
+                        update_locperiod(response);
+                        init_sortupload();
                     } else {
                         show_error(response);
                     }
@@ -557,18 +556,17 @@ function init_claymodel_upload() {
         onComplete: function(id, fileName, responseJSON){
             if (responseJSON.success==true) {
                 $(".qq-upload-list").hide();
-                var url='/leadordernew/saveclaydocupload';
+                var url='/leadordernew/saveproofdocpreload';
                 var params=new Array();
                 params.push({name: 'ordersession', value: $("input#ordersession").val()});
-                params.push({name: 'claydoc', value: responseJSON.filename});
-                params.push({name: 'sourcename', value: fileName}); // responseJSON.srcname
-                params.push({name: 'section', value: $(".uploaddocsection").val()});
+                params.push({name: 'proofdoc', value: responseJSON.filename});
+                params.push({name: 'sourcename', value: fileName});
+                params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
                 $.post(url, params, function (response) {
                     if (response.errors=='') {
-                        $("#claydocsviewarea").empty().html(response.data.content);
-                        $(".proofdocsuploads").hide();
-                        $("input#loctimeout").val(response.data.loctime);
-                        init_onlineleadorder_edit();
+                        $(".proofdocsupload_container").empty().html(response.data.content);
+                        update_locperiod(response);
+                        init_sortupload();
                     } else {
                         show_error(response);
                     }
@@ -1368,18 +1366,17 @@ function init_proofdocs_upload() {
         onComplete: function(id, fileName, responseJSON){
             if (responseJSON.success==true) {
                 $(".qq-upload-list").hide();
-                var url='/leadordernew/saveproofdocload';
+                var url='/leadordernew/saveproofdocpreload';
                 var params=new Array();
                 params.push({name: 'ordersession', value: $("input#ordersession").val()});
                 params.push({name: 'proofdoc', value: responseJSON.filename});
                 params.push({name: 'sourcename', value: responseJSON.srcname});
-                params.push({name: 'section', value: $(".uploaddocsection").val()});
+                params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
                 $.post(url, params, function (response) {
                     if (response.errors=='') {
-                        $(".artproofs_body").empty().html(response.data.content);
-                        $(".proofdocsuploads").hide();
+                        $(".proofdocsupload_container").empty().html(response.data.content);
                         update_locperiod(response);
-                        init_onlineleadorder_edit();
+                        init_sortupload();
                     } else {
                         show_error(response);
                     }
@@ -1392,6 +1389,47 @@ function init_proofdocs_upload() {
         }
     });
 }
+
+function init_sortupload() {
+    $("select.uploaddocsection").unbind('change').change(function() {
+        var params = new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
+        params.push({name: 'doc_id', value: $(this).data('artdoc')});
+        params.push({name: 'doc_option', value: $(this).val()});
+        var url = '/leadordernew/sortdocupload';
+        $.post(url, params, function (response) {
+            if (response.errors=='') {
+                update_locperiod(response);
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    $(".preloaddocsave").unbind('click').click(function(){
+        var params = new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
+        var url='/leadordernew/saveartdocpreload';
+        $.post(url, params, function (response) {
+            if (response.errors=='') {
+                $(".proofdocsuploads").hide();
+                if (response.data.arttype=='proofdocs') {
+                    $(".artproofs_body").empty().html(response.data.content);
+                } else if (response.data.arttype=='claymodels') {
+                    $("#claydocsviewarea").empty().html(response.data.content);
+                } else {
+                    $("#previewdocsviewarea").empty().html(response.data.content);
+                }
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+}
+
 function save_leadordercustomtext(artloc, fldname) {
     var params=new Array();
     params.push({name: 'artloc', value: artloc});
@@ -3174,7 +3212,7 @@ function init_shipbill_manage() {
                     init_multiaddress_ship();
                     // init_onlineleadorder_edit();
                     if (parseInt($("#ordermapuse").val())==1) {
-                        //initMapMultiship();
+                        initMapMultiship();
                     }
                 } else {
                     show_error(response);
@@ -3201,7 +3239,7 @@ function init_shipbill_manage() {
                 init_multiaddress_ship();
                 // init_onlineleadorder_edit();
                 if (parseInt($("#ordermapuse").val())==1) {
-                    // initMapMultiship();
+                    initMapMultiship();
                 }
             } else {
                 show_error(response);
@@ -4024,7 +4062,7 @@ function init_multiaddress_ship() {
                 update_locperiod(response);
                 init_multiaddress_ship();
                 if (parseInt($("#ordermapuse").val())==1) {
-                    // initMapMultiship();
+                    initMapMultiship();
                 }
             } else {
                 $("#loader").hide();

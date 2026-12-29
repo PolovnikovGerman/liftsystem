@@ -1505,7 +1505,7 @@ class Template
             $profoptions['profit_view']='points';
         }
         if (empty($res['order']['order_cog'])) {
-            $profoptions['profit_perc'] = $res['order']['profit_project'];
+            $profoptions['profit_perc'] = $this->CI->config->item('default_profit');// $res['order']['profit_project'];
             $data['profitview'] = $this->CI->load->view('leadordernew/profit_project_view', $profoptions, TRUE);
         } else {
             $data['profitview'] = $this->CI->load->view('leadordernew/profit_view', $profoptions, TRUE);
