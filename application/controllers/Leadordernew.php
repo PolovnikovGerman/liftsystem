@@ -3034,6 +3034,16 @@ class Leadordernew extends MY_Controller
                                 'edit' => 1,
                             ];
                             $mdata['content'] = $this->load->view('leadordernew/proofdocs_list_view', $options, TRUE);
+                        } elseif ($res['arttype']=='claymodels') {
+                            $claydocs = $leadorder['claydocs'];
+                            $artwork = $leadorder['artwork'];
+                            $artwork_id = $artwork['artwork_id'];
+                            $mdata['content']=$this->load->view('leadordernew/claydocs_view', ['claydocs' => $claydocs['options'], 'artwork' => $artwork_id, 'edit' => 1], TRUE);
+                        } elseif ($res['arttype']=='previewpics') {
+                            $previews=$leadorder['previewdocs'];
+                            $artwork = $leadorder['artwork'];
+                            $artwork_id = $artwork['artwork_id'];
+                            $mdata['content'] = $this->load->view('leadordernew/previewdocs_view', ['previews' => $previews['options'], 'artwork' => $artwork_id, 'edit' => 1], TRUE);
                         }
                     }
                 }

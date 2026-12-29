@@ -13534,8 +13534,8 @@ Class Leadorder_model extends My_Model {
         $artwork = $docdata['artwork'];
         $arttype = $docdata['arttype'];
         $errors = 0;
+        $this->load->model('artlead_model');
         if ($arttype=='proofdocs') {
-            $this->load->model('artlead_model');
             foreach ($docs as $doc) {
                 $postdata = [
                     'sourcename' => $doc['doc_source'],
@@ -13544,6 +13544,32 @@ Class Leadorder_model extends My_Model {
                 ];
                 $leadorder = usersession($ordersession);
                 $res=$this->artlead_model->save_newartproofdocs($leadorder, $postdata, $ordersession);
+                if ($res['result']==$this->error_result) {
+                    $errors=1;
+                }
+            }
+        } elseif ($arttype=='claymodels') {
+            foreach ($docs as $doc) {
+                $postdata = [
+                    'sourcename' => $doc['doc_source'],
+                    'claydoc' => $doc['doc_name'],
+                    'section' => $doc['doc_option'],
+                ];
+                $leadorder = usersession($ordersession);
+                $res=$this->artlead_model->save_newartclaydocs($leadorder, $postdata, $ordersession);
+                if ($res['result']==$this->error_result) {
+                    $errors=1;
+                }
+            }
+        } elseif ($arttype=='previewpics') {
+            foreach ($docs as $doc) {
+                $postdata = [
+                    'sourcename' => $doc['doc_source'],
+                    'previewdoc' => $doc['doc_name'],
+                    'section' => $doc['doc_option'],
+                ];
+                $leadorder = usersession($ordersession);
+                $res=$this->artlead_model->save_newpreviewdocs($leadorder, $postdata , $ordersession);
                 if ($res['result']==$this->error_result) {
                     $errors=1;
                 }
