@@ -1468,6 +1468,7 @@ class Leadordernew extends MY_Controller
                             }
                             $mdata['adrshipdate'] = (empty($shipping['shipdate']) ? $this->emptycontent : date('M j', $shipping['shipdate']));
                             $mdata['adrarrivdate'] = (empty($shipping['arrive_date']) ? $this->emptycontent : date('M j', $shipping['arrive_date']));
+                            $mdata['adreventdate'] = (empty($shipping['event_date']) ? $this->emptycontent : date('M j', $shipping['event_date']));
                         } elseif (count($shipaddress)>1) {
                             // Prepare Multiship address view
 //                            $shipoptions = [

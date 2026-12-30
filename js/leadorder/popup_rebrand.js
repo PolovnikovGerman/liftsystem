@@ -1858,10 +1858,10 @@ function init_onlineleadorder_edit() {
         });
     }
     // Date Pichek for dates
-    // $("#event_date").datepicker({
-    //     autoclose: true,
-    //     todayHighlight: true
-    // });
+    $("#event_date").datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
 }
 
 function init_orderdata_change() {
@@ -3200,7 +3200,7 @@ function init_shipbill_manage() {
     });
     // Change date on bottom
     $("input.ord_datebox").unbind('change').change(function() {
-        var fldname=$(this).data('field');
+        var fldname=$(this).data('fld');
         var params=new Array();
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
         params.push({name: 'entity', value: 'shipping'});
@@ -3211,6 +3211,7 @@ function init_shipbill_manage() {
         $.post(url, params, function(response) {
             if (response.errors=='') {
                 //
+                show_shipping_changes(response);
                 update_locperiod(response);
                 $("#loader").hide();
             } else {
@@ -3692,6 +3693,7 @@ function show_shipping_changes(response) {
         }
         $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.adrshipdate);
         $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.adrarrivdate);
+        $(".groupdates_box[data-fld='event_date']").empty().html(response.data.adreventdate);
     } else {
         // Multiship
     }

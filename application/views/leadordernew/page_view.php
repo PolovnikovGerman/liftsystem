@@ -59,7 +59,7 @@
                             <div class="items_footer">
                                 <div class="itemsfooter_message">
                                     <label for="invoice_message">Add’l message to appear on invoice:</label>
-                                    <textarea class="ordercommondata" name="invoice_message" data-fld="invoice_message" <?=$edit==0 ? 'readonly' : ''?>><?=$order['invoice_message']?></textarea>
+                                    <textarea class="ordercommondata" name="invoice_message" data-field="invoice_message" data-entity="order" <?=$edit==0 ? 'readonly' : ''?>><?=$order['invoice_message']?></textarea>
                                 </div>
                                 <div class="itemsfooter_discounts">
                                     <div class="inpts_row">
