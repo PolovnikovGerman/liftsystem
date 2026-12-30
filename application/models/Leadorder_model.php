@@ -1397,6 +1397,17 @@ Class Leadorder_model extends My_Model {
             $cnttotal = 1;
             usersession($ordersession, $leadorder);
             $out['result']=$this->success_result;
+        } elseif ($fldname=='event_date') {
+            if (empty($newval)) {
+                $shipping['event_date'] = '';
+                $shipping['out_eventdate'] = $this->empty_htmlcontent;
+            } else {
+                $datval = strtotime($newval);
+                $shipping['event_date'] = $datval;
+            }
+            $leadorder['shipping']=$shipping;
+            usersession($ordersession, $leadorder);
+            $out['result']=$this->success_result;
         }
         if ($cntship==1) {
             // Recalc Shipping costs

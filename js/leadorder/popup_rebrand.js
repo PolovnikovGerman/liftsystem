@@ -117,6 +117,7 @@ function navigation_init() {
                     clearTimeout(timerId);
                     init_onlineleadorder_edit();
                     init_rushpast();
+                    setTimeout(leadordernewitem, 500);
                     $("#loader").hide();
                 } else {
                     $("#loader").hide();
@@ -1856,6 +1857,11 @@ function init_onlineleadorder_edit() {
             autoclose: true
         });
     }
+    // Date Pichek for dates
+    $("#event_date").datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
 }
 
 function init_orderdata_change() {
@@ -2702,14 +2708,14 @@ function init_orderitem_manage() {
         },'json');
     })
     // Add Item
-    $(".addnewitem").unbind('click').click(function () {
+    $("div.addnewitem").unbind('click').click(function () {
         var params=new Array();
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
         var url="/leadordernew/preparenewitem";
         $.post(url,params,function(response) {
             if (response.errors=='') {
                 $(".lastitemrow").empty().html(response.data.content);
-                leadordernewitem();
+                setTimeout(leadordernewitem, 500);
                 init_addneworderitem();
             } else {
                 show_error(response);
@@ -3192,6 +3198,28 @@ function init_shipbill_manage() {
             }
         },'json');
     });
+    // Change date on bottom
+    $("input.ord_datebox").unbind('change').change(function() {
+        var fldname=$(this).data('fld');
+        var params=new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'entity', value: 'shipping'});
+        params.push({name: 'fldname', value: fldname});
+        params.push({name: 'newval', value: $(this).val()});
+        var url="/leadordernew/change_order_shipping";
+        $("#loader").show();
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                //
+                show_shipping_changes(response);
+                update_locperiod(response);
+                $("#loader").hide();
+            } else {
+                show_error(response);
+                $("#loader").hide();
+            }
+        }, 'json');
+    });
     // Multi address view
     $("div.viewmultishipdetails").unbind('click').click(function(){
         $("div.viewmultishipdetails").unbind('click').click(function(){
@@ -3665,6 +3693,7 @@ function show_shipping_changes(response) {
         }
         $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.adrshipdate);
         $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.adrarrivdate);
+        $(".groupdates_box[data-fld='event_date']").empty().html(response.data.adreventdate);
     } else {
         // Multiship
     }
