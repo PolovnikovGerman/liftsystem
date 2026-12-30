@@ -2,25 +2,17 @@
     <div class="claypreviewtab_title">Clay Models: <span>
         <?php if (count($claydocs) > 0) : ?>
             To Approve
-<!--        --><?php //else: ?>
-<!--            No Clay Models-->
         <?php endif; ?>
         </span>
     </div>
-<!--    <div class="claypreviewtab_subtitle">-->
-<!--    </div>-->
 </div>
 <div class="leadorderpreviewtab">
     <div class="claypreviewtab_title">Prev Pics: <span>
         <?php if (count($previews) > 0) : ?>
             To Approve
-<!--        --><?php //else: ?>
-<!--            No Preview Pics-->
         <?php endif; ?>
         </span>
     </div>
-<!--    <div class="claypreviewtab_subtitle">-->
-<!--    </div>-->
 </div>
 <div class="leadorderclaycontent active">
     <?php if ($clayhistory==1 && count($claydocs) > 0) : ?>
@@ -28,9 +20,6 @@
         <div class="historical_label">Historical:</div>
         <div class="clayhistory_openall">[open all]</div>
     </div>
-    <?php endif; ?>
-    <?php if ($edit==1 && $clayhistory==0) : ?>
-        <div class="claymodels_addoptn">+Add<br>Option</div>
     <?php endif; ?>
     <?php if ($clayhistory==1) : ?>
         <div id="claydocsviewarea" class="datarow">
@@ -50,7 +39,7 @@
         </div>
     <?php endif; ?>
     <?php if ($edit==1 && $previewhistory==0) : ?>
-        <div class="previewpict_addoptn">+Add<br>Option</div>
+
     <?php endif; ?>
     <div id="previewdocsviewarea" class="datarow">
     <?php if ($previewhistory==1) : ?>
