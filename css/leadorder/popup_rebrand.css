@@ -2264,7 +2264,7 @@ span.artproofs_remove {
     scrollbar-width: none;
 }
 .claymodels_optn_box.edit {
-    width: 71px;
+    width: 73px; /* 71px */
 }
 .claymodels_optn_box ul {
     list-style: none;

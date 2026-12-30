@@ -161,12 +161,7 @@ class Leadordernew extends MY_Controller
                         $locking=$this->engaded_model->lockentityrec($lockoptions);
                         // $res['locrecid']=$locking;
                         $head_options['unlocked']=$engade_res['result'];
-                        if ($this->input->ip_address()=='127.0.0.1') {
-                            $head_options['timeout']=(time()+$this->config->item('loctimeout_local'))*1000;
-                        } else {
-                            $head_options['timeout']=(time()+$this->config->item('loctimeout'))*1000;
-                        }
-
+                        $head_options['timeout']=(time()+$this->config->item('loctimeout'))*1000;
                     }
                     $head_options['mapuse'] = empty($this->config->item('google_map_key')) ? 0 : 1;
                     $header = $this->load->view('leadordernew/header_view', $head_options, true);
@@ -3830,11 +3825,7 @@ class Leadordernew extends MY_Controller
                             $locking=$this->engaded_model->lockentityrec($lockoptions);
                             // $res['locrecid']=$locking;
                             $head_options['unlocked']=$engade_res['result'];
-                            if ($this->input->ip_address()=='127.0.0.1') {
-                                $head_options['timeout']=(time()+$this->config->item('loctimeout_local'))*1000;
-                            } else {
-                                $head_options['timeout']=(time()+$this->config->item('loctimeout'))*1000;
-                            }
+                            $head_options['timeout']=(time()+$this->config->item('loctimeout'))*1000;
                             $head_options['mapuse'] = empty($this->config->item('google_map_key')) ? 0 : 1;
                             $header = $this->load->view('leadordernew/header_view', $head_options, true);
                             $mdata['cancelorder'] = $orddata['is_canceled'];
@@ -4060,12 +4051,9 @@ class Leadordernew extends MY_Controller
     }
 
     // New Lock Time
-    private function _leadorder_locktime() {
-        if ($this->input->ip_address()=='127.0.0.1') {
-            $timeout=(time()+$this->config->item('loctimeout_local'))*1000;
-        } else {
-            $timeout=(time()+$this->config->item('loctimeout'))*1000;
-        }
+    private function _leadorder_locktime()
+    {
+        $timeout=(time()+$this->config->item('loctimeout'))*1000;
         return $timeout;
     }
 
