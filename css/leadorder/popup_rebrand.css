@@ -2278,7 +2278,7 @@ span.artproofs_remove {
     /*height: 54px;*/
     border: 1px solid #c2c1c1;
     padding: 4px;
-    max-height: 92px;
+    height: 86px;
     overflow-y: auto;
     scrollbar-width: none;
 }
@@ -2361,7 +2361,7 @@ span.artproofs_remove {
     padding: 8px 5px;
 }
 .previewpict_optn {
-    width: 100%;
+    width: 74px;
     height: 92px;
     margin: 0 7px;
     flex: 0 0 auto;
@@ -2386,10 +2386,10 @@ span.artproofs_remove {
     margin-top: 3px;
 }
 .previewpict_optn_box {
-    width: 73px;
+    width: 100%;
     border: 1px solid #c2c1c1;
     padding: 4px;
-    max-height: 65px;
+    height: 86px;
     overflow-y: auto;
     scrollbar-width: none;
 }
