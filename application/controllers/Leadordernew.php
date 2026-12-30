@@ -4180,7 +4180,7 @@ class Leadordernew extends MY_Controller
             $profoptions['profit_view']='points';
         }
         if (empty($order['order_cog'])) {
-            $profoptions['profit_perc'] = $order['profit_project'];
+            $profoptions['profit_perc'] = $this->config->item('default_profit');// $order['profit_project'];
             $content = $this->load->view('leadordernew/profit_project_view', $profoptions, TRUE);
         } else {
             $content = $this->load->view('leadordernew/profit_view', $profoptions, TRUE);
