@@ -2207,12 +2207,18 @@ span.artproofs_remove {
     padding-left: 5px;
 }
 .claymodels_body {
-    width: 100%;
-    height: 98px;
+    width: 308px; /*100%; */
+    height: 135px; /* 98px; */
     overflow-x: auto;
     background: #fff;
     padding: 4px 5px;
     scrollbar-width: none;
+}
+.claymodels_body.optionsview {
+    overflow-x: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    scrollbar-width: auto;
 }
 .historical_label {
     height: 24px;
@@ -2232,9 +2238,26 @@ span.artproofs_remove {
     cursor: pointer;
     margin-right: 12px;
 }
-.claymodels_addoptn {
+/*.claymodels_addoptn {*/
+/*    width: 47px;*/
+/*    height: auto;*/
+/*    border: 1px dashed #C2C1C1;*/
+/*    border-radius: 5px;*/
+/*    text-align: center;*/
+/*    color: #C2C1C1;*/
+/*    font-size: 10px;*/
+/*    padding: 10px 0;*/
+/*    margin: 17px 4px;*/
+/*    cursor: pointer;*/
+/*}*/
+.claymodels_optn {
+    width: 65px;
+    height: 75px;
+    margin: 0 7px;
+    flex: 0 0 auto;
+}
+.claymodels_optn.claymodels_addoptn {
     width: 47px;
-    height: auto;
     border: 1px dashed #C2C1C1;
     border-radius: 5px;
     text-align: center;
@@ -2243,12 +2266,7 @@ span.artproofs_remove {
     padding: 10px 0;
     margin: 17px 4px;
     cursor: pointer;
-}
-.claymodels_optn {
-    width: 65px;
-    height: 75px;
-    margin: 0 7px;
-    flex: 0 0 auto;
+    height: 50px;
 }
 .claymodels_optn_header {
     width: 100%;
@@ -2329,14 +2347,26 @@ span.artproofs_remove {
 }
 .previewpict_body {
     width: 100%;
-    height: 98px;
+    height: 135px; /* 98px; */
     overflow-x: auto;
     background: #fff;
     padding: 4px 5px;
 }
-.previewpict_addoptn {
+.previewpict_body.optionsview {
+    overflow-x: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    scrollbar-width: auto;
+}
+.previewpict_optn {
+    width: 65px;
+    height: 75px;
+    margin: 0 7px;
+    flex: 0 0 auto;
+}
+.previewpict_optn.previewpict_addoptn {
     width: 47px;
-    height: auto;
+    height: 50px;
     border: 1px dashed #C2C1C1;
     border-radius: 5px;
     text-align: center;
@@ -2345,12 +2375,6 @@ span.artproofs_remove {
     padding: 10px 0;
     margin: 17px 4px;
     cursor: pointer;
-}
-.previewpict_optn {
-    width: 65px;
-    height: 75px;
-    margin: 0 7px;
-    flex: 0 0 auto;
 }
 .previewpict_optn.edit {
     width: 92px;
