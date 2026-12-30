@@ -71,6 +71,12 @@ function placeParse(place, address_type) {
             //     postcode = `${postcode}-${component.long_name}`;
             //     break;
             // }
+            case "neighborhood": {
+                if (city=='') {
+                    city = component.long_name;
+                }
+                break;
+            }
             case "locality": {
                 if (city=='') {
                     city = component.long_name;
