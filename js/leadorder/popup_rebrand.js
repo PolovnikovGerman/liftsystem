@@ -81,6 +81,11 @@ function navigation_init() {
             $(".shipdocview").hide();
             navigation_init();
         });
+        $(".shipdocviewdoc").unbind('click').click(function (){
+            var lnkurl = $(this).data('link');
+            var srcname = $(this).data('source');
+            openai(lnkurl, srcname);
+        });
     });
     // Show details for multi ship address
     $("div.viewmultishipdetails").unbind('click').click(function(){
