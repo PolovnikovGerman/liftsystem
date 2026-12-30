@@ -1552,7 +1552,7 @@ class Leadquote extends MY_Controller
                             'payments'=>$res['payments'],
                             'artwork'=>$res['artwork'],
                             'artlocations'=>$res['artlocations'],
-                            'proofdocs'=>$res['proofdocs'],
+                            'artproofs'=>$res['proofdocs'],
                             'message'=>$res['message'],
                             'contacts'=>$res['contacts'],
                             'order_items'=>$res['order_items'],
@@ -1561,7 +1561,7 @@ class Leadquote extends MY_Controller
                             'shipping_address'=>$res['shipping_address'],
                             'shipdocs' => $res['shipdocs'],
                             'nethistory' => $res['nethistory'],
-                            'order_billing'=>$res['order_billing'],
+                            'billing'=>$res['order_billing'],
                             'charges'=>$res['charges'],
                             'claydocs' => $res['claydocs'],
                             'previewdocs' => $res['previewdocs'],
@@ -1607,6 +1607,7 @@ class Leadquote extends MY_Controller
                     'mapuse' => empty($this->config->item('google_map_key')) ? 0 : 1,
                 ];
                 $head_options['unlocked']=0;
+                $head_options['copyorder'] = 0;
                 $header = $this->load->view('leadordernew/header_view', $head_options, true);
                 $this->load->model('shipping_model');
                 $cnt_options=array(
@@ -1621,9 +1622,9 @@ class Leadquote extends MY_Controller
                 );
                 $leadorder['itemslist']=$this->orders_model->get_item_list($dboptions);
                 // Billing, proof docs
-                // $leadorder['order_system_type'] = $leadorder['order_system'];
-                // $leadorder['order_billing'] = $leadorder['billing'];
-                // $leadorder['proofdocs'] = $leadorder['artproofs'];
+                $leadorder['order_system_type'] = $leadorder['order_system'];
+                $leadorder['order_billing'] = $leadorder['billing'];
+                $leadorder['proofdocs'] = $leadorder['artproofs'];
 
                 $data=$this->template->_prepare_newleadorder_view($leadorder, $this->USR_ID, $this->USR_ROLE, $this->USER_PAYMENT,$edit);
                 $data['header'] = $header;
