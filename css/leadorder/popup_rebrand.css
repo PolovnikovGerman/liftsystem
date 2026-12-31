@@ -2939,7 +2939,9 @@ textarea.fulladdressview {
     font-size: 10px;
     line-height: 14px;
 }
-.sameaddress {}
+.sameaddress {
+    width: 150px;
+}
 .sameaddress input {
     float: left;
     margin: 0 3px 0 0;
@@ -2966,10 +2968,12 @@ textarea.fulladdressview {
     height: 15px;
     line-height: 14px;
     font-size: 12px;
-    background: #DADADA;
     border: 1px solid #858585!important;
     color: #333333!important;
     padding: 0 4px;
+}
+input#ordercustomerpo[readonly] {
+    background: #DADADA;
 }
 .po_inputgroup input::placeholder {
     font-size: 11px;
