@@ -1960,6 +1960,29 @@ function init_orderdata_change() {
             }
         }, 'json');
     });
+    $("#samebilladdress").unbind('change').change(function (){
+        var newval = 0;
+        if ($(this).prop('checked')==true) {
+            newval = 1;
+        }
+        var params = new Array();
+        params.push({name: 'entity', value: 'order'});
+        params.push({name: 'fldname', value: 'showbilladdress'});
+        params.push({name: 'newval', value: newval});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadordernew/change_order_commondata";
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                if (newval == 0) {
+                    $("#showorderbillingaddress").show();
+                } else {
+                    $("#showorderbillingaddress").hide();
+                }
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
 }
 
 function init_contacts_change() {
