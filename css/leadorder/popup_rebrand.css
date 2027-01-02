@@ -2080,6 +2080,36 @@ span.artproofs_remove {
     border-radius: 7px;
     text-align: center;
 }
+/* Preload */
+.preloaddocname {
+    font-size: 12px;
+    height: 16px;
+    line-height: 16px;
+    margin-bottom: 2px;
+    width: 220px;
+}
+.preloaddocoption {
+    margin-left: 5px;
+    height: 16px;
+    line-height: 16px;
+    width: 68px;
+}
+.preloaddocoption select {
+    font-size: 11px;
+    width: 95%;
+}
+.preloaddocsave {
+    float: right!important;
+    margin-right: 5px;
+    margin-top: 7px;
+    padding: 3px 12px;
+    background: #074a21;
+    background: linear-gradient(to top, #074a21, #038136);
+    color: #fff;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 12px;
+}
 .fulflm_row {
     width: 100%;
 }
@@ -2177,12 +2207,19 @@ span.artproofs_remove {
     padding-left: 5px;
 }
 .claymodels_body {
-    width: 100%;
-    height: 98px;
+    width: 308px; /*100%; */
+    height: 135px; /* 98px; */
     overflow-x: auto;
     background: #fff;
     padding: 4px 5px;
     scrollbar-width: none;
+}
+.claymodels_body.optionsview {
+    overflow-x: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    scrollbar-width: auto;
+    padding: 8px 5px;
 }
 .historical_label {
     height: 24px;
@@ -2202,39 +2239,51 @@ span.artproofs_remove {
     cursor: pointer;
     margin-right: 12px;
 }
-.claymodels_addoptn {
-    width: 47px;
-    height: auto;
-    border: 1px dashed #C2C1C1;
-    border-radius: 5px;
-    text-align: center;
-    color: #C2C1C1;
-    font-size: 10px;
-    padding: 10px 0;
-    margin: 17px 4px;
-    cursor: pointer;
-}
+/*.claymodels_addoptn {*/
+/*    width: 47px;*/
+/*    height: auto;*/
+/*    border: 1px dashed #C2C1C1;*/
+/*    border-radius: 5px;*/
+/*    text-align: center;*/
+/*    color: #C2C1C1;*/
+/*    font-size: 10px;*/
+/*    padding: 10px 0;*/
+/*    margin: 17px 4px;*/
+/*    cursor: pointer;*/
+/*}*/
 .claymodels_optn {
     width: 65px;
     height: 75px;
     margin: 0 7px;
     flex: 0 0 auto;
 }
+.claymodels_optn.claymodels_addoptn {
+    width: 47px;
+    border: 1px dashed #C2C1C1;
+    border-radius: 5px;
+    text-align: center;
+    color: #C2C1C1;
+    font-size: 10px;
+    padding: 10px 0;
+    margin: 28px 5px;
+    cursor: pointer;
+    height: 48px;
+}
 .claymodels_optn_header {
     width: 100%;
     margin-top: 3px;
 }
 .claymodels_optn_box {
-    width: 54px;
+    width: 100%;
     /*height: 54px;*/
     border: 1px solid #c2c1c1;
     padding: 4px;
-    max-height: 68px;
+    height: 86px;
     overflow-y: auto;
     scrollbar-width: none;
 }
 .claymodels_optn_box.edit {
-    width: 71px;
+    width: 73px; /* 71px */
 }
 .claymodels_optn_box ul {
     list-style: none;
@@ -2299,28 +2348,35 @@ span.artproofs_remove {
 }
 .previewpict_body {
     width: 100%;
-    height: 98px;
+    height: 135px; /* 98px; */
     overflow-x: auto;
     background: #fff;
     padding: 4px 5px;
 }
-.previewpict_addoptn {
+.previewpict_body.optionsview {
+    overflow-x: auto;
+    display: flex;
+    flex-wrap: nowrap;
+    scrollbar-width: auto;
+    padding: 8px 5px;
+}
+.previewpict_optn {
+    width: 74px;
+    height: 92px;
+    margin: 0 7px;
+    flex: 0 0 auto;
+}
+.previewpict_optn.previewpict_addoptn {
     width: 47px;
-    height: auto;
+    height: 48px;
     border: 1px dashed #C2C1C1;
     border-radius: 5px;
     text-align: center;
     color: #C2C1C1;
     font-size: 10px;
     padding: 10px 0;
-    margin: 17px 4px;
+    margin: 28px 5px;
     cursor: pointer;
-}
-.previewpict_optn {
-    width: 65px;
-    height: 75px;
-    margin: 0 7px;
-    flex: 0 0 auto;
 }
 .previewpict_optn.edit {
     width: 92px;
@@ -2330,10 +2386,10 @@ span.artproofs_remove {
     margin-top: 3px;
 }
 .previewpict_optn_box {
-    width: 73px;
+    width: 100%;
     border: 1px solid #c2c1c1;
     padding: 4px;
-    max-height: 65px;
+    height: 86px;
     overflow-y: auto;
     scrollbar-width: none;
 }
@@ -2883,7 +2939,9 @@ textarea.fulladdressview {
     font-size: 10px;
     line-height: 14px;
 }
-.sameaddress {}
+.sameaddress {
+    width: 150px;
+}
 .sameaddress input {
     float: left;
     margin: 0 3px 0 0;
@@ -2910,10 +2968,12 @@ textarea.fulladdressview {
     height: 15px;
     line-height: 14px;
     font-size: 12px;
-    background: #DADADA;
     border: 1px solid #858585!important;
     color: #333333!important;
     padding: 0 4px;
+}
+input#ordercustomerpo[readonly] {
+    background: #DADADA;
 }
 .po_inputgroup input::placeholder {
     font-size: 11px;

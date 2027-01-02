@@ -67,6 +67,12 @@ function placeOrderParse(place, address_type) {
                 postcode = `${component.long_name}${postcode}`;
                 break;
             }
+            case "neighborhood": {
+                if (city=='') {
+                    city = component.long_name;
+                }
+                break;
+            }
             case "locality": {
                 if (city=='') {
                     city = component.long_name;
@@ -249,8 +255,16 @@ function placeMultishipParse(place, adresid) {
                 postcode = `${component.long_name}${postcode}`;
                 break;
             }
+            case "neighborhood": {
+                if (city=='') {
+                    city = component.long_name;
+                }
+                break;
+            }
             case "locality": {
-                city = component.long_name;
+                if (city=='') {
+                    city = component.long_name;
+                }
                 break;
             }
             case "administrative_area_level_1": {

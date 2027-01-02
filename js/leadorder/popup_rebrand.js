@@ -81,6 +81,11 @@ function navigation_init() {
             $(".shipdocview").hide();
             navigation_init();
         });
+        $(".shipdocviewdoc").unbind('click').click(function (){
+            var lnkurl = $(this).data('link');
+            var srcname = $(this).data('source');
+            openai(lnkurl, srcname);
+        });
     });
     // Show details for multi ship address
     $("div.viewmultishipdetails").unbind('click').click(function(){
@@ -117,6 +122,7 @@ function navigation_init() {
                     clearTimeout(timerId);
                     init_onlineleadorder_edit();
                     init_rushpast();
+                    setTimeout(leadordernewitem, 500);
                     $("#loader").hide();
                 } else {
                     $("#loader").hide();
@@ -268,7 +274,7 @@ function init_claypreview_tabs() {
                 $(".proofdocsupload_container").empty().html(response.data.content);
                 $(".proofdocsuploads").show();
                 init_claymodel_upload();
-                $("input#loctimeout").val(response.data.loctime);
+                update_locperiod(response)
                 init_onlineleadorder_edit();
             } else {
                 show_error(response);
@@ -517,18 +523,17 @@ function init_previewpics_upload() {
         onComplete: function(id, fileName, responseJSON){
             if (responseJSON.success==true) {
                 $(".qq-upload-list").hide();
-                var url='/leadordernew/savepreviewupload';
+                var url='/leadordernew/saveproofdocpreload';
                 var params=new Array();
                 params.push({name: 'ordersession', value: $("input#ordersession").val()});
-                params.push({name: 'previewdoc', value: responseJSON.filename});
-                params.push({name: 'sourcename', value: fileName}); // responseJSON.srcname
-                params.push({name: 'section', value: $(".uploaddocsection").val()});
+                params.push({name: 'proofdoc', value: responseJSON.filename});
+                params.push({name: 'sourcename', value: fileName});
+                params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
                 $.post(url, params, function (response) {
                     if (response.errors=='') {
-                        $("#previewdocsviewarea").empty().html(response.data.content);
-                        $(".proofdocsuploads").hide();
-                        $("input#loctimeout").val(response.data.loctime);
-                        init_onlineleadorder_edit();
+                        $(".proofdocsupload_container").empty().html(response.data.content);
+                        update_locperiod(response);
+                        init_sortupload();
                     } else {
                         show_error(response);
                     }
@@ -557,18 +562,17 @@ function init_claymodel_upload() {
         onComplete: function(id, fileName, responseJSON){
             if (responseJSON.success==true) {
                 $(".qq-upload-list").hide();
-                var url='/leadordernew/saveclaydocupload';
+                var url='/leadordernew/saveproofdocpreload';
                 var params=new Array();
                 params.push({name: 'ordersession', value: $("input#ordersession").val()});
-                params.push({name: 'claydoc', value: responseJSON.filename});
-                params.push({name: 'sourcename', value: fileName}); // responseJSON.srcname
-                params.push({name: 'section', value: $(".uploaddocsection").val()});
+                params.push({name: 'proofdoc', value: responseJSON.filename});
+                params.push({name: 'sourcename', value: fileName});
+                params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
                 $.post(url, params, function (response) {
                     if (response.errors=='') {
-                        $("#claydocsviewarea").empty().html(response.data.content);
-                        $(".proofdocsuploads").hide();
-                        $("input#loctimeout").val(response.data.loctime);
-                        init_onlineleadorder_edit();
+                        $(".proofdocsupload_container").empty().html(response.data.content);
+                        update_locperiod(response);
+                        init_sortupload();
                     } else {
                         show_error(response);
                     }
@@ -1368,18 +1372,17 @@ function init_proofdocs_upload() {
         onComplete: function(id, fileName, responseJSON){
             if (responseJSON.success==true) {
                 $(".qq-upload-list").hide();
-                var url='/leadordernew/saveproofdocload';
+                var url='/leadordernew/saveproofdocpreload';
                 var params=new Array();
                 params.push({name: 'ordersession', value: $("input#ordersession").val()});
                 params.push({name: 'proofdoc', value: responseJSON.filename});
                 params.push({name: 'sourcename', value: responseJSON.srcname});
-                params.push({name: 'section', value: $(".uploaddocsection").val()});
+                params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
                 $.post(url, params, function (response) {
                     if (response.errors=='') {
-                        $(".artproofs_body").empty().html(response.data.content);
-                        $(".proofdocsuploads").hide();
+                        $(".proofdocsupload_container").empty().html(response.data.content);
                         update_locperiod(response);
-                        init_onlineleadorder_edit();
+                        init_sortupload();
                     } else {
                         show_error(response);
                     }
@@ -1392,6 +1395,47 @@ function init_proofdocs_upload() {
         }
     });
 }
+
+function init_sortupload() {
+    $("select.uploaddocsection").unbind('change').change(function() {
+        var params = new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
+        params.push({name: 'doc_id', value: $(this).data('artdoc')});
+        params.push({name: 'doc_option', value: $(this).val()});
+        var url = '/leadordernew/sortdocupload';
+        $.post(url, params, function (response) {
+            if (response.errors=='') {
+                update_locperiod(response);
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+    $(".preloaddocsave").unbind('click').click(function(){
+        var params = new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'docsession', value: $("#uploadsessiondod").val()});
+        var url='/leadordernew/saveartdocpreload';
+        $.post(url, params, function (response) {
+            if (response.errors=='') {
+                $(".proofdocsuploads").hide();
+                if (response.data.arttype=='proofdocs') {
+                    $(".artproofs_body").empty().html(response.data.content);
+                } else if (response.data.arttype=='claymodels') {
+                    $("#claydocsviewarea").empty().html(response.data.content);
+                } else {
+                    $("#previewdocsviewarea").empty().html(response.data.content);
+                }
+                update_locperiod(response);
+                init_onlineleadorder_edit();
+            } else {
+                show_error(response);
+            }
+        },'json');
+    });
+}
+
 function save_leadordercustomtext(artloc, fldname) {
     var params=new Array();
     params.push({name: 'artloc', value: artloc});
@@ -1818,6 +1862,11 @@ function init_onlineleadorder_edit() {
             autoclose: true
         });
     }
+    // Date Pichek for dates
+    $("#event_date").datepicker({
+        autoclose: true,
+        todayHighlight: true
+    });
 }
 
 function init_orderdata_change() {
@@ -1910,6 +1959,29 @@ function init_orderdata_change() {
                 $("#loader").hide();
             }
         }, 'json');
+    });
+    $("#samebilladdress").unbind('change').change(function (){
+        var newval = 0;
+        if ($(this).prop('checked')==true) {
+            newval = 1;
+        }
+        var params = new Array();
+        params.push({name: 'entity', value: 'order'});
+        params.push({name: 'fldname', value: 'showbilladdress'});
+        params.push({name: 'newval', value: newval});
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        var url="/leadordernew/change_order_commondata";
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                if (newval == 0) {
+                    $("#showorderbillingaddress").show();
+                } else {
+                    $("#showorderbillingaddress").hide();
+                }
+            } else {
+                show_error(response);
+            }
+        },'json');
     });
 }
 
@@ -2664,14 +2736,14 @@ function init_orderitem_manage() {
         },'json');
     })
     // Add Item
-    $(".addnewitem").unbind('click').click(function () {
+    $("div.addnewitem").unbind('click').click(function () {
         var params=new Array();
         params.push({name: 'ordersession', value: $("input#ordersession").val()});
         var url="/leadordernew/preparenewitem";
         $.post(url,params,function(response) {
             if (response.errors=='') {
                 $(".lastitemrow").empty().html(response.data.content);
-                leadordernewitem();
+                setTimeout(leadordernewitem, 500);
                 init_addneworderitem();
             } else {
                 show_error(response);
@@ -3154,6 +3226,28 @@ function init_shipbill_manage() {
             }
         },'json');
     });
+    // Change date on bottom
+    $("input.ord_datebox").unbind('change').change(function() {
+        var fldname=$(this).data('fld');
+        var params=new Array();
+        params.push({name: 'ordersession', value: $("input#ordersession").val()});
+        params.push({name: 'entity', value: 'shipping'});
+        params.push({name: 'fldname', value: fldname});
+        params.push({name: 'newval', value: $(this).val()});
+        var url="/leadordernew/change_order_shipping";
+        $("#loader").show();
+        $.post(url, params, function(response) {
+            if (response.errors=='') {
+                //
+                show_shipping_changes(response);
+                update_locperiod(response);
+                $("#loader").hide();
+            } else {
+                show_error(response);
+                $("#loader").hide();
+            }
+        }, 'json');
+    });
     // Multi address view
     $("div.viewmultishipdetails").unbind('click').click(function(){
         $("div.viewmultishipdetails").unbind('click').click(function(){
@@ -3627,6 +3721,7 @@ function show_shipping_changes(response) {
         }
         $(".groupdates_box[data-fld='shipdate']").empty().html(response.data.adrshipdate);
         $(".groupdates_box[data-fld='arrive_date']").empty().html(response.data.adrarrivdate);
+        $(".groupdates_box[data-fld='event_date']").empty().html(response.data.adreventdate);
     } else {
         // Multiship
     }
